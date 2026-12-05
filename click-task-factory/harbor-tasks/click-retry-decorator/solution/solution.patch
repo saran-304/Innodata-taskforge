@@ -1,0 +1,107 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..32da94a 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -25,6 +25,7 @@ from .decorators import make_pass_decorator as make_pass_decorator
+ from .decorators import option as option
+ from .decorators import pass_context as pass_context
+ from .decorators import pass_obj as pass_obj
++from .decorators import retry as retry
+ from .decorators import password_option as password_option
+ from .decorators import version_option as version_option
+ from .exceptions import Abort as Abort
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..e8e5ad0 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -11,6 +11,8 @@ from .core import Context
+ from .core import Group
+ from .core import Option
+ from .core import Parameter
++from .exceptions import Abort
++from .exceptions import Exit
+ from .globals import get_current_context
+ from .utils import echo
+ 
+@@ -623,3 +625,81 @@ def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def retry(
++    attempts: int = 3,
++    exceptions: type[BaseException] | tuple[type[BaseException], ...] = (Exception,),
++    backoff: float = 0,
++) -> t.Callable[[FC], FC]:
++    """Re-run a command callback when it raises one of ``exceptions``.
++
++    Apply it to the callback function, below ``@command`` or ``@group``::
++
++        @click.command()
++        @click.retry(attempts=3, exceptions=ConnectionError, backoff=0.5)
++        def sync():
++            ...
++
++    The callback is called up to ``attempts`` times. After a failed attempt
++    that is not the last one, the decorator waits ``backoff`` seconds with
++    :func:`time.sleep` (no wait when ``backoff`` is 0) and calls it again
++    with the same arguments. When every attempt fails, the exception from
++    the last attempt is raised unchanged. Exceptions that do not match
++    ``exceptions`` are raised immediately. :exc:`Exit` and :exc:`Abort` are
++    never retried, so ``ctx.exit()`` and aborts keep working.
++
++    :param attempts: total number of calls, at least 1.
++    :param exceptions: an exception class or a tuple of classes to retry on.
++    :param backoff: seconds to wait between attempts, at least 0.
++
++    .. versionadded:: 8.6
++    """
++    if isinstance(attempts, bool) or not isinstance(attempts, int):
++        raise TypeError("'attempts' must be an integer.")
++
++    if attempts < 1:
++        raise ValueError("'attempts' must be at least 1.")
++
++    if isinstance(backoff, bool) or not isinstance(backoff, (int, float)):
++        raise TypeError("'backoff' must be a number.")
++
++    if backoff < 0:
++        raise ValueError("'backoff' must not be negative.")
++
++    retry_on = exceptions if isinstance(exceptions, tuple) else (exceptions,)
++
++    if not retry_on or not all(
++        isinstance(exc, type) and issubclass(exc, BaseException) for exc in retry_on
++    ):
++        raise TypeError("'exceptions' must be an exception class or a tuple of them.")
++
++    def decorator(f: FC) -> FC:
++        if isinstance(f, Command):
++            raise TypeError(
++                "'retry' must decorate the callback function. Place it below"
++                " '@command' or '@group'."
++            )
++
++        def wrapper(*args: t.Any, **kwargs: t.Any) -> t.Any:
++            for attempt in range(1, attempts + 1):
++                try:
++                    return f(*args, **kwargs)
++                except (Exit, Abort):
++                    raise
++                except retry_on:
++                    if attempt == attempts:
++                        raise
++
++                if backoff:
++                    # Imported lazily: click keeps its import footprint small
++                    # (see tests/test_imports.py).
++                    import time
++
++                    time.sleep(backoff)
++
++            raise AssertionError("unreachable")  # pragma: no cover
++
++        return update_wrapper(t.cast(FC, wrapper), f)
++
++    return decorator

@@ -1,0 +1,12 @@
+{
+  "tests": [
+    "test_outputs.py::test_group_attribute_is_stored_and_normalized",
+    "test_outputs.py::test_group_command_keeps_commands_section_last",
+    "test_outputs.py::test_grouped_options_get_their_own_sections",
+    "test_outputs.py::test_hidden_options_do_not_create_empty_sections",
+    "test_outputs.py::test_invalid_group_values_are_rejected",
+    "test_outputs.py::test_option_order_inside_group_follows_declaration",
+    "test_outputs.py::test_parsing_is_not_affected_by_groups",
+    "test_outputs.py::test_section_order_is_options_then_groups_by_first_use"
+  ]
+}

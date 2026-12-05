@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation"
+    },
+    "trial_name": "click-manpage-generation__FtiheBs",
+    "trials_dir": "..\\click-task-factory\\validation\\manpage-oracle-pytest-fix\\2026-12-03__21-51-18",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "004a2e17-6169-4aa8-b85f-7602f423979d"
+}

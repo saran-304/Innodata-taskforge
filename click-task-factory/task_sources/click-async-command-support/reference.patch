@@ -1,0 +1,55 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..495ae7b 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -210,6 +210,36 @@ class ParameterSource(enum.IntEnum):
+     """Used the default specified by the parameter."""
+ 
+ 
++def _run_awaitable(awaitable: t.Awaitable[V]) -> V:
++    """Run an awaitable returned by a command callback to completion.
++
++    A new event loop is created with :func:`asyncio.run`. If an event loop is
++    already running in the current thread the awaitable cannot be driven
++    synchronously, so it is closed and a :exc:`RuntimeError` is raised.
++    """
++    import asyncio
++
++    try:
++        asyncio.get_running_loop()
++    except RuntimeError:
++        pass
++    else:
++        close = getattr(awaitable, "close", None)
++
++        if close is not None:
++            close()
++
++        raise RuntimeError(
++            "Cannot run an async command callback while an asyncio event loop is"
++            " already running in this thread. Await the callback directly instead."
++        )
++
++    async def _wrapper() -> V:
++        return await awaitable
++
++    return asyncio.run(_wrapper())
++
++
+ class Context:
+     """The context is a special internal object that holds state relevant
+     for the script execution at every single level.  It's normally invisible
+@@ -908,7 +938,12 @@ class Context:
+             ctx = self
+ 
+         with augment_usage_errors(self), ctx:
+-            return callback(*args, **kwargs)
++            rv = callback(*args, **kwargs)
++
++            if inspect.isawaitable(rv):
++                return _run_awaitable(rv)
++
++            return rv
+ 
+     def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any:
+         """Similar to :meth:`invoke` but fills in default keyword

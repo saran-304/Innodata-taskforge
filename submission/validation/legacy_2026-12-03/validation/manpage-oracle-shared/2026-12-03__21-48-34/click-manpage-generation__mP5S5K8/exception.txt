@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\trial.py", line 609, in run
+    await self._run()
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\single_step.py", line 51, in _run
+    await self._run_verifier()
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\single_step.py", line 98, in _run_verifier
+    self.result.verifier_result = await self._run_separate_verifier(
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\trial.py", line 1037, in _run_separate_verifier
+    async with self._separate_verifier_env(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SARAN\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 217, in __aexit__
+    await anext(self.gen)
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\trial.py", line 1132, in _separate_verifier_env
+    await asyncio.shield(env.stop(delete=self.config.environment.delete))
+asyncio.exceptions.CancelledError

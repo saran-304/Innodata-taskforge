@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-retry-decorator"
+    },
+    "trial_name": "click-retry-decorator__bd92DNm",
+    "trials_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205-final/click-retry-decorator/oracle/2026-12-05__13-50-21",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "9526721a-f6fc-46eb-a9a9-4965251d5f6b"
+}

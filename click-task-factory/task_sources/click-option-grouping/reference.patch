@@ -1,0 +1,84 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..2442ebc 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1294,16 +1294,28 @@ class Command:
+                 formatter.write_text(text)
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+-        """Writes all the options into the formatter if they exist."""
+-        opts = []
++        """Writes all the options into the formatter if they exist.
++
++        Options without a ``group`` are written to the "Options" section
++        first. Each named group then gets its own section, in the order in
++        which the group first appears among the command's parameters.
++
++        .. versionchanged:: 8.6
++            Options are split into sections by ``Option.group``.
++        """
++        sections: dict[str | None, list[tuple[str, str]]] = {None: []}
++
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+             if rv is not None and not isinstance(param, Argument):
+-                opts.append(rv)
++                sections.setdefault(getattr(param, "group", None), []).append(rv)
+ 
+-        if opts:
+-            with formatter.section(_("Options")):
+-                formatter.write_dl(opts)
++        for name, records in sections.items():
++            if not records:
++                continue
++
++            with formatter.section(_("Options") if name is None else name):
++                formatter.write_dl(records)
+ 
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+@@ -2904,6 +2916,9 @@ class Option(Parameter):
+     :param show_envvar: Controls if an environment variable should be
+         shown on the help page and error messages.
+         Normally, environment variables are not shown.
++    :param group: Name of a help section to list this option under. Options
++        without a group are listed under the standard "Options" section.
++        Grouping only changes the help output, never parsing.
+     :param prompt: If set to ``True`` or a non empty string then the
+         user will be prompted for input. If set to ``True`` the prompt
+         will be the option name capitalized. A deprecated option cannot be
+@@ -2979,6 +2994,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,8 +3015,18 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        if group is not None:
++            if not isinstance(group, str):
++                raise TypeError("'group' must be a string or None.")
++
++            group = group.strip()
++
++            if not group:
++                raise ValueError("'group' must not be empty.")
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3053,6 +3079,7 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.group = group
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

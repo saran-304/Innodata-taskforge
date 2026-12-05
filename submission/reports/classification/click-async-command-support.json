@@ -1,0 +1,56 @@
+{
+  "image": "taskforge/click-async-command-support:254ec09c5aaa",
+  "run_dir": "/home/user/innodata-taskforge/click-task-factory/.work/classification/click-async-command-support",
+  "environment_errors": [],
+  "ok": true,
+  "fail_to_pass": [
+    "test_outputs.py::test_async_command_return_value_is_awaited",
+    "test_outputs.py::test_async_command_runs_and_echoes",
+    "test_outputs.py::test_async_group_and_subcommand",
+    "test_outputs.py::test_click_exception_raised_in_coroutine_is_reported",
+    "test_outputs.py::test_context_is_available_inside_coroutine",
+    "test_outputs.py::test_ctx_exit_inside_coroutine_sets_exit_code",
+    "test_outputs.py::test_ctx_invoke_runs_async_callback",
+    "test_outputs.py::test_main_returns_awaited_value_without_runner",
+    "test_outputs.py::test_pass_context_with_async_callback",
+    "test_outputs.py::test_running_event_loop_raises_runtime_error"
+  ],
+  "pass_to_pass": 2410,
+  "feature_tests_total": 10,
+  "feature_tests_passing_on_baseline": [],
+  "feature_tests_failing_with_reference": [],
+  "regression_broken_by_reference": [],
+  "baseline_counts": {
+    "feature": {
+      "failed": 10
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "oracle_counts": {
+    "feature": {
+      "passed": 10
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "source_test_functions": [
+    "test_async_command_runs_and_echoes",
+    "test_async_command_return_value_is_awaited",
+    "test_main_returns_awaited_value_without_runner",
+    "test_context_is_available_inside_coroutine",
+    "test_pass_context_with_async_callback",
+    "test_async_group_and_subcommand",
+    "test_click_exception_raised_in_coroutine_is_reported",
+    "test_ctx_exit_inside_coroutine_sets_exit_code",
+    "test_ctx_invoke_runs_async_callback",
+    "test_running_event_loop_raises_runtime_error"
+  ],
+  "trivial_tests": []
+}

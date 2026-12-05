@@ -1,0 +1,143 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 10,
+            "passed": 0,
+            "failed": 10,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796478684.5768833,
+            "stop": 1796478684.7672882
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_menu_is_numbered_and_number_selects",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0012857470001108595,
+                "start": 1796478684.6646051,
+                "stop": 1796478684.681527,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_menu_is_numbered_and_number_selects():\n        result = run(make_cli(), \"2\\n\")\n    \n>       assert result.exit_code == 0, result.output\nE       AssertionError: \nE       assert 1 == 0\nE        +  where 1 = <Result AttributeError('prompt_choice')>.exit_code\n\ntest_outputs.py:27: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_first_and_last_numbers",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0008350219998192188,
+                "start": 1796478684.681836,
+                "stop": 1796478684.6851735,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_first_and_last_numbers():\n>       assert run(make_cli(), \"1\\n\").output.endswith(\"picked=apple\\n\")\nE       AssertionError: assert False\nE        +  where False = <built-in method endswith of str object at 0x7fb4f9c1f290>('picked=apple\\n')\nE        +    where <built-in method endswith of str object at 0x7fb4f9c1f290> = ''.endswith\nE        +      where '' = <Result AttributeError('prompt_choice')>.output\nE        +        where <Result AttributeError('prompt_choice')> = run(<Command cli>, '1\\n')\nE        +          where <Command cli> = make_cli()\n\ntest_outputs.py:34: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_exact_choice_text_is_accepted",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007702949999384145,
+                "start": 1796478684.6854742,
+                "stop": 1796478684.6885767,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_exact_choice_text_is_accepted():\n        result = run(make_cli(), \"cherry\\n\")\n    \n>       assert result.exit_code == 0\nE       AssertionError: assert 1 == 0\nE        +  where 1 = <Result AttributeError('prompt_choice')>.exit_code\n\ntest_outputs.py:41: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_out_of_range_number_reprompts",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007409480001570046,
+                "start": 1796478684.6887991,
+                "stop": 1796478684.691872,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_out_of_range_number_reprompts():\n        result = run(make_cli(), \"7\\n0\\n1\\n\")\n    \n>       assert result.exit_code == 0\nE       AssertionError: assert 1 == 0\nE        +  where 1 = <Result AttributeError('prompt_choice')>.exit_code\n\ntest_outputs.py:48: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_unknown_text_reprompts",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006675380002434395,
+                "start": 1796478684.6921158,
+                "stop": 1796478684.6962535,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_unknown_text_reprompts():\n        result = run(make_cli(), \"mango\\n2\\n\")\n    \n>       assert result.exit_code == 0\nE       AssertionError: assert 1 == 0\nE        +  where 1 = <Result AttributeError('prompt_choice')>.exit_code\n\ntest_outputs.py:57: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_default_is_shown_and_used_on_empty_input",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000729282000065723,
+                "start": 1796478684.6965487,
+                "stop": 1796478684.699887,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_default_is_shown_and_used_on_empty_input():\n        result = run(make_cli(default=\"cherry\"), \"\\n\")\n    \n>       assert result.exit_code == 0\nE       AssertionError: assert 1 == 0\nE        +  where 1 = <Result AttributeError('prompt_choice')>.exit_code\n\ntest_outputs.py:66: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_empty_input_without_default_reprompts",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007099329998254689,
+                "start": 1796478684.7001321,
+                "stop": 1796478684.7032826,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_empty_input_without_default_reprompts():\n        result = run(make_cli(), \"\\n\\n2\\n\")\n    \n>       assert result.exit_code == 0\nE       AssertionError: assert 1 == 0\nE        +  where 1 = <Result AttributeError('prompt_choice')>.exit_code\n\ntest_outputs.py:74: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_end_of_input_aborts",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006873300001188909,
+                "start": 1796478684.7035692,
+                "stop": 1796478684.706777,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_end_of_input_aborts():\n        result = run(make_cli(), \"\")\n    \n        assert result.exit_code == 1\n>       assert \"Aborted!\" in result.output\nE       AssertionError: assert 'Aborted!' in ''\nE        +  where '' = <Result AttributeError('prompt_choice')>.output\n\ntest_outputs.py:83: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_menu_can_go_to_stderr",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006232270000054996,
+                "start": 1796478684.707018,
+                "stop": 1796478684.7101235,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_menu_can_go_to_stderr():\n        @click.command()\n        def cli():\n            click.echo(click.prompt_choice(\"Pick\", [\"x\", \"y\"], err=True))\n    \n        result = CliRunner().invoke(cli, [], input=\"2\\n\")\n    \n>       assert result.exit_code == 0\nE       AssertionError: assert 1 == 0\nE        +  where 1 = <Result AttributeError('prompt_choice')>.exit_code\n\ntest_outputs.py:94: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_arguments_are_rejected",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00046254899984887743,
+                "start": 1796478684.7103395,
+                "stop": 1796478684.7189286,
+                "retries": 4,
+                "file_path": "test_outputs.py",
+                "tags": [
+                    "parametrize::('choices', 'kwargs', 'error')::[([], {}, <class 'ValueError'>), (['a', 'a'], {}, <class 'ValueError'>), (['a', 'b'], {'default': 'c'}, <class 'ValueError'>), ('ab', {}, <class 'TypeError'>), (['a', 1], {}, <class 'TypeError'>)]"
+                ],
+                "trace": "choices = ['a', 1], kwargs = {}, error = <class 'TypeError'>\n\n    @pytest.mark.parametrize(\n        (\"choices\", \"kwargs\", \"error\"),\n        [\n            ([], {}, ValueError),\n            ([\"a\", \"a\"], {}, ValueError),\n            ([\"a\", \"b\"], {\"default\": \"c\"}, ValueError),\n            (\"ab\", {}, TypeError),\n            ([\"a\", 1], {}, TypeError),\n        ],\n    )\n    def test_invalid_arguments_are_rejected(choices, kwargs, error):\n        with pytest.raises(error):\n>           click.prompt_choice(\"Pick\", choices, **kwargs)\n            ^^^^^^^^^^^^^^^^^^^\n\ntest_outputs.py:112: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nname = 'prompt_choice'\n\n    def __getattr__(name: str) -> object:\n        import warnings\n    \n        if name == \"BaseCommand\":\n            from .core import _BaseCommand\n    \n            warnings.warn(\n                \"'BaseCommand' is deprecated and will be removed in Click 9.0. Use\"\n                \" 'Command' instead.\",\n                DeprecationWarning,\n                stacklevel=2,\n            )\n            return _BaseCommand\n    \n        if name == \"MultiCommand\":\n            from .core import _MultiCommand\n    \n            warnings.warn(\n                \"'MultiCommand' is deprecated and will be removed in Click 9.0. Use\"\n                \" 'Group' instead.\",\n                DeprecationWarning,\n                stacklevel=2,\n            )\n            return _MultiCommand\n    \n        if name == \"OptionParser\":\n            from .parser import _OptionParser\n    \n            warnings.warn(\n                \"'OptionParser' is deprecated and will be removed in Click 9.0. The\"\n                \" old parser is available in 'optparse'.\",\n                DeprecationWarning,\n                stacklevel=2,\n            )\n            return _OptionParser\n    \n        if name == \"__version__\":\n            import importlib.metadata\n    \n            warnings.warn(\n                \"The '__version__' attribute is deprecated and will be removed in\"\n                \" Click 9.1. Use feature detection or\"\n                \" 'importlib.metadata.version(\\\"click\\\")' instead.\",\n                DeprecationWarning,\n                stacklevel=2,\n            )\n            return importlib.metadata.version(\"click\")\n    \n        if name == \"get_binary_stream\":\n            from .utils import _get_binary_stream\n    \n            warnings.warn(\n                \"'get_binary_stream' is deprecated and will be removed in Click 9.0.\",\n                DeprecationWarning,\n                stacklevel=2,\n            )\n            return _get_binary_stream\n    \n        if name == \"get_text_stream\":\n            from .utils import _get_text_stream\n    \n            warnings.warn(\n                \"'get_text_stream' is deprecated and will be removed in Click 9.0.\",\n                DeprecationWarning,\n                stacklevel=2,\n            )\n            return _get_text_stream\n    \n>       raise AttributeError(name)\nE       AttributeError: prompt_choice\n\n/app/src/click/__init__.py:144: AttributeError",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

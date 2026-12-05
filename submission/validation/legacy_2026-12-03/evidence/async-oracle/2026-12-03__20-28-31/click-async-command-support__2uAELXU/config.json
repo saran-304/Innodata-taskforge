@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "generated-tasks\\click-async-command-support"
+    },
+    "trial_name": "click-async-command-support__2uAELXU",
+    "trials_dir": "evidence\\async-oracle\\2026-12-03__20-28-31",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b1850e24-42d4-494d-92ca-334dc9c6b82b"
+}

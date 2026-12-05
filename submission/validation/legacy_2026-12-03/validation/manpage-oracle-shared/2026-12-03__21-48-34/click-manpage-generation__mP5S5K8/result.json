@@ -1,0 +1,121 @@
+{
+    "id": "ee9f0cfe-db0a-4243-8bbd-e354fa29cea1",
+    "task_name": "innodata/click-manpage-generation",
+    "trial_name": "click-manpage-generation__mP5S5K8",
+    "trial_uri": "file:///C:/Users/SARAN/Innodata-Hackathon/click-task-factory/validation/manpage-oracle-shared/2026-12-03__21-48-34/click-manpage-generation__mP5S5K8",
+    "task_id": {
+        "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation"
+    },
+    "source": null,
+    "task_checksum": "6e3a92fca635fa9fe34c38ffbb51ea8d4978d879976b529e2c5ee09d522865b3",
+    "config": {
+        "task": {
+            "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "click-manpage-generation__mP5S5K8",
+        "trials_dir": "..\\click-task-factory\\validation\\manpage-oracle-shared\\2026-12-03__21-48-34",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "1c51c978-56e1-44f8-8250-e699f29012a5",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "verifier_environment_mode": "separate",
+    "exception_info": {
+        "exception_type": "CancelledError",
+        "exception_message": "",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\SARAN\\Innodata-Hackathon\\click-task-factory\\.venv312\\Lib\\site-packages\\harbor\\trial\\trial.py\", line 609, in run\n    await self._run()\n  File \"C:\\Users\\SARAN\\Innodata-Hackathon\\click-task-factory\\.venv312\\Lib\\site-packages\\harbor\\trial\\single_step.py\", line 51, in _run\n    await self._run_verifier()\n  File \"C:\\Users\\SARAN\\Innodata-Hackathon\\click-task-factory\\.venv312\\Lib\\site-packages\\harbor\\trial\\single_step.py\", line 98, in _run_verifier\n    self.result.verifier_result = await self._run_separate_verifier(\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\SARAN\\Innodata-Hackathon\\click-task-factory\\.venv312\\Lib\\site-packages\\harbor\\trial\\trial.py\", line 1037, in _run_separate_verifier\n    async with self._separate_verifier_env(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\SARAN\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\contextlib.py\", line 217, in __aexit__\n    await anext(self.gen)\n  File \"C:\\Users\\SARAN\\Innodata-Hackathon\\click-task-factory\\.venv312\\Lib\\site-packages\\harbor\\trial\\trial.py\", line 1132, in _separate_verifier_env\n    await asyncio.shield(env.stop(delete=self.config.environment.delete))\nasyncio.exceptions.CancelledError\n",
+        "occurred_at": "2026-12-03T16:19:08.663299Z"
+    },
+    "started_at": "2026-12-03T16:18:35.032249Z",
+    "finished_at": "2026-12-03T16:19:08.666282Z",
+    "environment_setup": {
+        "started_at": "2026-12-03T16:18:35.267564Z",
+        "finished_at": "2026-12-03T16:18:41.816441Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-03T16:18:41.816441Z",
+        "finished_at": "2026-12-03T16:18:41.816441Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-03T16:18:41.816441Z",
+        "finished_at": "2026-12-03T16:18:43.504369Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-03T16:18:55.825283Z",
+        "finished_at": "2026-12-03T16:19:08.618101Z"
+    },
+    "step_results": null
+}

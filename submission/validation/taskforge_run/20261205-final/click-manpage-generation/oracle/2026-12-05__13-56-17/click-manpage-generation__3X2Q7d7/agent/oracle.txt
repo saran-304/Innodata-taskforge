@@ -1,0 +1,3 @@
+would patch src/click/manpage.py
+patched src/click/manpage.py
+Reference solution applied.

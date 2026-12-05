@@ -1,0 +1,52 @@
+{
+  "image": "taskforge/click-option-grouping:254ec09c5aaa",
+  "run_dir": "/home/user/innodata-taskforge/click-task-factory/.work/classification/click-option-grouping",
+  "environment_errors": [],
+  "ok": true,
+  "fail_to_pass": [
+    "test_outputs.py::test_group_attribute_is_stored_and_normalized",
+    "test_outputs.py::test_group_command_keeps_commands_section_last",
+    "test_outputs.py::test_grouped_options_get_their_own_sections",
+    "test_outputs.py::test_hidden_options_do_not_create_empty_sections",
+    "test_outputs.py::test_invalid_group_values_are_rejected",
+    "test_outputs.py::test_option_order_inside_group_follows_declaration",
+    "test_outputs.py::test_parsing_is_not_affected_by_groups",
+    "test_outputs.py::test_section_order_is_options_then_groups_by_first_use"
+  ],
+  "pass_to_pass": 2410,
+  "feature_tests_total": 8,
+  "feature_tests_passing_on_baseline": [],
+  "feature_tests_failing_with_reference": [],
+  "regression_broken_by_reference": [],
+  "baseline_counts": {
+    "feature": {
+      "failed": 8
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "oracle_counts": {
+    "feature": {
+      "passed": 8
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "source_test_functions": [
+    "test_grouped_options_get_their_own_sections",
+    "test_section_order_is_options_then_groups_by_first_use",
+    "test_option_order_inside_group_follows_declaration",
+    "test_parsing_is_not_affected_by_groups",
+    "test_group_attribute_is_stored_and_normalized",
+    "test_invalid_group_values_are_rejected",
+    "test_group_command_keeps_commands_section_last",
+    "test_hidden_options_do_not_create_empty_sections"
+  ],
+  "trivial_tests": []
+}

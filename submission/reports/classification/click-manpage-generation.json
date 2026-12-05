@@ -1,0 +1,49 @@
+{
+  "image": "taskforge/click-manpage-generation:254ec09c5aaa",
+  "run_dir": "/home/user/innodata-taskforge/click-task-factory/.work/classification/click-manpage-generation",
+  "environment_errors": [],
+  "baseline_collection_errors": [
+    "::test_outputs"
+  ],
+  "ok": true,
+  "fail_to_pass": [
+    "test_outputs.py::test_escapes_roff_sensitive_text",
+    "test_outputs.py::test_generates_basic_man_page",
+    "test_outputs.py::test_group_lists_visible_subcommands_only",
+    "test_outputs.py::test_rejects_invalid_section",
+    "test_outputs.py::test_rejects_non_command"
+  ],
+  "pass_to_pass": 2410,
+  "feature_tests_total": 5,
+  "feature_tests_passing_on_baseline": [],
+  "feature_tests_failing_with_reference": [],
+  "regression_broken_by_reference": [],
+  "baseline_counts": {
+    "feature": {
+      "failed": 1
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "oracle_counts": {
+    "feature": {
+      "passed": 5
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "source_test_functions": [
+    "test_generates_basic_man_page",
+    "test_group_lists_visible_subcommands_only",
+    "test_escapes_roff_sensitive_text",
+    "test_rejects_invalid_section",
+    "test_rejects_non_command"
+  ],
+  "trivial_tests": []
+}

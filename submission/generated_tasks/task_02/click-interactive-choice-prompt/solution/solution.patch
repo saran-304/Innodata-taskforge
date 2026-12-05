@@ -1,0 +1,95 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..4c201f1 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -50,6 +50,7 @@ from .termui import launch as launch
+ from .termui import pause as pause
+ from .termui import progressbar as progressbar
+ from .termui import prompt as prompt
++from .termui import prompt_choice as prompt_choice
+ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..259498b 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -345,6 +345,78 @@ def confirm(
+     return rv
+ 
+ 
++def prompt_choice(
++    text: str,
++    choices: cabc.Sequence[str],
++    default: str | None = None,
++    err: bool = False,
++) -> str:
++    """Ask the user to pick one entry from a numbered menu of ``choices``.
++
++    Every choice is printed on its own line as ``"  {number}) {choice}"``,
++    numbered from 1. The user answers with a number or with the exact text
++    of a choice. Invalid answers print an error and the prompt is repeated.
++    An empty answer selects ``default`` if one is given, otherwise the
++    prompt is repeated. Interrupting the prompt or reaching end of input
++    raises :exc:`Abort`.
++
++    :param text: the question to show before the answer prompt.
++    :param choices: the strings to choose from. Must not be empty and must
++        not contain duplicates.
++    :param default: a member of ``choices`` returned on empty input. Its
++        number is shown in brackets in the prompt.
++    :param err: write the menu and prompt to ``stderr`` instead of
++        ``stdout``, the same as with :func:`echo`.
++    :return: the selected choice string.
++
++    .. versionadded:: 8.6
++    """
++    if isinstance(choices, str):
++        raise TypeError("'choices' must be a sequence of strings, not a string.")
++
++    options = list(choices)
++
++    if not options:
++        raise ValueError("'choices' must contain at least one entry.")
++
++    if any(not isinstance(choice, str) for choice in options):
++        raise TypeError("Every entry in 'choices' must be a string.")
++
++    if len(set(options)) != len(options):
++        raise ValueError("'choices' must not contain duplicates.")
++
++    if default is not None and default not in options:
++        raise ValueError(f"Default {default!r} is not one of the choices.")
++
++    for number, choice in enumerate(options, 1):
++        echo(f"  {number}) {choice}", err=err)
++
++    def convert(value: str) -> str:
++        value = value.strip()
++
++        if value in options:
++            return value
++
++        try:
++            number = int(value)
++        except ValueError:
++            raise UsageError(
++                _("{value!r} is not a valid choice.").format(value=value)
++            ) from None
++
++        if not 1 <= number <= len(options):
++            raise UsageError(
++                _("{number} is not between 1 and {count}.").format(
++                    number=number, count=len(options)
++                )
++            )
++
++        return options[number - 1]
++
++    prompt_default = None if default is None else str(options.index(default) + 1)
++    return prompt(text, default=prompt_default, value_proc=convert, err=err)
++
++
+ def get_pager_file(
+     color: bool | None = None,
+ ) -> t.ContextManager[t.TextIO]:

@@ -1,0 +1,116 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 8,
+            "passed": 0,
+            "failed": 8,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796478862.5593214,
+            "stop": 1796478863.1106505
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_grouped_options_get_their_own_sections",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0008136039996315958,
+                "start": 1796478862.6594756,
+                "stop": 1796478862.7499008,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_grouped_options_get_their_own_sections():\n>       output = help_text(build())\n                           ^^^^^^^\n\ntest_outputs.py:40: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntest_outputs.py:32: in build\n    @click.option(\"--user\", group=\"Authentication\", help=\"Login name.\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/app/src/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[AttributeError(\"'Option' object has no attribute 'name'\") raised in repr()] Option object at 0x7f35ddadd850>\nparam_decls = ('--user',), show_default = None, prompt = False\nconfirmation_prompt = False, prompt_required = True, hide_input = False\nis_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False\nallow_from_autoenv = True, type = None, help = 'Login name.', hidden = False\nshow_choices = True, show_envvar = False, deprecated = False\nattrs = {'group': 'Authentication'}\n\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n        count: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType[t.Any] | t.Any | None = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n>       super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )\nE       TypeError: Parameter.__init__() got an unexpected keyword argument 'group'\n\n/app/src/click/core.py:3004: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_section_order_is_options_then_groups_by_first_use",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007474780002212356,
+                "start": 1796478862.7504761,
+                "stop": 1796478862.8022497,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_section_order_is_options_then_groups_by_first_use():\n>       output = help_text(build())\n                           ^^^^^^^\n\ntest_outputs.py:55: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntest_outputs.py:32: in build\n    @click.option(\"--user\", group=\"Authentication\", help=\"Login name.\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/app/src/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[AttributeError(\"'Option' object has no attribute 'name'\") raised in repr()] Option object at 0x7f35dd921ac0>\nparam_decls = ('--user',), show_default = None, prompt = False\nconfirmation_prompt = False, prompt_required = True, hide_input = False\nis_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False\nallow_from_autoenv = True, type = None, help = 'Login name.', hidden = False\nshow_choices = True, show_envvar = False, deprecated = False\nattrs = {'group': 'Authentication'}\n\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n        count: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType[t.Any] | t.Any | None = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n>       super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )\nE       TypeError: Parameter.__init__() got an unexpected keyword argument 'group'\n\n/app/src/click/core.py:3004: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_option_order_inside_group_follows_declaration",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005726580000100512,
+                "start": 1796478862.8026922,
+                "stop": 1796478862.8589709,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_option_order_inside_group_follows_declaration():\n>       network = section(help_text(build()), \"Network\")\n                                    ^^^^^^^\n\ntest_outputs.py:66: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntest_outputs.py:32: in build\n    @click.option(\"--user\", group=\"Authentication\", help=\"Login name.\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/app/src/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[AttributeError(\"'Option' object has no attribute 'name'\") raised in repr()] Option object at 0x7f35dd920950>\nparam_decls = ('--user',), show_default = None, prompt = False\nconfirmation_prompt = False, prompt_required = True, hide_input = False\nis_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False\nallow_from_autoenv = True, type = None, help = 'Login name.', hidden = False\nshow_choices = True, show_envvar = False, deprecated = False\nattrs = {'group': 'Authentication'}\n\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n        count: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType[t.Any] | t.Any | None = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n>       super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )\nE       TypeError: Parameter.__init__() got an unexpected keyword argument 'group'\n\n/app/src/click/core.py:3004: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_parsing_is_not_affected_by_groups",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006600229999094154,
+                "start": 1796478862.8593378,
+                "stop": 1796478862.9095595,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_parsing_is_not_affected_by_groups():\n        result = CliRunner().invoke(\n>           build(), [\"--port\", \"8080\", \"--host\", \"example\", \"--user\", \"me\"]\n            ^^^^^^^\n        )\n\ntest_outputs.py:73: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntest_outputs.py:32: in build\n    @click.option(\"--user\", group=\"Authentication\", help=\"Login name.\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/app/src/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[AttributeError(\"'Option' object has no attribute 'name'\") raised in repr()] Option object at 0x7f35dd922990>\nparam_decls = ('--user',), show_default = None, prompt = False\nconfirmation_prompt = False, prompt_required = True, hide_input = False\nis_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False\nallow_from_autoenv = True, type = None, help = 'Login name.', hidden = False\nshow_choices = True, show_envvar = False, deprecated = False\nattrs = {'group': 'Authentication'}\n\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n        count: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType[t.Any] | t.Any | None = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n>       super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )\nE       TypeError: Parameter.__init__() got an unexpected keyword argument 'group'\n\n/app/src/click/core.py:3004: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_group_attribute_is_stored_and_normalized",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005283450000206358,
+                "start": 1796478862.9098601,
+                "stop": 1796478862.9574418,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_group_attribute_is_stored_and_normalized():\n>       opt = click.Option([\"--host\"], group=\"  Network  \")\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_outputs.py:81: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[AttributeError(\"'Option' object has no attribute 'name'\") raised in repr()] Option object at 0x7f35dd921d90>\nparam_decls = ['--host'], show_default = None, prompt = False\nconfirmation_prompt = False, prompt_required = True, hide_input = False\nis_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False\nallow_from_autoenv = True, type = None, help = None, hidden = False\nshow_choices = True, show_envvar = False, deprecated = False\nattrs = {'group': '  Network  '}\n\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n        count: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType[t.Any] | t.Any | None = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n>       super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )\nE       TypeError: Parameter.__init__() got an unexpected keyword argument 'group'\n\n/app/src/click/core.py:3004: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_group_values_are_rejected",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005829229999108065,
+                "start": 1796478862.9577758,
+                "stop": 1796478863.0082629,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_invalid_group_values_are_rejected():\n        # A valid group must be accepted, so the errors below come from validation\n        # of the value and not from an unknown keyword argument.\n>       assert click.Option([\"--ok\"], group=\"Valid\").group == \"Valid\"\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_outputs.py:91: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[AttributeError(\"'Option' object has no attribute 'name'\") raised in repr()] Option object at 0x7f35dd922ba0>\nparam_decls = ['--ok'], show_default = None, prompt = False\nconfirmation_prompt = False, prompt_required = True, hide_input = False\nis_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False\nallow_from_autoenv = True, type = None, help = None, hidden = False\nshow_choices = True, show_envvar = False, deprecated = False\nattrs = {'group': 'Valid'}\n\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n        count: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType[t.Any] | t.Any | None = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n>       super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )\nE       TypeError: Parameter.__init__() got an unexpected keyword argument 'group'\n\n/app/src/click/core.py:3004: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_group_command_keeps_commands_section_last",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005800300000373682,
+                "start": 1796478863.0086403,
+                "stop": 1796478863.0612755,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_group_command_keeps_commands_section_last():\n        @click.group()\n>       @click.option(\"--profile\", group=\"Config\")\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_outputs.py:102: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/app/src/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[AttributeError(\"'Option' object has no attribute 'name'\") raised in repr()] Option object at 0x7f35dd92b620>\nparam_decls = ('--profile',), show_default = None, prompt = False\nconfirmation_prompt = False, prompt_required = True, hide_input = False\nis_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False\nallow_from_autoenv = True, type = None, help = None, hidden = False\nshow_choices = True, show_envvar = False, deprecated = False\nattrs = {'group': 'Config'}\n\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n        count: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType[t.Any] | t.Any | None = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n>       super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )\nE       TypeError: Parameter.__init__() got an unexpected keyword argument 'group'\n\n/app/src/click/core.py:3004: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_hidden_options_do_not_create_empty_sections",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005081869999230548,
+                "start": 1796478863.0616214,
+                "stop": 1796478863.1102974,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_hidden_options_do_not_create_empty_sections():\n        @click.command()\n        @click.option(\"--secret\", hidden=True, group=\"Internal\")\n>       @click.option(\"--name\", group=\"General\")\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_outputs.py:120: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/app/src/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[AttributeError(\"'Option' object has no attribute 'name'\") raised in repr()] Option object at 0x7f35dd922870>\nparam_decls = ('--name',), show_default = None, prompt = False\nconfirmation_prompt = False, prompt_required = True, hide_input = False\nis_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False\nallow_from_autoenv = True, type = None, help = None, hidden = False\nshow_choices = True, show_envvar = False, deprecated = False\nattrs = {'group': 'General'}\n\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n        count: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType[t.Any] | t.Any | None = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n>       super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )\nE       TypeError: Parameter.__init__() got an unexpected keyword argument 'group'\n\n/app/src/click/core.py:3004: TypeError",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

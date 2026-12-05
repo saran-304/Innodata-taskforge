@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskForge AI</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3240;--text:#e6edf3;--muted:#8b949e;
+  --accent:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-weight:700;font-size:17px;padding:4px 10px}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit}
+nav button:hover{background:var(--panel2);color:var(--text)}
+nav button.active{background:#1f6feb22;color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
+main{padding:24px 28px;max-width:1400px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 10px}
+.sub{color:var(--muted);margin-bottom:18px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.card .v{font-size:24px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.03em;background:var(--panel2)}
+tr:last-child td{border-bottom:0}
+.mono,code,pre{font-family:var(--mono);font-size:12.5px}
+pre{background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-height:520px;white-space:pre-wrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.ok{color:var(--ok);border-color:#3fb95055}.bad{color:var(--bad);border-color:#f8514955}.warn{color:var(--warn);border-color:#d2992255}.na{color:var(--muted)}
+.btn{background:#238636;color:#fff;border:1px solid #2ea043;border-radius:6px;padding:7px 14px;cursor:pointer;font:inherit;font-weight:500}
+.btn.secondary{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px}
+.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;min-width:80px}
+.bar>span{display:block;height:100%;background:var(--accent)}
+.heat td{text-align:center;font-family:var(--mono)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:static;height:auto}.two{grid-template-columns:1fr}}
+.md h1,.md h2,.md h3{margin-top:18px}.md table{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">TaskForge AI<small>Automated Software Engineering Benchmark Factory</small></div>
+  <div style="height:12px"></div>
+  <div id="nav"></div>
+</nav>
+<main id="view"><p class="muted">Loading…</p></main>
+</div>
+<script>
+const PAGES=[["overview","Overview Dashboard"],["analysis","Repository Analysis"],["discovery","Feature Discovery"],["generator","Task Generator"],["tasks","Generated Tasks"],["quality","Task Quality Inspection"],["harbor","Harbor Validation"],["analytics","Evaluation Analytics"],["export","Export Center"],["docs","Documentation"]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=v=>v===null||v===undefined?'<span class="na">—</span>':esc(v);
+async function api(path,opts){const r=await fetch(path,opts);if(!r.ok){let d;try{d=(await r.json()).detail}catch{d=r.statusText}throw new Error(d)}const ct=r.headers.get("content-type")||"";return ct.includes("json")?r.json():r.text()}
+function pill(v,good){if(v===null||v===undefined)return '<span class="pill na">not run</span>';const ok=good(v);return `<span class="pill ${ok?"ok":"bad"}">${esc(v)}</span>`}
+function boolPill(v,t="pass",f="fail"){return v===null||v===undefined?'<span class="pill na">not run</span>':`<span class="pill ${v?"ok":"bad"}">${v?t:f}</span>`}
+function card(k,v,note=""){return `<div class="card"><div class="k">${esc(k)}</div><div class="v">${v}</div>${note?`<div class="muted" style="font-size:12px">${note}</div>`:""}</div>`}
+function errBox(e){return `<div class="card"><span class="pill bad">unavailable</span> ${esc(e.message)}</div>`}
+
+document.getElementById("nav").innerHTML=PAGES.map(([id,l])=>`<button data-p="${id}">${l}</button>`).join("");
+document.getElementById("nav").onclick=e=>{const p=e.target.dataset.p;if(p){location.hash=p}};
+window.onhashchange=()=>show(location.hash.slice(1)||"overview");
+
+async function show(p){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.p===p));
+  const v=$("#view");v.innerHTML='<p class="muted">Loading…</p>';
+  try{v.innerHTML=await (R[p]||R.overview)()}catch(e){v.innerHTML=errBox(e)}
+  if(H[p])H[p]();
+}
+
+const R={},H={};
+
+R.overview=async()=>{
+  const o=await api("/api/overview");
+  const b=o.baseline||{};
+  const rows=o.tasks.map(t=>`<tr><td><a href="#tasks" onclick="sessionStorage.task='${t.slug}'">${esc(t.slug)}</a><div class="muted">${esc(t.title)}</div></td>
+   <td>${t.selected?'<span class="pill ok">selected</span>':'<span class="pill na">not selected</span>'}</td>
+   <td>${fmt(t.quality_score)}</td><td>${boolPill(t.lint)}</td>
+   <td>${pill(t.nop,v=>v===0)}</td><td>${pill(t.oracle,v=>v===1)}</td>
+   <td>${t.valid===null?'<span class="pill na">not run</span>':boolPill(t.valid,"valid","invalid")}</td></tr>`).join("");
+  return `<h1>Overview</h1><div class="sub">${esc(o.repository?.name)} ${esc(o.repository?.version)} · baseline <span class="mono">${esc(b.commit)}</span> ${b.matches?'<span class="pill ok">verified</span>':'<span class="pill bad">unverified</span>'}</div>
+  <div class="grid">
+   ${card("Feature candidates",fmt(o.discovery.candidates),Object.entries(o.discovery.status_counts||{}).map(([k,v])=>`${k}: ${v}`).join(" · "))}
+   ${card("Generated packages",fmt(o.generated_tasks))}
+   ${card("Quality accepted",fmt(o.quality_accepted),`rejected: ${o.quality_rejected}`)}
+   ${card("Selected tasks",fmt(o.selected.length))}
+   ${card("Harbor-valid tasks",fmt(o.validation.valid_count),o.validation.run_id?`run ${esc(o.validation.run_id)}`:"no validation run yet")}
+   ${card("Harbor",fmt(o.validation.harbor_version))}
+  </div>
+  <h2>Tasks</h2><table><tr><th>Task</th><th>Selection</th><th>Quality</th><th>Lint</th><th>NOP</th><th>Oracle</th><th>Status</th></tr>${rows}</table>`;
+};
+
+R.analysis=async()=>{
+  const a=await api("/api/analysis");
+  const mods=a.source.modules.map(m=>`<tr><td class="mono">${esc(m.module)}</td><td>${m.lines}</td><td>${m.functions.filter(f=>f.public).length}</td><td>${m.classes.filter(c=>c.public).map(c=>esc(c.name)).join(", ")}</td></tr>`).join("");
+  const ext=a.extension_points.map(e=>`<tr><td class="mono">${esc(e.module)}.${esc(e.class)}</td><td class="mono">${e.hooks.map(esc).join(", ")}</td></tr>`).join("");
+  const tests=Object.entries(a.tests.per_file).sort((x,y)=>y[1]-x[1]).slice(0,15);
+  const max=Math.max(...tests.map(t=>t[1]));
+  return `<h1>Repository Analysis</h1><div class="sub">Generated ${esc(a.generated_at)} from <span class="mono">git show ${esc(a.baseline.commit.slice(0,12))}</span></div>
+  <div class="grid">${card("Repository",esc(a.repository.name))}${card("Version",esc(a.repository.version))}${card("Python",esc(a.language.requires_python))}
+  ${card("Modules",a.source.module_count)}${card("Public functions",a.source.public_functions)}${card("Public classes",a.source.public_classes)}
+  ${card("Test files",a.tests.test_files)}${card("Test functions",a.tests.test_functions)}${card("Files in tree",a.structure.total_files)}</div>
+  <h2>Baseline</h2><table><tr><th>Commit</th><td class="mono">${esc(a.baseline.commit)}</td></tr><tr><th>Subject</th><td>${esc(a.baseline.subject)}</td></tr><tr><th>Date</th><td>${esc(a.baseline.date)}</td></tr><tr><th>Tags</th><td>${a.baseline.tags.map(esc).join(", ")}</td></tr><tr><th>Remote</th><td class="mono">${esc(a.baseline.remote)}</td></tr></table>
+  <div class="two"><div><h2>Source modules</h2><table><tr><th>Module</th><th>Lines</th><th>Public fns</th><th>Public classes</th></tr>${mods}</table></div>
+  <div><h2>Extension points</h2><table><tr><th>Class</th><th>Hooks</th></tr>${ext}</table>
+  <h2>Largest test files</h2><table>${tests.map(([f,n])=>`<tr><td class="mono">${esc(f)}</td><td style="width:40%"><div class="bar"><span style="width:${100*n/max}%"></span></div></td><td>${n}</td></tr>`).join("")}</table></div></div>`;
+};
+
+R.discovery=async()=>{
+  const d=await api("/api/discovery");
+  const cls={accepted:"ok",rejected:"bad",merged:"na",needs_probe:"warn"};
+  const rows=d.candidates.map(c=>`<tr><td><b>${esc(c.title)}</b><div class="muted">${esc(c.source)}</div></td><td><span class="pill ${cls[c.status]||""}">${esc(c.status)}</span>${c.merged_into?`<div class="muted">→ ${esc(c.merged_into)}</div>`:""}</td>
+   <td>${esc(c.proposed_behavior).slice(0,260)}</td><td>${(c.rejection_reasons||[]).map(r=>`<div class="bad">${esc(r)}</div>`).join("")}${(c.novelty_evidence||[]).map(e=>`<div class="mono ${e.holds?"ok":"bad"}">${esc(e.evidence)}</div>`).join("")}</td></tr>`).join("");
+  return `<h1>Feature Discovery</h1><div class="sub">${d.candidate_count} candidates · ${Object.entries(d.status_counts).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")}</div>
+  <table><tr><th>Source</th><th>Provider / model</th><th>Count / status</th></tr>${d.sources.map(s=>`<tr><td>${esc(s.kind)} ${esc(s.path||"")}</td><td>${esc(s.provider||"")} ${esc(s.model||"")}</td><td>${esc(s.count??s.status)}</td></tr>`).join("")}</table>
+  <h2>Candidates</h2><table><tr><th>Candidate</th><th>Status</th><th>Proposed behaviour</th><th>Reasons / executable evidence</th></tr>${rows}</table>`;
+};
+
+R.generator=async()=>{
+  const jobs=await api("/api/actions");
+  const run=await api("/api/overview");
+  const stages=run.pipeline_run?.stages||[];
+  return `<h1>Task Generator</h1><div class="sub">Each button starts the real pipeline stage on the server. Build and validate need Docker; validate needs the harbor CLI.</div>
+  <div class="row">${["analyze","discover","build","diversity","validate","export"].map(a=>`<button class="btn ${a==="validate"||a==="build"?"":"secondary"}" data-act="${a}">${a}</button>`).join("")}</div>
+  <h2>Live job</h2><pre id="joblog" class="mono">${jobs.length?esc(jobs[0].action+" · "+jobs[0].status+"\n"+jobs[0].log.join("\n")):"No action started in this server session."}</pre>
+  <h2>Last full CLI run (taskforge all)</h2>${stages.length?`<table><tr><th>Stage</th><th>Status</th><th>Seconds</th></tr>${stages.map(s=>`<tr><td>${esc(s.stage)}</td><td>${boolPill(s.status==="ok",s.status,s.status)}</td><td>${fmt(s.seconds)}</td></tr>`).join("")}</table>`:'<p class="muted">No pipeline_run.json yet.</p>'}`;
+};
+H.generator=()=>{
+  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
+    try{const j=await api("/api/actions/"+b.dataset.act,{method:"POST"});poll(j.id)}catch(e){$("#joblog").textContent="Could not start: "+e.message}
+  });
+  const j=$("#joblog");api("/api/actions").then(js=>{if(js[0]&&js[0].status==="running")poll(js[0].id)});
+};
+async function poll(id){
+  const btns=document.querySelectorAll("[data-act]");btns.forEach(b=>b.disabled=true);
+  while(true){const j=await api("/api/actions/job/"+id);const el=$("#joblog");if(!el)return;
+    el.textContent=`${j.action} · ${j.status}${j.error?" · "+j.error:""}\n`+j.log.join("\n");el.scrollTop=el.scrollHeight;
+    if(j.status!=="running"){btns.forEach(b=>b.disabled=false);return}
+    await new Promise(r=>setTimeout(r,1500))}
+}
+
+R.tasks=async()=>{
+  const o=await api("/api/overview");
+  const sel=sessionStorage.task||o.selected[0]||o.tasks[0]?.slug;
+  const t=await api("/api/tasks/"+sel);
+  const v=t.validation;
+  return `<h1>Generated Tasks</h1><div class="row"><select id="tasksel">${o.tasks.map(x=>`<option ${x.slug===sel?"selected":""}>${esc(x.slug)}</option>`).join("")}</select>
+  <span class="muted">package: <span class="mono">${esc(t.package)}</span></span></div>
+  <div class="grid" style="margin-top:12px">${card("fail_to_pass",t.fail_to_pass.length)}${card("pass_to_pass",t.pass_to_pass_count)}${card("Quality",fmt(t.quality?.score))}
+  ${card("Lint",boolPill(v?.lint?.passed))}${card("NOP",pill(v?.nop?.reward,x=>x===0))}${card("Oracle",pill(v?.oracle?.reward,x=>x===1))}</div>
+  <h2>Specification</h2><table>${["problem","existing_behavior","proposed_behavior","implementation_approach","novelty","origin"].map(k=>`<tr><th>${k.replace(/_/g," ")}</th><td>${esc(t.spec[k])}</td></tr>`).join("")}
+  <tr><th>acceptance criteria</th><td>${t.spec.acceptance_criteria.map(esc).join("<br>")}</td></tr></table>
+  <h2>instruction.md</h2><pre>${esc(t.instruction)}</pre>
+  <div class="two"><div><h2>Reference patch</h2><pre>${esc(t.patch)}</pre></div><div><h2>Feature tests</h2><pre>${esc(t.tests_source)}</pre></div></div>
+  <h2>fail_to_pass</h2><pre>${t.fail_to_pass.map(esc).join("\n")}</pre>`;
+};
+H.tasks=()=>{const s=$("#tasksel");if(s)s.onchange=()=>{sessionStorage.task=s.value;show("tasks")}};
+
+R.quality=async()=>{
+  const o=await api("/api/overview");
+  const details=await Promise.all(o.tasks.map(t=>api("/api/tasks/"+t.slug)));
+  const names=[...new Set(details.flatMap(d=>Object.keys(d.quality?.checks||{})))];
+  const head=`<tr><th>Check</th>${details.map(d=>`<th class="mono">${esc(d.slug.replace("click-",""))}</th>`).join("")}</tr>`;
+  const body=names.map(n=>`<tr><td>${esc(n)}</td>${details.map(d=>{const c=d.quality?.checks?.[n];if(!c)return"<td class='na'>—</td>";
+    const cls=c.passed===true?"ok":c.passed===false?(c.blocking?"bad":"warn"):"na";const label=c.passed===true?"pass":c.passed===false?(c.blocking?"FAIL":"warn"):"n/a";
+    return `<td title="${esc(JSON.stringify(c.detail).slice(0,600))}"><span class="pill ${cls}">${label}</span></td>`}).join("")}</tr>`).join("");
+  const sum=`<tr><td><b>score</b></td>${details.map(d=>`<td>${fmt(d.quality?.score)}</td>`).join("")}</tr><tr><td><b>accepted</b></td>${details.map(d=>`<td>${boolPill(d.quality?.accepted,"yes","no")}</td>`).join("")}</tr>`;
+  return `<h1>Task Quality Inspection</h1><div class="sub">Blocking failures reject a task automatically. Hover a cell for the evidence.</div><table>${head}${body}${sum}</table>
+  <h2>Rejection details</h2>${details.filter(d=>d.quality&&!d.quality.accepted).map(d=>`<div class="card" style="margin-bottom:8px"><b>${esc(d.slug)}</b><pre>${esc(JSON.stringify(Object.fromEntries(d.quality.blocking_failures.map(k=>[k,d.quality.checks[k].detail])),null,2))}</pre></div>`).join("")||'<p class="muted">None.</p>'}`;
+};
+
+R.harbor=async()=>{
+  let v;try{v=await api("/api/validation")}catch(e){return `<h1>Harbor Validation</h1>${errBox(e)}`}
+  const rows=Object.entries(v.tasks).map(([s,r])=>`<tr><td>${esc(s)}</td><td>${boolPill(r.lint.passed)}<div class="muted mono">${r.lint.findings.length} findings</div></td>
+   <td>${pill(r.nop.reward,x=>x===0)}<div class="muted">${esc(r.nop.outcome)} · ${esc(r.nop.grading?`f2p ${r.nop.grading.fail_to_pass.passed}/${r.nop.grading.fail_to_pass.total}, p2p ${r.nop.grading.pass_to_pass.passed}/${r.nop.grading.pass_to_pass.total}`:"")}</div></td>
+   <td>${pill(r.oracle.reward,x=>x===1)}<div class="muted">${esc(r.oracle.outcome)} · ${esc(r.oracle.grading?`f2p ${r.oracle.grading.fail_to_pass.passed}/${r.oracle.grading.fail_to_pass.total}, p2p ${r.oracle.grading.pass_to_pass.passed}/${r.oracle.grading.pass_to_pass.total}`:"")}</div></td>
+   <td>${boolPill(r.valid,"valid","invalid")}</td><td class="mono muted" style="font-size:11px">${esc(r.oracle.trial_dir)}</td></tr>`).join("");
+  return `<h1>Harbor Validation</h1><div class="sub">Run <span class="mono">${esc(v.run_id)}</span> · ${esc(v.harbor_version)} · ${v.all_valid?'<span class="pill ok">all valid</span>':'<span class="pill bad">not all valid</span>'}</div>
+  <table><tr><th>Task</th><th>harbor lint</th><th>NOP (expect 0.0)</th><th>Oracle (expect 1.0)</th><th>Result</th><th>Evidence</th></tr>${rows}</table>
+  <h2>Commands</h2><pre>${Object.values(v.tasks).flatMap(r=>[r.nop.command,r.oracle.command]).map(esc).join("\n")}</pre>`;
+};
+
+R.analytics=async()=>{
+  const [o,h,d]=await Promise.all([api("/api/overview"),api("/api/history"),api("/api/diversity").catch(()=>null)]);
+  const max=Math.max(1,...o.tasks.map(t=>t.fail_to_pass||0));
+  const bars=o.tasks.map(t=>`<tr><td class="mono">${esc(t.slug)}</td><td style="width:45%"><div class="bar"><span style="width:${100*(t.fail_to_pass||0)/max}%"></span></div></td><td>${fmt(t.fail_to_pass)} f2p</td><td>${fmt(t.pass_to_pass)} p2p</td><td class="muted">${esc(JSON.stringify(t.baseline_regression||{}))}</td></tr>`).join("");
+  let heat="";
+  if(d){const s=d.candidates;const m={};d.pairs.forEach(p=>{m[p.a+"|"+p.b]=p;m[p.b+"|"+p.a]=p});
+    heat=`<h2>Task similarity (mean of 5 dimensions; threshold ${d.method.mean_threshold})</h2><table class="heat"><tr><th></th>${s.map(x=>`<th>${esc(x.replace("click-","").slice(0,14))}</th>`).join("")}</tr>${s.map(a=>`<tr><th class="mono">${esc(a.replace("click-",""))}</th>${s.map(b=>{if(a===b)return"<td class='na'>—</td>";const p=m[a+"|"+b];const val=p.mean;const c=`rgba(248,81,73,${Math.min(.85,val/d.method.mean_threshold*.6)})`;return `<td style="background:${c}" title="${esc(JSON.stringify(p.dimensions))}">${val.toFixed(2)}</td>`}).join("")}</tr>`).join("")}</table>`}
+  const hist=h.map(r=>`<tr><td>${esc(r.source)}</td><td class="mono">${esc(r.label)}</td><td>${esc(r.task)}</td><td>${esc(r.agent)}</td><td>${pill(r.reward,x=>r.agent==="nop"?x===0:x===1)}</td><td>${boolPill(r.outcome==="completed",r.outcome,r.outcome)}</td></tr>`).join("");
+  return `<h1>Evaluation Analytics</h1><h2>Test statistics</h2><table><tr><th>Task</th><th colspan=2>Feature tests (fail_to_pass)</th><th>Regression (pass_to_pass)</th><th>Baseline regression run</th></tr>${bars}</table>${heat}
+  <h2>Validation history (legacy evidence + TaskForge runs)</h2><table><tr><th>Source</th><th>Run</th><th>Task</th><th>Agent</th><th>Reward</th><th>Outcome</th></tr>${hist}</table>`;
+};
+
+R.export=async()=>{
+  let m=null;try{m=await api("/api/export/manifest")}catch(e){}
+  return `<h1>Export Center</h1><div class="sub">Assembles <span class="mono">submission/</span>: source, five Harbor packages, validation evidence, reports, documentation, demo. Aborts if a credential-like string is found.</div>
+  <button class="btn" data-act="export">Export submission</button><pre id="joblog" style="margin-top:12px">${m?esc(JSON.stringify(m,null,2)):"No export yet."}</pre>`;
+};
+H.export=H.generator;
+
+R.docs=async()=>{
+  const list=await api("/api/docs");const sel=sessionStorage.doc||"README.md";
+  let text="";try{text=await api("/api/docs/"+sel)}catch(e){text="Not available: "+e.message}
+  return `<h1>Documentation</h1><div class="row">${list.map(d=>`<button class="btn secondary" ${d.available?"":"disabled"} data-doc="${esc(d.name)}">${esc(d.name)}</button>`).join("")}</div><pre style="max-height:none;margin-top:12px">${esc(text)}</pre>`;
+};
+H.docs=()=>document.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{sessionStorage.doc=b.dataset.doc;show("docs")});
+
+show(location.hash.slice(1)||"overview");
+</script>
+</body>
+</html>

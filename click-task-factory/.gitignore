@@ -1,2 +1,4 @@
 
 .env
+.work/
+__pycache__/

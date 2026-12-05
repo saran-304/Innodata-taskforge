@@ -1,0 +1,71 @@
+{
+  "slug": "click-retry-decorator",
+  "title": "Retry decorator for command callbacks",
+  "category": "error-handling",
+  "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Built-in retry decorator for commands'; reference and tests re-authored 2026-12-05",
+  "problem": "Commands talking to flaky services need hand-written retry loops.",
+  "existing_behavior": "Click has no retry facility; an exception in a callback ends the command.",
+  "proposed_behavior": "@click.retry(attempts, exceptions, backoff) re-runs the callback on matching exceptions, sleeps between attempts, never retries Exit/Abort, validates its arguments.",
+  "implementation_approach": "New decorator in decorators.py wrapping the callback with update_wrapper; export from click/__init__.py.",
+  "relevant_modules": [
+    "src/click/decorators.py",
+    "src/click/__init__.py",
+    "src/click/exceptions.py"
+  ],
+  "expected_files": [
+    "src/click/decorators.py",
+    "src/click/__init__.py"
+  ],
+  "acceptance_criteria": [
+    "succeeds after transient failures",
+    "re-raises last exception",
+    "sleeps backoff between attempts only",
+    "non-matching exceptions not retried",
+    "Exit/Abort never retried",
+    "metadata preserved",
+    "argument validation"
+  ],
+  "test_scenarios": [
+    "transient failure",
+    "exhaustion",
+    "backoff schedule",
+    "unlisted exception",
+    "defaults",
+    "Exit and Abort",
+    "options + return value",
+    "metadata",
+    "invalid arguments",
+    "applied to Command"
+  ],
+  "dependencies": [
+    "time (stdlib)"
+  ],
+  "behavior_keywords": [
+    "retry",
+    "exception",
+    "attempts",
+    "backoff",
+    "sleep",
+    "decorator",
+    "resilience"
+  ],
+  "novelty": "No retry decorator or attempts/backoff logic in Click 8.5.1.",
+  "novelty_probes": [
+    {
+      "type": "symbol_absent",
+      "path": "src/click/decorators.py",
+      "symbol": "retry"
+    },
+    {
+      "type": "text_absent",
+      "path": "src/click",
+      "pattern": "backoff"
+    }
+  ],
+  "difficulty": "easy",
+  "expert_minutes": 45,
+  "junior_minutes": 120,
+  "origin_candidates": [
+    "Built‑in retry decorator for commands"
+  ]
+}

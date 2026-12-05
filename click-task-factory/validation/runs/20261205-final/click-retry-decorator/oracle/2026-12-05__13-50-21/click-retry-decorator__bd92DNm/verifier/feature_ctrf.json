@@ -1,0 +1,113 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 10,
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796478639.693369,
+            "stop": 1796478639.7969513
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_succeeds_after_transient_failures",
+                "status": "passed",
+                "duration": 0.001132316999928662,
+                "start": 1796478639.7792184,
+                "stop": 1796478639.785219,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_last_exception_is_raised_after_all_attempts",
+                "status": "passed",
+                "duration": 0.0007284010000603303,
+                "start": 1796478639.7855399,
+                "stop": 1796478639.78646,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backoff_sleeps_between_attempts_only",
+                "status": "passed",
+                "duration": 0.0006406510001397692,
+                "start": 1796478639.7866592,
+                "stop": 1796478639.7874725,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_unlisted_exceptions_are_not_retried",
+                "status": "passed",
+                "duration": 0.0005868160001227807,
+                "start": 1796478639.787666,
+                "stop": 1796478639.7884052,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_default_retries_three_times_on_exception",
+                "status": "passed",
+                "duration": 0.0007368470000983507,
+                "start": 1796478639.7885919,
+                "stop": 1796478639.789514,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_exit_and_abort_are_never_retried",
+                "status": "passed",
+                "duration": 0.0007986049999999523,
+                "start": 1796478639.7897208,
+                "stop": 1796478639.7906775,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_options_and_return_value_pass_through",
+                "status": "passed",
+                "duration": 0.0006018030001087027,
+                "start": 1796478639.7908692,
+                "stop": 1796478639.791629,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wrapper_preserves_callback_metadata",
+                "status": "passed",
+                "duration": 0.00027860599971063493,
+                "start": 1796478639.7918248,
+                "stop": 1796478639.792241,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_configuration_is_rejected",
+                "status": "passed",
+                "duration": 0.0003294099999493483,
+                "start": 1796478639.7923996,
+                "stop": 1796478639.7928784,
+                "retries": 5,
+                "file_path": "test_outputs.py",
+                "tags": [
+                    "parametrize::('kwargs', 'error')::[({'attempts': 0}, <class 'ValueError'>), ({'attempts': -2}, <class 'ValueError'>), ({'attempts': 1.5}, <class 'TypeError'>), ({'backoff': -1}, <class 'ValueError'>), ({'exceptions': 'ValueError'}, <class 'TypeError'>), ({'exceptions': (<class 'ValueError'>, 3)}, <class 'TypeError'>)]"
+                ]
+            },
+            {
+                "name": "test_outputs.py::test_applying_to_command_object_is_rejected",
+                "status": "passed",
+                "duration": 0.00026186100012637326,
+                "start": 1796478639.7963748,
+                "stop": 1796478639.7967665,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

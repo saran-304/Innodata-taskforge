@@ -1,0 +1,60 @@
+{
+  "patch": "/home/user/innodata-taskforge/click-task-factory/task_sources/click-interactive-choice-prompt/reference.patch",
+  "files": [
+    "src/click/__init__.py",
+    "src/click/termui.py"
+  ],
+  "added_symbols": [
+    "convert",
+    "get_pager_file",
+    "prompt_choice"
+  ],
+  "touched_symbols": [
+    "confirm",
+    "convert",
+    "get_pager_file",
+    "prompt_choice"
+  ],
+  "added_lines": 73,
+  "removed_lines": 0,
+  "checks": {
+    "only_library_files": {
+      "passed": true,
+      "detail": [
+        "src/click/__init__.py",
+        "src/click/termui.py"
+      ]
+    },
+    "non_empty": {
+      "passed": true
+    },
+    "worktree_at_baseline": {
+      "passed": true,
+      "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+    },
+    "git_apply_check": {
+      "passed": true,
+      "detail": ""
+    },
+    "syntax": {
+      "passed": true,
+      "detail": []
+    },
+    "ruff_check": {
+      "passed": true,
+      "blocking": false,
+      "detail": ""
+    },
+    "ruff_format": {
+      "passed": true,
+      "blocking": false,
+      "detail": "2 files already formatted"
+    }
+  },
+  "git_status_after_apply": [
+    "M src/click/__init__.py",
+    " M src/click/termui.py"
+  ],
+  "passed": true,
+  "blocking_failures": []
+}

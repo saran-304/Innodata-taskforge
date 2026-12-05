@@ -1,0 +1,57 @@
+{
+  "patch": "/home/user/innodata-taskforge/click-task-factory/task_sources/click-async-command-support/reference.patch",
+  "files": [
+    "src/click/core.py"
+  ],
+  "added_symbols": [
+    "Context",
+    "_run_awaitable",
+    "_wrapper"
+  ],
+  "touched_symbols": [
+    "Context",
+    "ParameterSource",
+    "_run_awaitable",
+    "_wrapper"
+  ],
+  "added_lines": 36,
+  "removed_lines": 1,
+  "checks": {
+    "only_library_files": {
+      "passed": true,
+      "detail": [
+        "src/click/core.py"
+      ]
+    },
+    "non_empty": {
+      "passed": true
+    },
+    "worktree_at_baseline": {
+      "passed": true,
+      "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+    },
+    "git_apply_check": {
+      "passed": true,
+      "detail": ""
+    },
+    "syntax": {
+      "passed": true,
+      "detail": []
+    },
+    "ruff_check": {
+      "passed": true,
+      "blocking": false,
+      "detail": ""
+    },
+    "ruff_format": {
+      "passed": true,
+      "blocking": false,
+      "detail": "1 file already formatted"
+    }
+  },
+  "git_status_after_apply": [
+    "M src/click/core.py"
+  ],
+  "passed": true,
+  "blocking_failures": []
+}

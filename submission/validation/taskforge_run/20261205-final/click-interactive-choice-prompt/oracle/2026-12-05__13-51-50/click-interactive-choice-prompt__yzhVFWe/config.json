@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-interactive-choice-prompt"
+    },
+    "trial_name": "click-interactive-choice-prompt__yzhVFWe",
+    "trials_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205-final/click-interactive-choice-prompt/oracle/2026-12-05__13-51-50",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "60da000a-4740-4e0a-9848-1a72e9ca6b86"
+}

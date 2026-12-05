@@ -1,0 +1,55 @@
+{
+  "image": "taskforge/click-custom-help-sections:254ec09c5aaa",
+  "run_dir": "/home/user/innodata-taskforge/click-task-factory/.work/classification/click-custom-help-sections",
+  "environment_errors": [],
+  "ok": true,
+  "fail_to_pass": [],
+  "pass_to_pass": 2410,
+  "feature_tests_total": 8,
+  "feature_tests_passing_on_baseline": [
+    "test_outputs.py::test_no_help_sections"
+  ],
+  "feature_tests_failing_with_reference": [
+    "test_outputs.py::test_help_section_before_options",
+    "test_outputs.py::test_help_section_content_wrapping",
+    "test_outputs.py::test_help_section_preserves_epilog",
+    "test_outputs.py::test_help_section_with_group",
+    "test_outputs.py::test_help_section_with_multiline_content",
+    "test_outputs.py::test_multiple_help_sections",
+    "test_outputs.py::test_single_help_section"
+  ],
+  "regression_broken_by_reference": [],
+  "baseline_counts": {
+    "feature": {
+      "failed": 7,
+      "passed": 1
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "oracle_counts": {
+    "feature": {
+      "failed": 7,
+      "passed": 1
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "source_test_functions": [
+    "test_single_help_section",
+    "test_multiple_help_sections",
+    "test_no_help_sections",
+    "test_help_section_with_group",
+    "test_help_section_content_wrapping",
+    "test_help_section_before_options",
+    "test_help_section_with_multiline_content",
+    "test_help_section_preserves_epilog"
+  ],
+  "trivial_tests": []
+}

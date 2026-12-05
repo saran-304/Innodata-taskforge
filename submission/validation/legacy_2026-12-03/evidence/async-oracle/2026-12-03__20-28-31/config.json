@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-03__20-28-31",
+    "jobs_dir": "evidence\\async-oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "generated-tasks\\click-async-command-support"
+        }
+    ]
+}

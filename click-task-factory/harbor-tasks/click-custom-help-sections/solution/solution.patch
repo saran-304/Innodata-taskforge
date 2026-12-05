@@ -1,0 +1,69 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..a09f434 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1076,6 +1076,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self._help_sections: list[tuple[str, str]] = []
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1273,6 +1274,7 @@ class Command:
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_custom_sections(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1305,6 +1307,12 @@ class Command:
+             with formatter.section(_("Options")):
+                 formatter.write_dl(opts)
+ 
++    def format_custom_sections(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes custom help sections to the formatter if any exist."""
++        for name, content in self._help_sections:
++            with formatter.section(name):
++                formatter.write_text(content)
++
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+ 
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..b744b77 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -623,3 +623,31 @@ def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def help_section(name: str, content: str) -> t.Callable[[FC], FC]:
++    """Decorator that adds a custom help section to a command.
++
++    The section will be rendered in the help output after the options
++    section. Multiple sections are rendered in the order they are added.
++
++    :param name: The section heading.
++    :param content: The section content text.
++
++    .. versionadded:: 8.6
++    """
++    def decorator(f: FC) -> FC:
++        if isinstance(f, Command):
++            f._help_sections.append((name, content))
++            return f
++
++        if not hasattr(f, "__click_params__"):
++            f.__click_params__ = []  # type: ignore
++
++        if not hasattr(f, "_help_sections"):
++            f._help_sections = []  # type: ignore
++
++        f._help_sections.append((name, content))  # type: ignore
++        return f
++
++    return decorator

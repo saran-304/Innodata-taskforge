@@ -1,0 +1,63 @@
+{
+  "patch": "/home/user/innodata-taskforge/click-task-factory/task_sources/click-custom-help-sections/reference.patch",
+  "files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+  ],
+  "added_symbols": [
+    "decorator",
+    "format_arguments",
+    "format_custom_sections",
+    "help_section"
+  ],
+  "touched_symbols": [
+    "Command",
+    "decorator",
+    "format_arguments",
+    "format_custom_sections",
+    "help_option",
+    "help_section"
+  ],
+  "added_lines": 36,
+  "removed_lines": 0,
+  "checks": {
+    "only_library_files": {
+      "passed": true,
+      "detail": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ]
+    },
+    "non_empty": {
+      "passed": true
+    },
+    "worktree_at_baseline": {
+      "passed": true,
+      "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+    },
+    "git_apply_check": {
+      "passed": true,
+      "detail": ""
+    },
+    "syntax": {
+      "passed": true,
+      "detail": []
+    },
+    "ruff_check": {
+      "passed": true,
+      "blocking": false,
+      "detail": ""
+    },
+    "ruff_format": {
+      "passed": false,
+      "blocking": false,
+      "detail": "unformatted: File would be reformatted\n   --> src/click/decorators.py:639:1\n    |\n638 |     \"\"\"\n639 +\n640 |     def decorator(f: FC) -> FC:\n    |\n\n1 file would be reformatted, 1 file already formatted"
+    }
+  },
+  "git_status_after_apply": [
+    "M src/click/core.py",
+    " M src/click/decorators.py"
+  ],
+  "passed": true,
+  "blocking_failures": []
+}

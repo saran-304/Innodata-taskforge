@@ -1,0 +1,290 @@
+{
+  "schema": "taskforge/task_diversity/v1",
+  "generated_at": "2026-12-05T13:48:25+00:00",
+  "method": {
+    "dimensions": [
+      "objective",
+      "behaviour",
+      "acceptance",
+      "implementation",
+      "tests"
+    ],
+    "mean_threshold": 0.35,
+    "dimension_threshold": 0.5,
+    "rule": "pair too similar if mean > mean_threshold or >= 2 dimensions > dimension_threshold"
+  },
+  "candidates": [
+    "click-async-command-support",
+    "click-custom-help-sections",
+    "click-interactive-choice-prompt",
+    "click-manpage-generation",
+    "click-option-grouping",
+    "click-retry-decorator"
+  ],
+  "quality_accepted": [
+    "click-async-command-support",
+    "click-interactive-choice-prompt",
+    "click-manpage-generation",
+    "click-option-grouping",
+    "click-retry-decorator"
+  ],
+  "quality_rejected": {
+    "click-custom-help-sections": [
+      "tests_detect_missing_feature",
+      "reference_passes_feature_tests"
+    ]
+  },
+  "priority_order": [
+    "click-retry-decorator",
+    "click-interactive-choice-prompt",
+    "click-async-command-support",
+    "click-option-grouping",
+    "click-manpage-generation"
+  ],
+  "selected": [
+    "click-retry-decorator",
+    "click-interactive-choice-prompt",
+    "click-async-command-support",
+    "click-option-grouping",
+    "click-manpage-generation"
+  ],
+  "not_selected": {},
+  "pairs": [
+    {
+      "a": "click-async-command-support",
+      "b": "click-custom-help-sections",
+      "dimensions": {
+        "objective": 0.0,
+        "behaviour": 0.044,
+        "acceptance": 0.0,
+        "implementation": 0.0,
+        "tests": 0.0
+      },
+      "mean": 0.009,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": [
+        "src/click/core.py"
+      ]
+    },
+    {
+      "a": "click-async-command-support",
+      "b": "click-interactive-choice-prompt",
+      "dimensions": {
+        "objective": 0.0,
+        "behaviour": 0.134,
+        "acceptance": 0.0,
+        "implementation": 0.0,
+        "tests": 0.1
+      },
+      "mean": 0.047,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    },
+    {
+      "a": "click-async-command-support",
+      "b": "click-manpage-generation",
+      "dimensions": {
+        "objective": 0.0,
+        "behaviour": 0.075,
+        "acceptance": 0.053,
+        "implementation": 0.0,
+        "tests": 0.118
+      },
+      "mean": 0.049,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    },
+    {
+      "a": "click-async-command-support",
+      "b": "click-option-grouping",
+      "dimensions": {
+        "objective": 0.0,
+        "behaviour": 0.19,
+        "acceptance": 0.075,
+        "implementation": 0.0,
+        "tests": 0.154
+      },
+      "mean": 0.084,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": [
+        "src/click/core.py"
+      ]
+    },
+    {
+      "a": "click-async-command-support",
+      "b": "click-retry-decorator",
+      "dimensions": {
+        "objective": 0.135,
+        "behaviour": 0.196,
+        "acceptance": 0.085,
+        "implementation": 0.0,
+        "tests": 0.25
+      },
+      "mean": 0.133,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    },
+    {
+      "a": "click-custom-help-sections",
+      "b": "click-interactive-choice-prompt",
+      "dimensions": {
+        "objective": 0.0,
+        "behaviour": 0.022,
+        "acceptance": 0.0,
+        "implementation": 0.0,
+        "tests": 0.0
+      },
+      "mean": 0.004,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    },
+    {
+      "a": "click-custom-help-sections",
+      "b": "click-manpage-generation",
+      "dimensions": {
+        "objective": 0.184,
+        "behaviour": 0.122,
+        "acceptance": 0.184,
+        "implementation": 0.0,
+        "tests": 0.0
+      },
+      "mean": 0.098,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    },
+    {
+      "a": "click-custom-help-sections",
+      "b": "click-option-grouping",
+      "dimensions": {
+        "objective": 0.382,
+        "behaviour": 0.158,
+        "acceptance": 0.157,
+        "implementation": 0.077,
+        "tests": 0.1
+      },
+      "mean": 0.175,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": [
+        "src/click/core.py"
+      ]
+    },
+    {
+      "a": "click-custom-help-sections",
+      "b": "click-retry-decorator",
+      "dimensions": {
+        "objective": 0.021,
+        "behaviour": 0.078,
+        "acceptance": 0.059,
+        "implementation": 0.1,
+        "tests": 0.0
+      },
+      "mean": 0.052,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": [
+        "src/click/decorators.py"
+      ]
+    },
+    {
+      "a": "click-interactive-choice-prompt",
+      "b": "click-manpage-generation",
+      "dimensions": {
+        "objective": 0.068,
+        "behaviour": 0.056,
+        "acceptance": 0.031,
+        "implementation": 0.0,
+        "tests": 0.0
+      },
+      "mean": 0.031,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    },
+    {
+      "a": "click-interactive-choice-prompt",
+      "b": "click-option-grouping",
+      "dimensions": {
+        "objective": 0.0,
+        "behaviour": 0.199,
+        "acceptance": 0.0,
+        "implementation": 0.0,
+        "tests": 0.0
+      },
+      "mean": 0.04,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    },
+    {
+      "a": "click-interactive-choice-prompt",
+      "b": "click-retry-decorator",
+      "dimensions": {
+        "objective": 0.015,
+        "behaviour": 0.183,
+        "acceptance": 0.085,
+        "implementation": 0.0,
+        "tests": 0.091
+      },
+      "mean": 0.075,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": [
+        "src/click/__init__.py"
+      ]
+    },
+    {
+      "a": "click-manpage-generation",
+      "b": "click-option-grouping",
+      "dimensions": {
+        "objective": 0.075,
+        "behaviour": 0.073,
+        "acceptance": 0.228,
+        "implementation": 0.0,
+        "tests": 0.25
+      },
+      "mean": 0.125,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    },
+    {
+      "a": "click-manpage-generation",
+      "b": "click-retry-decorator",
+      "dimensions": {
+        "objective": 0.028,
+        "behaviour": 0.076,
+        "acceptance": 0.064,
+        "implementation": 0.0,
+        "tests": 0.053
+      },
+      "mean": 0.044,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    },
+    {
+      "a": "click-option-grouping",
+      "b": "click-retry-decorator",
+      "dimensions": {
+        "objective": 0.0,
+        "behaviour": 0.165,
+        "acceptance": 0.027,
+        "implementation": 0.0,
+        "tests": 0.067
+      },
+      "mean": 0.052,
+      "dimensions_over_threshold": [],
+      "too_similar": false,
+      "shared_files": []
+    }
+  ],
+  "selected_pairs_max_mean": 0.133
+}

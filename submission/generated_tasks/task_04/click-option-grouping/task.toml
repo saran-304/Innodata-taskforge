@@ -1,0 +1,42 @@
+schema_version = "1.4"
+artifacts = ["/app/src"]
+
+[task]
+name = "innodata/click-option-grouping"
+version = "1.0.0"
+description = "Option groups in help output. Baseline: pallets/click commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1."
+authors = []
+keywords = ["click", "feature", "help-formatting", "python"]
+
+[metadata]
+author_name = "TaskForge AI"
+difficulty = "medium"
+category = "software_engineering"
+tags = ["click", "feature", "help-formatting", "python"]
+expert_time_estimate_min = 60.0
+junior_time_estimate_min = 150.0
+base_repository = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+feature_category = "help-formatting"
+fail_to_pass_count = 8
+pass_to_pass_count = 2410
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

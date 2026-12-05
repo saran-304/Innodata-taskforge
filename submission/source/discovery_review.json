@@ -1,0 +1,18 @@
+{
+  "_comment": "Executable novelty/existence probes for AI candidates that have no task source. Each probe is evaluated against the baseline commit by taskforge.probes; nothing here is trusted without execution.",
+  "Fallback to multiple environment variables for an option": {
+    "probes": [{"type": "text_present", "path": "src/click/core.py", "pattern": "envvar: str | cabc.Sequence[str] | None = None"}]
+  },
+  "ParamType‑specific shell completion": {
+    "probes": [{"type": "text_present", "path": "src/click/types.py", "pattern": "def shell_complete("}]
+  },
+  "Command alias support": {
+    "probes": [{"type": "init_param_absent", "path": "src/click/core.py", "class": "Command", "param": "aliases"}]
+  },
+  "Built‑in configuration file loader": {
+    "probes": [{"type": "symbol_absent", "path": "src/click/decorators.py", "symbol": "config_option"}]
+  },
+  "Enhanced progress bar styles (spinner & bar graph)": {
+    "probes": [{"type": "text_absent", "path": "src/click", "pattern": "spinner"}]
+  }
+}

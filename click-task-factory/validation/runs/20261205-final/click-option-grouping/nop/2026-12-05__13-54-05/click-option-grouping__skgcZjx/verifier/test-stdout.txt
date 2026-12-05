@@ -1,0 +1,48 @@
+== feature tests ==
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'group'
+
+/app/src/click/core.py:3004: TypeError
+------------- generated xml file: /logs/verifier/feature_junit.xml -------------
+=========================== short test summary info ============================
+FAILED test_outputs.py::test_grouped_options_get_their_own_sections - TypeErr...
+FAILED test_outputs.py::test_section_order_is_options_then_groups_by_first_use
+FAILED test_outputs.py::test_option_order_inside_group_follows_declaration - ...
+FAILED test_outputs.py::test_parsing_is_not_affected_by_groups - TypeError: P...
+FAILED test_outputs.py::test_group_attribute_is_stored_and_normalized - TypeE...
+FAILED test_outputs.py::test_invalid_group_values_are_rejected - TypeError: P...
+FAILED test_outputs.py::test_group_command_keeps_commands_section_last - Type...
+FAILED test_outputs.py::test_hidden_options_do_not_create_empty_sections - Ty...
+============================== 8 failed in 0.55s ===============================
+== regression tests (baseline Click suite) ==
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]
+24 failed, 2410 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.22s
+fail_to_pass 0/8 passed; pass_to_pass 2410/2410 passed; reward=0

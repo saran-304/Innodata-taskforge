@@ -1,0 +1,126 @@
+{
+  "task": "click-manpage-generation",
+  "accepted": true,
+  "score": 92.9,
+  "blocking_failures": [],
+  "checks": {
+    "is_feature_not_bugfix": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "bugfix_words": [],
+        "added_symbols": [
+          "_command_lines",
+          "_context",
+          "_escape",
+          "_escape_label",
+          "_parameter_lines",
+          "make_man_page"
+        ],
+        "added_lines": 125,
+        "removed_lines": 0
+      }
+    },
+    "not_existing_upstream": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "status": "accepted",
+        "evidence": [
+          "src/click/manpage.py does not exist at baseline",
+          "'.TH ' not found under src/click"
+        ],
+        "reasons": []
+      }
+    },
+    "baseline_commit": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "task.toml": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "BASELINE.json": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "archive_tree_verified": true
+      }
+    },
+    "reference_patch_applies": {
+      "passed": true,
+      "blocking": true,
+      "detail": ""
+    },
+    "reference_only_library_files": {
+      "passed": true,
+      "blocking": true,
+      "detail": [
+        "src/click/manpage.py"
+      ]
+    },
+    "reference_syntax": {
+      "passed": true,
+      "blocking": true,
+      "detail": []
+    },
+    "reference_lint": {
+      "passed": false,
+      "blocking": false,
+      "detail": "E501 Line too long (90 > 88)\n  --> src/click/manpage.py:96:89\n   |\n95 |         parts = [\n96 |             f'.TH \"{_escape_label(name.upper())}\" \"{section}\" \"\" \"Click\" \"User Commands\"',\n   |                                                                                         ^^\n97 |             \".SH NAME\",\n98 |             f\"{_escape_label(name)} \\\\- {_escape(command.short_help or command.help or 'command-line application').splitlines()[0]}\",\n   |\n\nE501 Line too long (133 > 88)\n   --> src/click/manpage.py:98:89\n    |\n 96 |             f'.TH \"{_escape_label(name.upper())}\" \"{section}\" \"\" \"Click\" \"User Commands\"',\n 97 |             \".SH NAME\",\n 98 |             f\"{_escape_label(name)} \\\\- {_escape(command.short_help or command.help or 'command-line application').splitlines()[0]}\",\n    |                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 99 |             \".SH SYNOPSIS\",\n100 |             \".nf\",\n    |\n\n\nFixed 1 error:\n- src/click/manpage.py:\n    1 × I001 (unsorted-imports)"
+    },
+    "instruction_quality": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "chars": 998,
+        "requirement_items": true,
+        "leaks": []
+      }
+    },
+    "tests_detect_missing_feature": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "fail_to_pass": 5,
+        "passing_on_baseline": []
+      }
+    },
+    "reference_passes_feature_tests": {
+      "passed": true,
+      "blocking": true,
+      "detail": []
+    },
+    "regression_suite_valid": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "pass_to_pass": 2410,
+        "broken_by_reference": [],
+        "baseline_counts": {
+          "passed": 2410,
+          "skipped": 25,
+          "failed": 24
+        }
+      }
+    },
+    "tests_meaningful": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "trivial_tests": [],
+        "test_functions": 5
+      }
+    },
+    "package_structure": {
+      "passed": true,
+      "blocking": true,
+      "detail": "all required files present"
+    },
+    "harbor_lint": {
+      "passed": true,
+      "blocking": true,
+      "detail": []
+    }
+  },
+  "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true
+  }
+}

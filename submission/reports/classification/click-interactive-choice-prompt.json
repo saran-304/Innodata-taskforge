@@ -1,0 +1,60 @@
+{
+  "image": "taskforge/click-interactive-choice-prompt:254ec09c5aaa",
+  "run_dir": "/home/user/innodata-taskforge/click-task-factory/.work/classification/click-interactive-choice-prompt",
+  "environment_errors": [],
+  "ok": true,
+  "fail_to_pass": [
+    "test_outputs.py::test_default_is_shown_and_used_on_empty_input",
+    "test_outputs.py::test_empty_input_without_default_reprompts",
+    "test_outputs.py::test_end_of_input_aborts",
+    "test_outputs.py::test_exact_choice_text_is_accepted",
+    "test_outputs.py::test_first_and_last_numbers",
+    "test_outputs.py::test_invalid_arguments_are_rejected[ab-kwargs3-TypeError]",
+    "test_outputs.py::test_invalid_arguments_are_rejected[choices0-kwargs0-ValueError]",
+    "test_outputs.py::test_invalid_arguments_are_rejected[choices1-kwargs1-ValueError]",
+    "test_outputs.py::test_invalid_arguments_are_rejected[choices2-kwargs2-ValueError]",
+    "test_outputs.py::test_invalid_arguments_are_rejected[choices4-kwargs4-TypeError]",
+    "test_outputs.py::test_menu_can_go_to_stderr",
+    "test_outputs.py::test_menu_is_numbered_and_number_selects",
+    "test_outputs.py::test_out_of_range_number_reprompts",
+    "test_outputs.py::test_unknown_text_reprompts"
+  ],
+  "pass_to_pass": 2410,
+  "feature_tests_total": 14,
+  "feature_tests_passing_on_baseline": [],
+  "feature_tests_failing_with_reference": [],
+  "regression_broken_by_reference": [],
+  "baseline_counts": {
+    "feature": {
+      "failed": 14
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "oracle_counts": {
+    "feature": {
+      "passed": 14
+    },
+    "regression": {
+      "passed": 2410,
+      "skipped": 25,
+      "failed": 24
+    }
+  },
+  "source_test_functions": [
+    "test_menu_is_numbered_and_number_selects",
+    "test_first_and_last_numbers",
+    "test_exact_choice_text_is_accepted",
+    "test_out_of_range_number_reprompts",
+    "test_unknown_text_reprompts",
+    "test_default_is_shown_and_used_on_empty_input",
+    "test_empty_input_without_default_reprompts",
+    "test_end_of_input_aborts",
+    "test_menu_can_go_to_stderr",
+    "test_invalid_arguments_are_rejected"
+  ],
+  "trivial_tests": []
+}

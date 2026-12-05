@@ -1,0 +1,113 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 10,
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796478728.0643797,
+            "stop": 1796478728.2085795
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_menu_is_numbered_and_number_selects",
+                "status": "passed",
+                "duration": 0.001159091999852535,
+                "start": 1796478728.1863368,
+                "stop": 1796478728.1927881,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_first_and_last_numbers",
+                "status": "passed",
+                "duration": 0.0010365770001499186,
+                "start": 1796478728.1931598,
+                "stop": 1796478728.1944468,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_exact_choice_text_is_accepted",
+                "status": "passed",
+                "duration": 0.0007849850003367465,
+                "start": 1796478728.1946929,
+                "stop": 1796478728.1956964,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_out_of_range_number_reprompts",
+                "status": "passed",
+                "duration": 0.0008289609997973457,
+                "start": 1796478728.1959367,
+                "stop": 1796478728.1969512,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_unknown_text_reprompts",
+                "status": "passed",
+                "duration": 0.0010716379999848868,
+                "start": 1796478728.1972406,
+                "stop": 1796478728.1985238,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_default_is_shown_and_used_on_empty_input",
+                "status": "passed",
+                "duration": 0.000670519000323111,
+                "start": 1796478728.1987755,
+                "stop": 1796478728.1996238,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_input_without_default_reprompts",
+                "status": "passed",
+                "duration": 0.0010857590002615325,
+                "start": 1796478728.199856,
+                "stop": 1796478728.2012312,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_end_of_input_aborts",
+                "status": "passed",
+                "duration": 0.0007944139999835897,
+                "start": 1796478728.2014995,
+                "stop": 1796478728.2025185,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_menu_can_go_to_stderr",
+                "status": "passed",
+                "duration": 0.0007780599999023252,
+                "start": 1796478728.2027571,
+                "stop": 1796478728.20377,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_arguments_are_rejected",
+                "status": "passed",
+                "duration": 0.0005206140001519088,
+                "start": 1796478728.2040234,
+                "stop": 1796478728.204757,
+                "retries": 4,
+                "file_path": "test_outputs.py",
+                "tags": [
+                    "parametrize::('choices', 'kwargs', 'error')::[([], {}, <class 'ValueError'>), (['a', 'a'], {}, <class 'ValueError'>), (['a', 'b'], {'default': 'c'}, <class 'ValueError'>), ('ab', {}, <class 'TypeError'>), (['a', 1], {}, <class 'TypeError'>)]"
+                ]
+            }
+        ]
+    }
+}

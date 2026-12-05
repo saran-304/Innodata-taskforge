@@ -1,0 +1,3 @@
+would patch src/click/core.py
+patched src/click/core.py
+Reference solution applied.

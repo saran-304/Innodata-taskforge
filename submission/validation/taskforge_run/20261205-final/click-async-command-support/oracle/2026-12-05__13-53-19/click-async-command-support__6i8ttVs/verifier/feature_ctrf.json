@@ -1,0 +1,110 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 10,
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796478817.676149,
+            "stop": 1796478817.8634238
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_async_command_runs_and_echoes",
+                "status": "passed",
+                "duration": 0.0018734259999746428,
+                "start": 1796478817.8438761,
+                "stop": 1796478817.8511853,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_async_command_return_value_is_awaited",
+                "status": "passed",
+                "duration": 0.0009899879999011318,
+                "start": 1796478817.8515027,
+                "stop": 1796478817.852721,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_main_returns_awaited_value_without_runner",
+                "status": "passed",
+                "duration": 0.0007819840002412093,
+                "start": 1796478817.8529615,
+                "stop": 1796478817.8539176,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_context_is_available_inside_coroutine",
+                "status": "passed",
+                "duration": 0.0007922909999251715,
+                "start": 1796478817.854152,
+                "stop": 1796478817.8551521,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_pass_context_with_async_callback",
+                "status": "passed",
+                "duration": 0.000770094000017707,
+                "start": 1796478817.8553562,
+                "stop": 1796478817.8562949,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_async_group_and_subcommand",
+                "status": "passed",
+                "duration": 0.00103642499993839,
+                "start": 1796478817.856489,
+                "stop": 1796478817.8576887,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_click_exception_raised_in_coroutine_is_reported",
+                "status": "passed",
+                "duration": 0.0006887049996748829,
+                "start": 1796478817.857895,
+                "stop": 1796478817.8587408,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_ctx_exit_inside_coroutine_sets_exit_code",
+                "status": "passed",
+                "duration": 0.0017561959998602106,
+                "start": 1796478817.858939,
+                "stop": 1796478817.8609107,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_ctx_invoke_runs_async_callback",
+                "status": "passed",
+                "duration": 0.0007726740000180143,
+                "start": 1796478817.8611546,
+                "stop": 1796478817.8621206,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_running_event_loop_raises_runtime_error",
+                "status": "passed",
+                "duration": 0.0006976189999932103,
+                "start": 1796478817.8623128,
+                "stop": 1796478817.86322,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

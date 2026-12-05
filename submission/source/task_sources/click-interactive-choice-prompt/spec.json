@@ -1,0 +1,63 @@
+{
+  "slug": "click-interactive-choice-prompt",
+  "title": "Numbered choice prompt",
+  "category": "interactive-input",
+  "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Interactive choice prompt'; arrow-key requirement dropped (not testable headless); reference and tests re-authored 2026-12-05",
+  "problem": "Picking one of several values interactively requires typing the exact value; there is no numbered menu.",
+  "existing_behavior": "click.prompt(type=Choice(...)) shows '(a, b, c)' and requires the literal text.",
+  "proposed_behavior": "click.prompt_choice(text, choices, default=None, err=False) prints '  N) choice' lines and accepts a number or exact text, with default by number, re-prompting on errors and Abort on EOF.",
+  "implementation_approach": "New function in termui.py that echoes the menu and delegates to click.prompt with a value_proc raising UsageError for invalid answers.",
+  "relevant_modules": [
+    "src/click/termui.py",
+    "src/click/__init__.py"
+  ],
+  "expected_files": [
+    "src/click/termui.py",
+    "src/click/__init__.py"
+  ],
+  "acceptance_criteria": [
+    "numbered menu format",
+    "number or exact text selects",
+    "out-of-range/unknown reprompt with Error:",
+    "default shown as number and used on empty input",
+    "EOF aborts",
+    "err=True uses stderr",
+    "argument validation"
+  ],
+  "test_scenarios": [
+    "select by number",
+    "first/last",
+    "select by text",
+    "out of range",
+    "unknown text",
+    "default",
+    "empty without default",
+    "EOF",
+    "stderr",
+    "invalid arguments"
+  ],
+  "dependencies": [],
+  "behavior_keywords": [
+    "prompt",
+    "menu",
+    "interactive",
+    "input",
+    "selection",
+    "stdin",
+    "choice"
+  ],
+  "novelty": "Click 8.5.1 termui has prompt/confirm only; no numbered menu.",
+  "novelty_probes": [
+    {
+      "type": "symbol_absent",
+      "path": "src/click/termui.py",
+      "symbol": "prompt_choice"
+    }
+  ],
+  "difficulty": "easy",
+  "expert_minutes": 45,
+  "junior_minutes": 120,
+  "origin_candidates": [
+    "Interactive choice prompt"
+  ]
+}

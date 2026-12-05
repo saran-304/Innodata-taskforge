@@ -1,0 +1,13 @@
+/solution/solution.patch:7: trailing whitespace.
+∩╗┐"""Generate Unix man pages from Click commands."""
+/solution/solution.patch:8: trailing whitespace.
+
+/solution/solution.patch:9: trailing whitespace.
+from __future__ import annotations
+/solution/solution.patch:10: trailing whitespace.
+
+/solution/solution.patch:11: trailing whitespace.
+from click.core import Argument, Command, Group
+warning: squelched 120 whitespace errors
+warning: 125 lines add whitespace errors.
+Reference solution applied.

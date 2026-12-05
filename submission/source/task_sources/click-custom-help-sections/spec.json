@@ -1,0 +1,57 @@
+{
+  "slug": "click-custom-help-sections",
+  "title": "Custom help sections decorator",
+  "category": "help-formatting",
+  "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Custom help sections via decorator'; reference + tests carried over unchanged from the 2026-12-03 package",
+  "problem": "Commands cannot add extra named sections (e.g. Examples) to --help other than a single epilog.",
+  "existing_behavior": "Only help text and epilog are supported.",
+  "proposed_behavior": "@click.help_section(name, content) adds named sections to help output.",
+  "implementation_approach": "Decorator stores sections on the callback; Command.format_help renders them.",
+  "relevant_modules": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+  ],
+  "expected_files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+  ],
+  "acceptance_criteria": [
+    "single section",
+    "multiple sections",
+    "epilog preserved"
+  ],
+  "test_scenarios": [
+    "single",
+    "multiple",
+    "none",
+    "group",
+    "wrapping",
+    "ordering",
+    "multiline",
+    "epilog"
+  ],
+  "dependencies": [],
+  "behavior_keywords": [
+    "help",
+    "sections",
+    "heading",
+    "formatter",
+    "layout",
+    "decorator",
+    "epilog"
+  ],
+  "novelty": "No help_section decorator in Click 8.5.1.",
+  "novelty_probes": [
+    {
+      "type": "symbol_absent",
+      "path": "src/click/decorators.py",
+      "symbol": "help_section"
+    }
+  ],
+  "difficulty": "easy",
+  "expert_minutes": 40,
+  "junior_minutes": 100,
+  "origin_candidates": [
+    "Custom help sections via decorator"
+  ]
+}

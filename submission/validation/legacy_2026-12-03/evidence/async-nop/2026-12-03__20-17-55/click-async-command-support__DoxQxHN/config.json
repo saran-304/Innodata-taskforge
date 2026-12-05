@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "generated-tasks\\click-async-command-support"
+    },
+    "trial_name": "click-async-command-support__DoxQxHN",
+    "trials_dir": "evidence\\async-nop\\2026-12-03__20-17-55",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "6ff9c95b-81b7-45f2-9548-de4a55ee9a22"
+}

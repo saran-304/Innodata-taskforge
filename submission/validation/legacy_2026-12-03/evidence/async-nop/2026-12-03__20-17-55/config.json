@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "evidence\\async-nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "generated-tasks\\click-async-command-support"
+        }
+    ]
+}

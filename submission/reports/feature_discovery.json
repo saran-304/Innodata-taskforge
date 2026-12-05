@@ -1,0 +1,968 @@
+{
+  "schema": "taskforge/feature_discovery/v1",
+  "generated_at": "2026-12-05T13:45:32+00:00",
+  "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "sources": [
+    {
+      "kind": "task_sources",
+      "count": 6
+    },
+    {
+      "kind": "ai_batch",
+      "path": "generated-tasks/discovery-batch.json",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "count": 5
+    },
+    {
+      "kind": "ai_batch",
+      "path": "generated-tasks/discovery-batch-v2.json",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "count": 7
+    },
+    {
+      "kind": "live_llm",
+      "status": "not_configured"
+    }
+  ],
+  "candidate_count": 18,
+  "status_counts": {
+    "accepted": 9,
+    "needs_probe": 1,
+    "merged": 6,
+    "rejected": 2
+  },
+  "candidates": [
+    {
+      "slug": "click-async-command-support",
+      "title": "Async command callbacks",
+      "category": "execution-model",
+      "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Async command support'; reference and tests re-authored 2026-12-05 after Oracle failure analysis",
+      "problem": "async def callbacks return an un-awaited coroutine; the command silently does nothing.",
+      "existing_behavior": "Context.invoke returns callback(*args, **kwargs) unchanged; coroutines are never awaited.",
+      "proposed_behavior": "Awaitables returned by callbacks are run with asyncio and their result returned; context stays active; running-loop case raises RuntimeError.",
+      "implementation_approach": "In Context.invoke, detect inspect.isawaitable(rv) inside the context block and drive it with asyncio.run, guarding against an already running loop.",
+      "relevant_modules": [
+        "src/click/core.py"
+      ],
+      "expected_files": [
+        "src/click/core.py"
+      ],
+      "acceptance_criteria": [
+        "async command output produced",
+        "return value awaited for standalone_mode=False",
+        "get_current_context works in coroutine",
+        "exceptions/ctx.exit propagate",
+        "async group + subcommand",
+        "RuntimeError inside running loop"
+      ],
+      "test_scenarios": [
+        "echo from coroutine",
+        "return value",
+        "main() without runner",
+        "context access",
+        "pass_context",
+        "group and subcommand",
+        "ClickException",
+        "ctx.exit code",
+        "ctx.invoke of async helper",
+        "running event loop"
+      ],
+      "dependencies": [
+        "asyncio (stdlib)"
+      ],
+      "behavior_keywords": [
+        "asyncio",
+        "coroutine",
+        "await",
+        "event loop",
+        "invoke",
+        "callback",
+        "execution"
+      ],
+      "novelty": "No coroutine handling anywhere in Click 8.5.1 (asyncclick is a separate fork).",
+      "novelty_probes": [
+        {
+          "type": "text_absent",
+          "path": "src/click",
+          "pattern": "isawaitable"
+        },
+        {
+          "type": "text_absent",
+          "path": "src/click",
+          "pattern": "asyncio"
+        }
+      ],
+      "difficulty": "medium",
+      "expert_minutes": 60,
+      "junior_minutes": 150,
+      "origin_candidates": [
+        "Async command support"
+      ],
+      "source": "task_sources/click-async-command-support/spec.json",
+      "task_source": "click-async-command-support",
+      "status": "accepted",
+      "rejection_reasons": [],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "text_absent",
+            "path": "src/click",
+            "pattern": "isawaitable"
+          },
+          "holds": true,
+          "evidence": "'isawaitable' not found under src/click"
+        },
+        {
+          "probe": {
+            "type": "text_absent",
+            "path": "src/click",
+            "pattern": "asyncio"
+          },
+          "holds": true,
+          "evidence": "'asyncio' not found under src/click"
+        }
+      ],
+      "novelty_verified": true
+    },
+    {
+      "slug": "click-custom-help-sections",
+      "title": "Custom help sections decorator",
+      "category": "help-formatting",
+      "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Custom help sections via decorator'; reference + tests carried over unchanged from the 2026-12-03 package",
+      "problem": "Commands cannot add extra named sections (e.g. Examples) to --help other than a single epilog.",
+      "existing_behavior": "Only help text and epilog are supported.",
+      "proposed_behavior": "@click.help_section(name, content) adds named sections to help output.",
+      "implementation_approach": "Decorator stores sections on the callback; Command.format_help renders them.",
+      "relevant_modules": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "expected_files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "acceptance_criteria": [
+        "single section",
+        "multiple sections",
+        "epilog preserved"
+      ],
+      "test_scenarios": [
+        "single",
+        "multiple",
+        "none",
+        "group",
+        "wrapping",
+        "ordering",
+        "multiline",
+        "epilog"
+      ],
+      "dependencies": [],
+      "behavior_keywords": [
+        "help",
+        "sections",
+        "heading",
+        "formatter",
+        "layout",
+        "decorator",
+        "epilog"
+      ],
+      "novelty": "No help_section decorator in Click 8.5.1.",
+      "novelty_probes": [
+        {
+          "type": "symbol_absent",
+          "path": "src/click/decorators.py",
+          "symbol": "help_section"
+        }
+      ],
+      "difficulty": "easy",
+      "expert_minutes": 40,
+      "junior_minutes": 100,
+      "origin_candidates": [
+        "Custom help sections via decorator"
+      ],
+      "source": "task_sources/click-custom-help-sections/spec.json",
+      "task_source": "click-custom-help-sections",
+      "status": "accepted",
+      "rejection_reasons": [],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "symbol_absent",
+            "path": "src/click/decorators.py",
+            "symbol": "help_section"
+          },
+          "holds": true,
+          "evidence": "top-level 'help_section' not defined in src/click/decorators.py"
+        }
+      ],
+      "novelty_verified": true
+    },
+    {
+      "slug": "click-interactive-choice-prompt",
+      "title": "Numbered choice prompt",
+      "category": "interactive-input",
+      "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Interactive choice prompt'; arrow-key requirement dropped (not testable headless); reference and tests re-authored 2026-12-05",
+      "problem": "Picking one of several values interactively requires typing the exact value; there is no numbered menu.",
+      "existing_behavior": "click.prompt(type=Choice(...)) shows '(a, b, c)' and requires the literal text.",
+      "proposed_behavior": "click.prompt_choice(text, choices, default=None, err=False) prints '  N) choice' lines and accepts a number or exact text, with default by number, re-prompting on errors and Abort on EOF.",
+      "implementation_approach": "New function in termui.py that echoes the menu and delegates to click.prompt with a value_proc raising UsageError for invalid answers.",
+      "relevant_modules": [
+        "src/click/termui.py",
+        "src/click/__init__.py"
+      ],
+      "expected_files": [
+        "src/click/termui.py",
+        "src/click/__init__.py"
+      ],
+      "acceptance_criteria": [
+        "numbered menu format",
+        "number or exact text selects",
+        "out-of-range/unknown reprompt with Error:",
+        "default shown as number and used on empty input",
+        "EOF aborts",
+        "err=True uses stderr",
+        "argument validation"
+      ],
+      "test_scenarios": [
+        "select by number",
+        "first/last",
+        "select by text",
+        "out of range",
+        "unknown text",
+        "default",
+        "empty without default",
+        "EOF",
+        "stderr",
+        "invalid arguments"
+      ],
+      "dependencies": [],
+      "behavior_keywords": [
+        "prompt",
+        "menu",
+        "interactive",
+        "input",
+        "selection",
+        "stdin",
+        "choice"
+      ],
+      "novelty": "Click 8.5.1 termui has prompt/confirm only; no numbered menu.",
+      "novelty_probes": [
+        {
+          "type": "symbol_absent",
+          "path": "src/click/termui.py",
+          "symbol": "prompt_choice"
+        }
+      ],
+      "difficulty": "easy",
+      "expert_minutes": 45,
+      "junior_minutes": 120,
+      "origin_candidates": [
+        "Interactive choice prompt"
+      ],
+      "source": "task_sources/click-interactive-choice-prompt/spec.json",
+      "task_source": "click-interactive-choice-prompt",
+      "status": "accepted",
+      "rejection_reasons": [],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "symbol_absent",
+            "path": "src/click/termui.py",
+            "symbol": "prompt_choice"
+          },
+          "holds": true,
+          "evidence": "top-level 'prompt_choice' not defined in src/click/termui.py"
+        }
+      ],
+      "novelty_verified": true
+    },
+    {
+      "slug": "click-manpage-generation",
+      "title": "Unix man page generation",
+      "category": "documentation-output",
+      "origin": "discovery-batch.json (Groq openai/gpt-oss-120b) candidate 'Automatic man page generation command'; reference + tests from the validated 2026-12-03 package (preserved byte-for-byte)",
+      "problem": "Click can print --help text but cannot produce a roff man page, so CLI authors hand-write man pages that drift from the code.",
+      "existing_behavior": "No click.manpage module and no roff output exists in Click 8.5.1.",
+      "proposed_behavior": "New module click.manpage with make_man_page(command, *, prog_name=None, section=1) -> str producing roff text with NAME, SYNOPSIS, DESCRIPTION, ARGUMENTS, OPTIONS and COMMANDS sections.",
+      "implementation_approach": "Walk the Command/Group objects through a resilient-parsing Context, reuse Parameter.get_help_record and Group.list_commands, escape roff metacharacters.",
+      "relevant_modules": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "expected_files": [
+        "src/click/manpage.py"
+      ],
+      "acceptance_criteria": [
+        "Commands and groups accepted; others raise TypeError",
+        "Valid roff with .TH/.SH sections",
+        "Hidden subcommands omitted",
+        "Roff-sensitive text escaped",
+        "Section 1-9 only, else ValueError",
+        "Callbacks never executed"
+      ],
+      "test_scenarios": [
+        "basic page with option + argument",
+        "group with hidden subcommand and section 8",
+        "escaping of hyphens and leading dots",
+        "invalid section",
+        "non-command input"
+      ],
+      "dependencies": [],
+      "behavior_keywords": [
+        "roff",
+        "man page",
+        "documentation",
+        "generation",
+        "section",
+        "escape",
+        "module"
+      ],
+      "novelty": "Click 8.5.1 has no man page generator; third-party click-man exists outside Click.",
+      "novelty_probes": [
+        {
+          "type": "file_absent",
+          "path": "src/click/manpage.py"
+        },
+        {
+          "type": "text_absent",
+          "path": "src/click",
+          "pattern": ".TH "
+        }
+      ],
+      "difficulty": "medium",
+      "expert_minutes": 90,
+      "junior_minutes": 180,
+      "origin_candidates": [
+        "Automatic man page generation command"
+      ],
+      "source": "task_sources/click-manpage-generation/spec.json",
+      "task_source": "click-manpage-generation",
+      "status": "accepted",
+      "rejection_reasons": [],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "file_absent",
+            "path": "src/click/manpage.py"
+          },
+          "holds": true,
+          "evidence": "src/click/manpage.py does not exist at baseline"
+        },
+        {
+          "probe": {
+            "type": "text_absent",
+            "path": "src/click",
+            "pattern": ".TH "
+          },
+          "holds": true,
+          "evidence": "'.TH ' not found under src/click"
+        }
+      ],
+      "novelty_verified": true
+    },
+    {
+      "slug": "click-option-grouping",
+      "title": "Option groups in help output",
+      "category": "help-formatting",
+      "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Option grouping for help output'; original patch was corrupt; reference and tests re-authored 2026-12-05",
+      "problem": "Commands with many options show one long undifferentiated Options section.",
+      "existing_behavior": "Command.format_options writes every option into a single 'Options' section; Option has no group attribute.",
+      "proposed_behavior": "Option(group=...) places the option in a named help section after 'Options', ordered by first use; validation of the group value.",
+      "implementation_approach": "Add group parameter/attribute to Option and split records by group in Command.format_options.",
+      "relevant_modules": [
+        "src/click/core.py"
+      ],
+      "expected_files": [
+        "src/click/core.py"
+      ],
+      "acceptance_criteria": [
+        "named sections contain only their options",
+        "Options first then groups by first use",
+        "declaration order kept",
+        "parsing unaffected",
+        "group attribute normalised/validated",
+        "Commands section last for groups",
+        "hidden-only groups omitted"
+      ],
+      "test_scenarios": [
+        "sections content",
+        "section order",
+        "option order",
+        "parsing",
+        "attribute",
+        "invalid values",
+        "group command",
+        "hidden options"
+      ],
+      "dependencies": [],
+      "behavior_keywords": [
+        "help",
+        "sections",
+        "options",
+        "group",
+        "layout",
+        "formatter",
+        "heading"
+      ],
+      "novelty": "No group parameter on Option and a single Options section in Click 8.5.1.",
+      "novelty_probes": [
+        {
+          "type": "init_param_absent",
+          "path": "src/click/core.py",
+          "class": "Option",
+          "param": "group"
+        }
+      ],
+      "difficulty": "medium",
+      "expert_minutes": 60,
+      "junior_minutes": 150,
+      "origin_candidates": [
+        "Option grouping for help output"
+      ],
+      "source": "task_sources/click-option-grouping/spec.json",
+      "task_source": "click-option-grouping",
+      "status": "accepted",
+      "rejection_reasons": [],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "init_param_absent",
+            "path": "src/click/core.py",
+            "class": "Option",
+            "param": "group"
+          },
+          "holds": true,
+          "evidence": "Option.__init__ has no parameter 'group'"
+        }
+      ],
+      "novelty_verified": true
+    },
+    {
+      "slug": "click-retry-decorator",
+      "title": "Retry decorator for command callbacks",
+      "category": "error-handling",
+      "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Built-in retry decorator for commands'; reference and tests re-authored 2026-12-05",
+      "problem": "Commands talking to flaky services need hand-written retry loops.",
+      "existing_behavior": "Click has no retry facility; an exception in a callback ends the command.",
+      "proposed_behavior": "@click.retry(attempts, exceptions, backoff) re-runs the callback on matching exceptions, sleeps between attempts, never retries Exit/Abort, validates its arguments.",
+      "implementation_approach": "New decorator in decorators.py wrapping the callback with update_wrapper; export from click/__init__.py.",
+      "relevant_modules": [
+        "src/click/decorators.py",
+        "src/click/__init__.py",
+        "src/click/exceptions.py"
+      ],
+      "expected_files": [
+        "src/click/decorators.py",
+        "src/click/__init__.py"
+      ],
+      "acceptance_criteria": [
+        "succeeds after transient failures",
+        "re-raises last exception",
+        "sleeps backoff between attempts only",
+        "non-matching exceptions not retried",
+        "Exit/Abort never retried",
+        "metadata preserved",
+        "argument validation"
+      ],
+      "test_scenarios": [
+        "transient failure",
+        "exhaustion",
+        "backoff schedule",
+        "unlisted exception",
+        "defaults",
+        "Exit and Abort",
+        "options + return value",
+        "metadata",
+        "invalid arguments",
+        "applied to Command"
+      ],
+      "dependencies": [
+        "time (stdlib)"
+      ],
+      "behavior_keywords": [
+        "retry",
+        "exception",
+        "attempts",
+        "backoff",
+        "sleep",
+        "decorator",
+        "resilience"
+      ],
+      "novelty": "No retry decorator or attempts/backoff logic in Click 8.5.1.",
+      "novelty_probes": [
+        {
+          "type": "symbol_absent",
+          "path": "src/click/decorators.py",
+          "symbol": "retry"
+        },
+        {
+          "type": "text_absent",
+          "path": "src/click",
+          "pattern": "backoff"
+        }
+      ],
+      "difficulty": "easy",
+      "expert_minutes": 45,
+      "junior_minutes": 120,
+      "origin_candidates": [
+        "Built‑in retry decorator for commands"
+      ],
+      "source": "task_sources/click-retry-decorator/spec.json",
+      "task_source": "click-retry-decorator",
+      "status": "accepted",
+      "rejection_reasons": [],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "symbol_absent",
+            "path": "src/click/decorators.py",
+            "symbol": "retry"
+          },
+          "holds": true,
+          "evidence": "top-level 'retry' not defined in src/click/decorators.py"
+        },
+        {
+          "probe": {
+            "type": "text_absent",
+            "path": "src/click",
+            "pattern": "backoff"
+          },
+          "holds": true,
+          "evidence": "'backoff' not found under src/click"
+        }
+      ],
+      "novelty_verified": true
+    },
+    {
+      "title": "Command alias support",
+      "problem": "Users often want short alternative names for commands without duplicating code.",
+      "existing_behavior": "Search for any existing alias parameters on @click.command or Group handling of alternative names; Inspect test suite for alias-related tests; Check documentation for an 'aliases' argument",
+      "proposed_behavior": "Allow developers to declare one or more alias strings for a command that map to the same Command object, making the CLI invoke the command under any alias.",
+      "implementation_approach": "Click already resolves commands via the Group mapping; adding an alias registry in click.core.Group would reuse existing command lookup logic without altering the command execution path.",
+      "relevant_modules": [
+        "click/core.py",
+        "click/decorators.py",
+        "click/globals.py"
+      ],
+      "acceptance_criteria": [
+        "A command declared with @click.command(aliases=['ls','dir']) can be invoked as 'mycli ls' or 'mycli dir' and behaves identically to the primary name",
+        "Help output lists defined aliases next to the command name",
+        "Aliases do not interfere with subcommand resolution or cause name collisions"
+      ],
+      "test_scenarios": [
+        "verify: A command declared with @click.command(aliases=['ls','dir']) can be invoked as 'mycli ls' or 'mycli dir' and behaves identically to the primary name",
+        "verify: Help output lists defined aliases next to the command name",
+        "verify: Aliases do not interfere with subcommand resolution or cause name collisions"
+      ],
+      "dependencies": [],
+      "novelty": "Click may already expose an undocumented alias mechanism via custom command classes",
+      "confidence": "medium",
+      "source": "generated-tasks/discovery-batch.json",
+      "status": "accepted",
+      "rejection_reasons": [],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "init_param_absent",
+            "path": "src/click/core.py",
+            "class": "Command",
+            "param": "aliases"
+          },
+          "holds": true,
+          "evidence": "Command.__init__ has no parameter 'aliases'"
+        }
+      ],
+      "novelty_verified": true
+    },
+    {
+      "title": "Built‑in configuration file loader",
+      "problem": "CLI tools frequently need to read configuration files (e.g., INI, YAML) and expose values as default option values, but Click provides no unified helper.",
+      "existing_behavior": "Search for any existing config loading utilities in the repository; Check if click.utils already provides a similar function; Review documentation for a 'config' feature",
+      "proposed_behavior": "Introduce a new decorator @click.config_option that reads a specified config file (supporting INI and YAML) and automatically supplies defaults for associated options, with optional environment variable overrides.",
+      "implementation_approach": "The decorator can be implemented in click.core or click.utils, leveraging existing option parsing and the Context object's default map, fitting naturally into the existing option handling pipeline.",
+      "relevant_modules": [
+        "click/core.py",
+        "click/utils.py",
+        "click/types.py"
+      ],
+      "acceptance_criteria": [
+        "Defining @click.config_option('myapp.ini') on a command makes options default to values from the INI file",
+        "YAML files are accepted when the file extension is .yaml or .yml",
+        "Environment variables with a defined prefix override file values",
+        "Missing config files raise a ClickException with a clear message"
+      ],
+      "test_scenarios": [
+        "verify: Defining @click.config_option('myapp.ini') on a command makes options default to values from the INI file",
+        "verify: YAML files are accepted when the file extension is .yaml or .yml",
+        "verify: Environment variables with a defined prefix override file values",
+        "verify: Missing config files raise a ClickException with a clear message"
+      ],
+      "dependencies": [],
+      "novelty": "Third‑party extensions may already offer this, but core Click does not",
+      "confidence": "high",
+      "source": "generated-tasks/discovery-batch.json",
+      "status": "accepted",
+      "rejection_reasons": [],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "symbol_absent",
+            "path": "src/click/decorators.py",
+            "symbol": "config_option"
+          },
+          "holds": true,
+          "evidence": "top-level 'config_option' not defined in src/click/decorators.py"
+        }
+      ],
+      "novelty_verified": true
+    },
+    {
+      "title": "Internationalization (i18n) helpers for help text",
+      "problem": "Developers need a simple way to translate command help strings without rewriting the entire CLI.",
+      "existing_behavior": "Look for any gettext usage in the codebase; Inspect existing help generation for hard‑coded strings; Check documentation for localization support",
+      "proposed_behavior": "Add a lightweight i18n API (e.g., click.gettext and click.ngettext wrappers) that integrates with the HelpFormatter, allowing lazy translation of help messages based on the active locale.",
+      "implementation_approach": "Click already formats help via click.formatting.HelpFormatter; injecting translation hooks here respects the existing rendering flow and can reuse Python's gettext module.",
+      "relevant_modules": [
+        "click/formatting.py",
+        "click/termui.py",
+        "click/utils.py"
+      ],
+      "acceptance_criteria": [
+        "Calling click.gettext('Message') returns a translated string when a .mo file for the current locale is loaded",
+        "Help output displays translated strings when the locale is changed via environment variables",
+        "The API works for both singular and plural forms via ngettext",
+        "No regression in existing help formatting when locale is default"
+      ],
+      "test_scenarios": [
+        "verify: Calling click.gettext('Message') returns a translated string when a .mo file for the current locale is loaded",
+        "verify: Help output displays translated strings when the locale is changed via environment variables",
+        "verify: The API works for both singular and plural forms via ngettext",
+        "verify: No regression in existing help formatting when locale is default"
+      ],
+      "dependencies": [],
+      "novelty": "Click may already expose gettext helpers in a different module not listed",
+      "confidence": "medium",
+      "source": "generated-tasks/discovery-batch.json",
+      "status": "needs_probe",
+      "rejection_reasons": [],
+      "novelty_evidence": [],
+      "novelty_verified": false
+    },
+    {
+      "title": "Enhanced progress bar styles (spinner & bar graph)",
+      "problem": "CLI applications sometimes need visual feedback beyond the linear progress bar, such as spinners or multi‑segment bar graphs.",
+      "existing_behavior": "Search for any existing style arguments on ProgressBar; Check test suite for spinner or graph tests; Review documentation for progress bar customization options",
+      "proposed_behavior": "Extend click.termui.ProgressBar to support alternative styles via a 'style' parameter (e.g., 'spinner', 'graph'), providing built‑in spinner animation and a segmented bar graph for concurrent tasks.",
+      "implementation_approach": "ProgressBar is already a public class in click._termui_impl; adding a strategy pattern for rendering can reuse existing terminal handling utilities like click._termui_impl.ConsoleStream.",
+      "relevant_modules": [
+        "click/_termui_impl.py",
+        "click/termui.py",
+        "click/_compat.py"
+      ],
+      "acceptance_criteria": [
+        "progressbar(style='spinner') displays a rotating character while iterating",
+        "progressbar(style='graph', segments=3) shows three stacked bars updating independently",
+        "Both styles respect width, colour, and label parameters like the default bar",
+        "Fallback to classic bar when an unknown style is provided"
+      ],
+      "test_scenarios": [
+        "verify: progressbar(style='spinner') displays a rotating character while iterating",
+        "verify: progressbar(style='graph', segments=3) shows three stacked bars updating independently",
+        "verify: Both styles respect width, colour, and label parameters like the default bar",
+        "verify: Fallback to classic bar when an unknown style is provided"
+      ],
+      "dependencies": [],
+      "novelty": "Third‑party extensions may already provide spinner support, but core Click does not",
+      "confidence": "low",
+      "source": "generated-tasks/discovery-batch.json",
+      "status": "accepted",
+      "rejection_reasons": [],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "text_absent",
+            "path": "src/click",
+            "pattern": "spinner"
+          },
+          "holds": true,
+          "evidence": "'spinner' not found under src/click"
+        }
+      ],
+      "novelty_verified": true
+    },
+    {
+      "title": "Automatic man page generation command",
+      "problem": "Users frequently need a manual page for their CLI tool, but Click only offers help output in the terminal.",
+      "existing_behavior": "Search for any '--generate-man' or similar flags in the source; Check documentation for man page generation instructions; Inspect test files for man page output validation",
+      "proposed_behavior": "Add a new built‑in command (e.g., 'mycli --generate-man') that emits a GNU‑style man page for the entire command hierarchy, using existing help formatter data.",
+      "implementation_approach": "Click already builds a complete command tree via click.core.Group and formats help via HelpFormatter; traversing this tree to emit roff markup can be encapsulated in a new utility module, fitting naturally with the existing command registration system.",
+      "relevant_modules": [
+        "click/core.py",
+        "click/formatting.py",
+        "click/termui.py"
+      ],
+      "acceptance_criteria": [
+        "Running the CLI with '--generate-man' prints a valid man page to stdout",
+        "The generated man page includes sections for each command, options, arguments, and examples derived from help strings",
+        "The output conforms to basic roff syntax (e.g., .TH, .SH, .TP)",
+        "The feature can be disabled via a library flag if not needed"
+      ],
+      "test_scenarios": [
+        "verify: Running the CLI with '--generate-man' prints a valid man page to stdout",
+        "verify: The generated man page includes sections for each command, options, arguments, and examples derived from help strings",
+        "verify: The output conforms to basic roff syntax (e.g., .TH, .SH, .TP)",
+        "verify: The feature can be disabled via a library flag if not needed"
+      ],
+      "dependencies": [],
+      "novelty": "Click may already have an external script for man page generation that is not part of the core library",
+      "confidence": "medium",
+      "source": "generated-tasks/discovery-batch.json",
+      "status": "merged",
+      "merged_into": "click-manpage-generation",
+      "rejection_reasons": [],
+      "novelty_evidence": [],
+      "novelty_verified": null
+    },
+    {
+      "title": "Async command support",
+      "problem": "CLI developers need to run asynchronous I/O (e.g., HTTP requests) directly in command functions without writing a manual event‑loop wrapper.",
+      "existing_behavior": "Search `Command.invoke` in `click/core.py` for coroutine handling – currently none.; Run the existing `test_command_decorators.py` suite – it never defines async callbacks.; Inspect documentation strings in `click/decorators.py` for any mention of async support.",
+      "proposed_behavior": "Click automatically detects when a command callback is a coroutine function and executes it via asyncio.run, allowing `async def` commands to be defined and used like normal commands.",
+      "implementation_approach": "Modify `click.core.Command.invoke` to check `inspect.iscoroutinefunction` on the callback. If true, call `asyncio.run(callback(*args, **kwargs))`. No new public API is required beyond this detection, preserving existing signatures.",
+      "relevant_modules": [
+        "click/core.py",
+        "click/decorators.py",
+        "click/testing.py"
+      ],
+      "acceptance_criteria": [
+        "Defining `@click.command()` on an `async def foo():` function runs without error and returns the expected exit code.",
+        "`CliRunner.invoke` on an async command captures stdout/stderr correctly.",
+        "When the coroutine raises `click.Abort`, the CLI exits with code 1."
+      ],
+      "test_scenarios": [
+        "verify: Defining `@click.command()` on an `async def foo():` function runs without error and returns the expected exit code.",
+        "verify: `CliRunner.invoke` on an async command captures stdout/stderr correctly.",
+        "verify: When the coroutine raises `click.Abort`, the CLI exits with code 1."
+      ],
+      "dependencies": [],
+      "novelty": "A similar feature might exist in a future Click version but is not present in 8.5.1.; Async handling could be partially implemented in external plugins – this proposal stays within core.",
+      "confidence": "low",
+      "source": "generated-tasks/discovery-batch-v2.json",
+      "status": "merged",
+      "merged_into": "click-async-command-support",
+      "rejection_reasons": [],
+      "novelty_evidence": [],
+      "novelty_verified": null
+    },
+    {
+      "title": "Built‑in retry decorator for commands",
+      "problem": "Commands that call external services often fail intermittently; users currently have to implement their own retry loops.",
+      "existing_behavior": "Search `click/decorators.py` for any retry‑related functions – none exist.; Review `test_abort_interrupt.py` and other tests – none verify automatic retries.",
+      "proposed_behavior": "Introduce a `@click.retry(attempts=3, exceptions=(Exception,), backoff=0)` decorator that automatically re‑executes the command callback on the specified exceptions, respecting the given attempt count and optional delay.",
+      "implementation_approach": "Add a new decorator in `click/decorators.py` that wraps the original callback. The wrapper catches configured exceptions, sleeps for `backoff` seconds, and retries until attempts are exhausted, then re‑raises the last exception which Click turns into a `UsageError` or `Abort` as usual.",
+      "relevant_modules": [
+        "click/decorators.py",
+        "click/exceptions.py",
+        "click/testing.py"
+      ],
+      "acceptance_criteria": [
+        "A command decorated with `@click.retry(attempts=2, exceptions=(ValueError,))` that raises `ValueError` on first call succeeds on the second call.",
+        "When the maximum attempts are exceeded, the CLI exits with a non‑zero code and the exception message is shown.",
+        "The decorator respects the `backoff` parameter (tested with a mocked `time.sleep`)."
+      ],
+      "test_scenarios": [
+        "verify: A command decorated with `@click.retry(attempts=2, exceptions=(ValueError,))` that raises `ValueError` on first call succeeds on the second call.",
+        "verify: When the maximum attempts are exceeded, the CLI exits with a non‑zero code and the exception message is shown.",
+        "verify: The decorator respects the `backoff` parameter (tested with a mocked `time.sleep`)."
+      ],
+      "dependencies": [],
+      "novelty": "External third‑party utilities provide retries, but Click core has no such feature.",
+      "confidence": "low",
+      "source": "generated-tasks/discovery-batch-v2.json",
+      "status": "merged",
+      "merged_into": "click-retry-decorator",
+      "rejection_reasons": [],
+      "novelty_evidence": [],
+      "novelty_verified": null
+    },
+    {
+      "title": "Interactive choice prompt",
+      "problem": "Users must type the exact string for a `click.Choice` option; a richer UI where they can navigate a list improves ergonomics.",
+      "existing_behavior": "Search `click/termui.py` for any `prompt_choice` implementation – none found.; Inspect tests in `test_utils` – they only cover `prompt`, not an interactive list UI.",
+      "proposed_behavior": "Add `click.prompt_choice(message, choices, default=None)` that displays the list of choices and lets the user select using arrow keys (leveraging `readline` or simple numbered input if terminal does not support raw mode). Returns the selected value.",
+      "implementation_approach": "Implement the function in `click/termui.py` using existing raw terminal handling utilities (`click.getchar`, `click.prompt`). It reuses `click.Choice` validation internally. No changes to existing APIs are required.",
+      "relevant_modules": [
+        "click/termui.py",
+        "click/types.py",
+        "click/_termui_impl.py"
+      ],
+      "acceptance_criteria": [
+        "Calling `click.prompt_choice('Select', ['a', 'b', 'c'], default='b')` and entering the down‑arrow then Enter returns `'b'`.",
+        "When an invalid key is pressed, the prompt repeats until a valid selection is made.",
+        "The function works in non‑TTY environments by falling back to a numbered prompt."
+      ],
+      "test_scenarios": [
+        "verify: Calling `click.prompt_choice('Select', ['a', 'b', 'c'], default='b')` and entering the down‑arrow then Enter returns `'b'`.",
+        "verify: When an invalid key is pressed, the prompt repeats until a valid selection is made.",
+        "verify: The function works in non‑TTY environments by falling back to a numbered prompt."
+      ],
+      "dependencies": [],
+      "novelty": "Some external libraries add similar helpers, but Click core does not currently expose one.",
+      "confidence": "low",
+      "source": "generated-tasks/discovery-batch-v2.json",
+      "status": "merged",
+      "merged_into": "click-interactive-choice-prompt",
+      "rejection_reasons": [],
+      "novelty_evidence": [],
+      "novelty_verified": null
+    },
+    {
+      "title": "Custom help sections via decorator",
+      "problem": "CLI authors often need to add extra informational blocks (e.g., “Environment Variables”, “Examples”) that are not covered by the default help formatting.",
+      "existing_behavior": "Search for any `_help_sections` or similar in the repository – none found.; Inspect `test_formatting.py` – it only verifies default help layout.",
+      "proposed_behavior": "Introduce a `@click.help_section(name, content)` decorator that registers additional named sections to be rendered by `HelpFormatter` after the standard options/arguments block.",
+      "implementation_approach": "Store sections in a new attribute on the `Command` object (e.g., `_help_sections`). Extend `HelpFormatter` in `click/formatting.py` to iterate over this attribute and render each section with a header. The decorator lives in `click/decorators.py` and simply attaches the data.",
+      "relevant_modules": [
+        "click/decorators.py",
+        "click/formatting.py",
+        "click/core.py"
+      ],
+      "acceptance_criteria": [
+        "A command decorated with `@click.help_section('Examples', 'myapp run --foo')` shows an “Examples” block in the `--help` output.",
+        "Multiple sections are rendered in the order of decoration.",
+        "When no sections are added, the help output remains unchanged."
+      ],
+      "test_scenarios": [
+        "verify: A command decorated with `@click.help_section('Examples', 'myapp run --foo')` shows an “Examples” block in the `--help` output.",
+        "verify: Multiple sections are rendered in the order of decoration.",
+        "verify: When no sections are added, the help output remains unchanged."
+      ],
+      "dependencies": [],
+      "novelty": "Click currently supports `epilog`; this adds arbitrary additional sections, which is not present.",
+      "confidence": "low",
+      "source": "generated-tasks/discovery-batch-v2.json",
+      "status": "merged",
+      "merged_into": "click-custom-help-sections",
+      "rejection_reasons": [],
+      "novelty_evidence": [],
+      "novelty_verified": null
+    },
+    {
+      "title": "Option grouping for help output",
+      "problem": "Large commands with many options become hard to read; authors want to visually group related options together in the help page.",
+      "existing_behavior": "Search for any existing grouping logic – none present.; Review `test_options.py` – only individual options are tested.",
+      "proposed_behavior": "Add an `option_group(name)` context manager (or decorator) that can be used inside a command definition to label a set of subsequent `@click.option` declarations. The help formatter will render each group under its heading.",
+      "implementation_approach": "Create a lightweight stack in `click/core.py` that tracks the current group name when parsing decorators. Extend `HelpFormatter` to output a heading when a new group starts. The API can be a decorator `@click.option_group('Network')` applied before the first option of the group.",
+      "relevant_modules": [
+        "click/core.py",
+        "click/decorators.py",
+        "click/formatting.py"
+      ],
+      "acceptance_criteria": [
+        "Defining a command with two option groups produces help output with distinct headings for each group.",
+        "Options not wrapped by any group appear under a default “Options” heading.",
+        "The grouping does not affect option parsing or validation."
+      ],
+      "test_scenarios": [
+        "verify: Defining a command with two option groups produces help output with distinct headings for each group.",
+        "verify: Options not wrapped by any group appear under a default “Options” heading.",
+        "verify: The grouping does not affect option parsing or validation."
+      ],
+      "dependencies": [],
+      "novelty": "Click’s `HelpFormatter` can already be subclassed to achieve grouping, but no built‑in API exists.",
+      "confidence": "low",
+      "source": "generated-tasks/discovery-batch-v2.json",
+      "status": "merged",
+      "merged_into": "click-option-grouping",
+      "rejection_reasons": [],
+      "novelty_evidence": [],
+      "novelty_verified": null
+    },
+    {
+      "title": "Fallback to multiple environment variables for an option",
+      "problem": "Some deployments expose configuration via different environment variable names; users must write custom code to try each one.",
+      "existing_behavior": "Search for `envvar` handling in `Option` – currently expects a string.; Inspect `test_options.py` – tests only cover a single `envvar`.",
+      "proposed_behavior": "Allow an option to specify `envvar=['APP_HOST', 'HOST']`. Click will check the list in order and use the first defined variable as the default value.",
+      "implementation_approach": "Extend the `Option` class in `click/core.py` to accept a sequence for `envvar`. During parsing, iterate over the sequence and pick the first existing variable. Keep backward compatibility for a single string.",
+      "relevant_modules": [
+        "click/core.py",
+        "click/types.py",
+        "click/decorators.py"
+      ],
+      "acceptance_criteria": [
+        "Defining `@click.option('--host', envvar=['APP_HOST', 'HOST'])` uses `APP_HOST` when set, otherwise `HOST`.",
+        "When neither variable is set, the option remains required or uses its default as usual.",
+        "The help text lists both environment variable names."
+      ],
+      "test_scenarios": [
+        "verify: Defining `@click.option('--host', envvar=['APP_HOST', 'HOST'])` uses `APP_HOST` when set, otherwise `HOST`.",
+        "verify: When neither variable is set, the option remains required or uses its default as usual.",
+        "verify: The help text lists both environment variable names."
+      ],
+      "dependencies": [],
+      "novelty": "Click’s `auto_envvar_prefix` generates multiple names, but explicit list fallback is not present.",
+      "confidence": "low",
+      "source": "generated-tasks/discovery-batch-v2.json",
+      "status": "rejected",
+      "rejection_reasons": [
+        "already exists upstream: 'envvar: str | cabc.Sequence[str] | None = None' found in src/click/core.py:2348"
+      ],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "text_present",
+            "path": "src/click/core.py",
+            "pattern": "envvar: str | cabc.Sequence[str] | None = None"
+          },
+          "holds": true,
+          "evidence": "'envvar: str | cabc.Sequence[str] | None = None' found in src/click/core.py:2348"
+        }
+      ],
+      "novelty_verified": false
+    },
+    {
+      "title": "ParamType‑specific shell completion",
+      "problem": "Custom parameter types (e.g., `click.File`, `click.Path`) cannot provide context‑aware completions for shells, forcing users to type full paths.",
+      "existing_behavior": "Search for `shell_complete` implementations on built‑in types – none exist.; Review `test_shell_completion.py` – tests only cover command name completion.",
+      "proposed_behavior": "Allow a `ParamType` subclass to define a `shell_complete(self, ctx, incomplete)` method that returns a list of `CompletionItem`s. Click’s shell completion logic will call this method when completing the associated option.",
+      "implementation_approach": "Add a default implementation in `click/types.py` that returns `None`. Update `click/shell_completion.py` to, when encountering an option, retrieve its type and invoke `shell_complete` if present. This fits the existing `CompletionItem` infrastructure.",
+      "relevant_modules": [
+        "click/types.py",
+        "click/shell_completion.py",
+        "click/termui.py"
+      ],
+      "acceptance_criteria": [
+        "A custom `ParamType` with `shell_complete` returning two items results in those items appearing in Bash completion.",
+        "Built‑in `Path` type now offers directory/file completions when the method is overridden in a subclass.",
+        "When `shell_complete` returns `None`, default filename completion behavior is unchanged."
+      ],
+      "test_scenarios": [
+        "verify: A custom `ParamType` with `shell_complete` returning two items results in those items appearing in Bash completion.",
+        "verify: Built‑in `Path` type now offers directory/file completions when the method is overridden in a subclass.",
+        "verify: When `shell_complete` returns `None`, default filename completion behavior is unchanged."
+      ],
+      "dependencies": [],
+      "novelty": "Shell completion currently only deals with command names; extending it to options is new but compatible.",
+      "confidence": "low",
+      "source": "generated-tasks/discovery-batch-v2.json",
+      "status": "rejected",
+      "rejection_reasons": [
+        "already exists upstream: 'def shell_complete(' found in src/click/types.py:224"
+      ],
+      "novelty_evidence": [
+        {
+          "probe": {
+            "type": "text_present",
+            "path": "src/click/types.py",
+            "pattern": "def shell_complete("
+          },
+          "holds": true,
+          "evidence": "'def shell_complete(' found in src/click/types.py:224"
+        }
+      ],
+      "novelty_verified": false
+    }
+  ]
+}

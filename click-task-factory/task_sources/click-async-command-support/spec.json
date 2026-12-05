@@ -1,0 +1,67 @@
+{
+  "slug": "click-async-command-support",
+  "title": "Async command callbacks",
+  "category": "execution-model",
+  "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Async command support'; reference and tests re-authored 2026-12-05 after Oracle failure analysis",
+  "problem": "async def callbacks return an un-awaited coroutine; the command silently does nothing.",
+  "existing_behavior": "Context.invoke returns callback(*args, **kwargs) unchanged; coroutines are never awaited.",
+  "proposed_behavior": "Awaitables returned by callbacks are run with asyncio and their result returned; context stays active; running-loop case raises RuntimeError.",
+  "implementation_approach": "In Context.invoke, detect inspect.isawaitable(rv) inside the context block and drive it with asyncio.run, guarding against an already running loop.",
+  "relevant_modules": [
+    "src/click/core.py"
+  ],
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "acceptance_criteria": [
+    "async command output produced",
+    "return value awaited for standalone_mode=False",
+    "get_current_context works in coroutine",
+    "exceptions/ctx.exit propagate",
+    "async group + subcommand",
+    "RuntimeError inside running loop"
+  ],
+  "test_scenarios": [
+    "echo from coroutine",
+    "return value",
+    "main() without runner",
+    "context access",
+    "pass_context",
+    "group and subcommand",
+    "ClickException",
+    "ctx.exit code",
+    "ctx.invoke of async helper",
+    "running event loop"
+  ],
+  "dependencies": [
+    "asyncio (stdlib)"
+  ],
+  "behavior_keywords": [
+    "asyncio",
+    "coroutine",
+    "await",
+    "event loop",
+    "invoke",
+    "callback",
+    "execution"
+  ],
+  "novelty": "No coroutine handling anywhere in Click 8.5.1 (asyncclick is a separate fork).",
+  "novelty_probes": [
+    {
+      "type": "text_absent",
+      "path": "src/click",
+      "pattern": "isawaitable"
+    },
+    {
+      "type": "text_absent",
+      "path": "src/click",
+      "pattern": "asyncio"
+    }
+  ],
+  "difficulty": "medium",
+  "expert_minutes": 60,
+  "junior_minutes": 150,
+  "origin_candidates": [
+    "Async command support"
+  ]
+}

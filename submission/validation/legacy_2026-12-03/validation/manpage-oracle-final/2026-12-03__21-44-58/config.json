@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "..\\click-task-factory\\validation\\manpage-oracle-final",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation"
+        }
+    ]
+}

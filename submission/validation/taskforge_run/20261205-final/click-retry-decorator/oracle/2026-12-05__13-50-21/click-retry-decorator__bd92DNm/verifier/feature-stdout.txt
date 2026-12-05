@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.1, pluggy-1.7.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 15 items
+
+test_outputs.py ...............                                          [100%]
+
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/feature_junit.xml -------------
+=========================== short test summary info ============================
+PASSED test_outputs.py::test_succeeds_after_transient_failures
+PASSED test_outputs.py::test_last_exception_is_raised_after_all_attempts
+PASSED test_outputs.py::test_backoff_sleeps_between_attempts_only
+PASSED test_outputs.py::test_unlisted_exceptions_are_not_retried
+PASSED test_outputs.py::test_default_retries_three_times_on_exception
+PASSED test_outputs.py::test_exit_and_abort_are_never_retried
+PASSED test_outputs.py::test_options_and_return_value_pass_through
+PASSED test_outputs.py::test_wrapper_preserves_callback_metadata
+PASSED test_outputs.py::test_invalid_configuration_is_rejected[kwargs0-ValueError]
+PASSED test_outputs.py::test_invalid_configuration_is_rejected[kwargs1-ValueError]
+PASSED test_outputs.py::test_invalid_configuration_is_rejected[kwargs2-TypeError]
+PASSED test_outputs.py::test_invalid_configuration_is_rejected[kwargs3-ValueError]
+PASSED test_outputs.py::test_invalid_configuration_is_rejected[kwargs4-TypeError]
+PASSED test_outputs.py::test_invalid_configuration_is_rejected[kwargs5-TypeError]
+PASSED test_outputs.py::test_applying_to_command_object_is_rejected
+============================== 15 passed in 0.10s ==============================

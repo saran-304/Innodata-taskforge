@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "..\\click-task-factory\\validation\\manpage-nop-final",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation"
+        }
+    ]
+}

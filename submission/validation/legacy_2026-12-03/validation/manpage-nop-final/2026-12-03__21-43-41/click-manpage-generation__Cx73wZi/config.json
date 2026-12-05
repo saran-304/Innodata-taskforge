@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation"
+    },
+    "trial_name": "click-manpage-generation__Cx73wZi",
+    "trials_dir": "..\\click-task-factory\\validation\\manpage-nop-final\\2026-12-03__21-43-41",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "dc5fba90-d704-4b87-80c9-d759da6d65b8"
+}

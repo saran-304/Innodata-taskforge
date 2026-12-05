@@ -1,0 +1,5 @@
+would patch src/click/__init__.py
+would patch src/click/termui.py
+patched src/click/__init__.py
+patched src/click/termui.py
+Reference solution applied.

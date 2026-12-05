@@ -1,0 +1,127 @@
+{
+  "task": "click-custom-help-sections",
+  "accepted": false,
+  "score": 84.6,
+  "blocking_failures": [
+    "tests_detect_missing_feature",
+    "reference_passes_feature_tests"
+  ],
+  "checks": {
+    "is_feature_not_bugfix": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "bugfix_words": [],
+        "added_symbols": [
+          "decorator",
+          "format_arguments",
+          "format_custom_sections",
+          "help_section"
+        ],
+        "added_lines": 36,
+        "removed_lines": 0
+      }
+    },
+    "not_existing_upstream": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "status": "accepted",
+        "evidence": [
+          "top-level 'help_section' not defined in src/click/decorators.py"
+        ],
+        "reasons": []
+      }
+    },
+    "baseline_commit": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "task.toml": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "BASELINE.json": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "archive_tree_verified": true
+      }
+    },
+    "reference_patch_applies": {
+      "passed": true,
+      "blocking": true,
+      "detail": ""
+    },
+    "reference_only_library_files": {
+      "passed": true,
+      "blocking": true,
+      "detail": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ]
+    },
+    "reference_syntax": {
+      "passed": true,
+      "blocking": true,
+      "detail": []
+    },
+    "reference_lint": {
+      "passed": true,
+      "blocking": false,
+      "detail": ""
+    },
+    "instruction_quality": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "chars": 735,
+        "requirement_items": true,
+        "leaks": []
+      }
+    },
+    "tests_detect_missing_feature": {
+      "passed": false,
+      "blocking": true,
+      "detail": {
+        "fail_to_pass": 0,
+        "passing_on_baseline": [
+          "test_outputs.py::test_no_help_sections"
+        ]
+      }
+    },
+    "reference_passes_feature_tests": {
+      "passed": false,
+      "blocking": true,
+      "detail": [
+        "test_outputs.py::test_help_section_before_options",
+        "test_outputs.py::test_help_section_content_wrapping",
+        "test_outputs.py::test_help_section_preserves_epilog",
+        "test_outputs.py::test_help_section_with_group",
+        "test_outputs.py::test_help_section_with_multiline_content",
+        "test_outputs.py::test_multiple_help_sections",
+        "test_outputs.py::test_single_help_section"
+      ]
+    },
+    "regression_suite_valid": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "pass_to_pass": 2410,
+        "broken_by_reference": [],
+        "baseline_counts": {
+          "passed": 2410,
+          "skipped": 25,
+          "failed": 24
+        }
+      }
+    },
+    "tests_meaningful": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "trivial_tests": [],
+        "test_functions": 8
+      }
+    },
+    "package_structure": {
+      "passed": true,
+      "blocking": true,
+      "detail": "all required files present"
+    }
+  }
+}

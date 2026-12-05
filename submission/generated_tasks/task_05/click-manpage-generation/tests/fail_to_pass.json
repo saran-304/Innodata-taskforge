@@ -1,0 +1,9 @@
+{
+  "tests": [
+    "test_outputs.py::test_escapes_roff_sensitive_text",
+    "test_outputs.py::test_generates_basic_man_page",
+    "test_outputs.py::test_group_lists_visible_subcommands_only",
+    "test_outputs.py::test_rejects_invalid_section",
+    "test_outputs.py::test_rejects_non_command"
+  ]
+}

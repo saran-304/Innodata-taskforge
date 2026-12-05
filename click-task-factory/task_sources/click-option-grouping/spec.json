@@ -1,0 +1,60 @@
+{
+  "slug": "click-option-grouping",
+  "title": "Option groups in help output",
+  "category": "help-formatting",
+  "origin": "discovery-batch-v2.json (Groq openai/gpt-oss-120b) candidate 'Option grouping for help output'; original patch was corrupt; reference and tests re-authored 2026-12-05",
+  "problem": "Commands with many options show one long undifferentiated Options section.",
+  "existing_behavior": "Command.format_options writes every option into a single 'Options' section; Option has no group attribute.",
+  "proposed_behavior": "Option(group=...) places the option in a named help section after 'Options', ordered by first use; validation of the group value.",
+  "implementation_approach": "Add group parameter/attribute to Option and split records by group in Command.format_options.",
+  "relevant_modules": [
+    "src/click/core.py"
+  ],
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "acceptance_criteria": [
+    "named sections contain only their options",
+    "Options first then groups by first use",
+    "declaration order kept",
+    "parsing unaffected",
+    "group attribute normalised/validated",
+    "Commands section last for groups",
+    "hidden-only groups omitted"
+  ],
+  "test_scenarios": [
+    "sections content",
+    "section order",
+    "option order",
+    "parsing",
+    "attribute",
+    "invalid values",
+    "group command",
+    "hidden options"
+  ],
+  "dependencies": [],
+  "behavior_keywords": [
+    "help",
+    "sections",
+    "options",
+    "group",
+    "layout",
+    "formatter",
+    "heading"
+  ],
+  "novelty": "No group parameter on Option and a single Options section in Click 8.5.1.",
+  "novelty_probes": [
+    {
+      "type": "init_param_absent",
+      "path": "src/click/core.py",
+      "class": "Option",
+      "param": "group"
+    }
+  ],
+  "difficulty": "medium",
+  "expert_minutes": 60,
+  "junior_minutes": 150,
+  "origin_candidates": [
+    "Option grouping for help output"
+  ]
+}

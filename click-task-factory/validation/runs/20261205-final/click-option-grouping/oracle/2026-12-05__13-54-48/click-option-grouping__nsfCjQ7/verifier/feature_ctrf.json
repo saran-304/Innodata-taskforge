@@ -1,0 +1,92 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 8,
+            "passed": 8,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796478906.541106,
+            "stop": 1796478906.687464
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_grouped_options_get_their_own_sections",
+                "status": "passed",
+                "duration": 0.004225797000344755,
+                "start": 1796478906.661774,
+                "stop": 1796478906.6752527,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_section_order_is_options_then_groups_by_first_use",
+                "status": "passed",
+                "duration": 0.0016106330001548486,
+                "start": 1796478906.675702,
+                "stop": 1796478906.6777136,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_option_order_inside_group_follows_declaration",
+                "status": "passed",
+                "duration": 0.0013682930000413762,
+                "start": 1796478906.6780775,
+                "stop": 1796478906.6797173,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_parsing_is_not_affected_by_groups",
+                "status": "passed",
+                "duration": 0.001131219999933819,
+                "start": 1796478906.6800704,
+                "stop": 1796478906.6814902,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_group_attribute_is_stored_and_normalized",
+                "status": "passed",
+                "duration": 0.0005313880001267535,
+                "start": 1796478906.6818173,
+                "stop": 1796478906.6825984,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_group_values_are_rejected",
+                "status": "passed",
+                "duration": 0.0006161520000205201,
+                "start": 1796478906.6828935,
+                "stop": 1796478906.6837318,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_group_command_keeps_commands_section_last",
+                "status": "passed",
+                "duration": 0.001369804999740154,
+                "start": 1796478906.6840143,
+                "stop": 1796478906.6856494,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_hidden_options_do_not_create_empty_sections",
+                "status": "passed",
+                "duration": 0.0010253389998524653,
+                "start": 1796478906.6859152,
+                "stop": 1796478906.687185,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

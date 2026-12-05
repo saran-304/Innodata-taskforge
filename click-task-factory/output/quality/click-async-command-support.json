@@ -1,0 +1,123 @@
+{
+  "task": "click-async-command-support",
+  "accepted": true,
+  "score": 100.0,
+  "blocking_failures": [],
+  "checks": {
+    "is_feature_not_bugfix": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "bugfix_words": [],
+        "added_symbols": [
+          "Context",
+          "_run_awaitable",
+          "_wrapper"
+        ],
+        "added_lines": 36,
+        "removed_lines": 1
+      }
+    },
+    "not_existing_upstream": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "status": "accepted",
+        "evidence": [
+          "'isawaitable' not found under src/click",
+          "'asyncio' not found under src/click"
+        ],
+        "reasons": []
+      }
+    },
+    "baseline_commit": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "task.toml": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "BASELINE.json": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "archive_tree_verified": true
+      }
+    },
+    "reference_patch_applies": {
+      "passed": true,
+      "blocking": true,
+      "detail": ""
+    },
+    "reference_only_library_files": {
+      "passed": true,
+      "blocking": true,
+      "detail": [
+        "src/click/core.py"
+      ]
+    },
+    "reference_syntax": {
+      "passed": true,
+      "blocking": true,
+      "detail": []
+    },
+    "reference_lint": {
+      "passed": true,
+      "blocking": false,
+      "detail": ""
+    },
+    "instruction_quality": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "chars": 1868,
+        "requirement_items": true,
+        "leaks": []
+      }
+    },
+    "tests_detect_missing_feature": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "fail_to_pass": 10,
+        "passing_on_baseline": []
+      }
+    },
+    "reference_passes_feature_tests": {
+      "passed": true,
+      "blocking": true,
+      "detail": []
+    },
+    "regression_suite_valid": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "pass_to_pass": 2410,
+        "broken_by_reference": [],
+        "baseline_counts": {
+          "passed": 2410,
+          "skipped": 25,
+          "failed": 24
+        }
+      }
+    },
+    "tests_meaningful": {
+      "passed": true,
+      "blocking": true,
+      "detail": {
+        "trivial_tests": [],
+        "test_functions": 10
+      }
+    },
+    "package_structure": {
+      "passed": true,
+      "blocking": true,
+      "detail": "all required files present"
+    },
+    "harbor_lint": {
+      "passed": true,
+      "blocking": true,
+      "detail": []
+    }
+  },
+  "harbor": {
+    "nop": 0.0,
+    "oracle": 1.0,
+    "valid": true
+  }
+}

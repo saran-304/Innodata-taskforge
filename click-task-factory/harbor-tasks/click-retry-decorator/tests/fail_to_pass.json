@@ -1,0 +1,19 @@
+{
+  "tests": [
+    "test_outputs.py::test_applying_to_command_object_is_rejected",
+    "test_outputs.py::test_backoff_sleeps_between_attempts_only",
+    "test_outputs.py::test_default_retries_three_times_on_exception",
+    "test_outputs.py::test_exit_and_abort_are_never_retried",
+    "test_outputs.py::test_invalid_configuration_is_rejected[kwargs0-ValueError]",
+    "test_outputs.py::test_invalid_configuration_is_rejected[kwargs1-ValueError]",
+    "test_outputs.py::test_invalid_configuration_is_rejected[kwargs2-TypeError]",
+    "test_outputs.py::test_invalid_configuration_is_rejected[kwargs3-ValueError]",
+    "test_outputs.py::test_invalid_configuration_is_rejected[kwargs4-TypeError]",
+    "test_outputs.py::test_invalid_configuration_is_rejected[kwargs5-TypeError]",
+    "test_outputs.py::test_last_exception_is_raised_after_all_attempts",
+    "test_outputs.py::test_options_and_return_value_pass_through",
+    "test_outputs.py::test_succeeds_after_transient_failures",
+    "test_outputs.py::test_unlisted_exceptions_are_not_retried",
+    "test_outputs.py::test_wrapper_preserves_callback_metadata"
+  ]
+}

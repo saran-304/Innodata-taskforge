@@ -1,9 +1,15 @@
-﻿import subprocess
+import os
+import subprocess
 import tomllib
 from pathlib import Path
 
+# Baseline Click checkout. Defaults to the clone managed by TaskForge
+# (click-task-factory/.work/click); override with TASKFORGE_CLICK_REPO.
 REPOSITORY_PATH = Path(
-    r"C:\Users\SARAN\Innodata-Hackathon\click-8.5.1"
+    os.environ.get(
+        "TASKFORGE_CLICK_REPO",
+        str(Path(__file__).resolve().parents[2] / ".work" / "click"),
+    )
 )
 
 
@@ -51,9 +57,7 @@ def analyze_repository():
         "version": project.get("version", "unknown"),
         "path": str(REPOSITORY_PATH),
         "commit": git_command("rev-parse", "HEAD"),
-        "tag": git_command(
-            "describe", "--tags", "--exact-match"
-        ),
+        "tag": git_command("tag", "--points-at", "HEAD") or None,
         "git_status": (
             "clean"
             if not git_command("status", "--porcelain")
