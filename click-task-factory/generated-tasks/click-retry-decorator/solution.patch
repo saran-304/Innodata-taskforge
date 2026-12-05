@@ -1,0 +1,77 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..8eea0a5 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -19,6 +19,7 @@ from .decorators import argument as argument
+ from .decorators import command as command
+ from .decorators import confirmation_option as confirmation_option
+ from .decorators import custom_version_option as custom_version_option
++from .decorators import retry as retry
+ from .decorators import group as group
+ from .decorators import help_option as help_option
+ from .decorators import make_pass_decorator as make_pass_decorator
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..a578c14 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -623,3 +623,60 @@ def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def retry(
++    attempts: int = 3,
++    exceptions: tuple[type[Exception], ...] = (Exception,),
++    backoff: float = 0,
++) -> t.Callable[[_AnyCallable], _AnyCallable]:
++    """Decorator that retries a command callback on specified exceptions.
++
++    When the decorated callback raises one of the configured exceptions,
++    the decorator will catch it, sleep for `backoff` seconds (if > 0),
++    and retry the callback up to `attempts` times. If all attempts fail,
++    the last exception is re-raised.
++
++    :param attempts: Maximum number of attempts to execute the callback.
++                     Defaults to 3.
++    :param exceptions: Tuple of exception types to catch and retry on.
++                       Defaults to (Exception,).
++    :param backoff: Seconds to sleep between retry attempts. Defaults to 0.
++
++    .. versionadded:: 8.6
++    """
++    import time
++
++    if attempts < 1:
++        raise ValueError("attempts must be at least 1")
++
++    if backoff < 0:
++        raise ValueError("backoff must be non-negative")
++
++    def decorator(f: _AnyCallable) -> _AnyCallable:
++        def wrapper(*args: t.Any, **kwargs: t.Any) -> t.Any:
++            last_exception: Exception | None = None
++
++            for attempt in range(attempts):
++                try:
++                    return f(*args, **kwargs)
++                except exceptions as e:
++                    last_exception = e
++
++                    # If this was the last attempt, re-raise
++                    if attempt == attempts - 1:
++                        raise
++
++                    # Sleep before retrying if backoff > 0
++                    if backoff > 0:
++                        time.sleep(backoff)
++
++            # This should never be reached, but for type safety
++            if last_exception is not None:
++                raise last_exception
++
++            return None
++
++        return update_wrapper(wrapper, f)
++
++    return decorator

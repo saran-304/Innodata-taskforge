@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\trial.py", line 609, in run
+    await self._run()
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\single_step.py", line 51, in _run
+    await self._run_verifier()
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\single_step.py", line 98, in _run_verifier
+    self.result.verifier_result = await self._run_separate_verifier(
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\trial.py", line 1081, in _run_separate_verifier
+    return await self._verify_with_timeout(verifier, timeout_sec)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\trial\trial.py", line 974, in _verify_with_timeout
+    return await asyncio.wait_for(verifier.verify(), timeout=timeout_sec)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SARAN\AppData\Local\Programs\Python\Python312\Lib\asyncio\tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "C:\Users\SARAN\Innodata-Hackathon\click-task-factory\.venv312\Lib\site-packages\harbor\verifier\verifier.py", line 304, in verify
+    raise RewardFileNotFoundError(
+harbor.verifier.verifier.RewardFileNotFoundError: No reward file found at ..\click-task-factory\validation\manpage-nop-fixed\2026-12-03__21-40-20\click-manpage-generation__TgLvi6K\verifier\reward.txt or ..\click-task-factory\validation\manpage-nop-fixed\2026-12-03__21-40-20\click-manpage-generation__TgLvi6K\verifier\reward.json

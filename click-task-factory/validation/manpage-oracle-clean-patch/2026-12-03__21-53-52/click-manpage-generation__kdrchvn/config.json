@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation"
+    },
+    "trial_name": "click-manpage-generation__kdrchvn",
+    "trials_dir": "..\\click-task-factory\\validation\\manpage-oracle-clean-patch\\2026-12-03__21-53-52",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "219b0a4a-7408-4a6d-ba67-a611cb88f93a"
+}

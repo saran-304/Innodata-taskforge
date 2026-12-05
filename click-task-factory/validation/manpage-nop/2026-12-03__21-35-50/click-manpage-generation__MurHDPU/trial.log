@@ -1,0 +1,4 @@
+Skipping image OS validation for hb__15ed68d56c4cdf6f048e8e96c45e9ff7: docker inspect returned 1
+Collecting main service artifacts
+Skipping image OS validation for hb__2cbf2dac09fed521b673e96b24c72bfc: docker inspect returned 1
+Trial click-manpage-generation__MurHDPU failed: No reward file found at ..\click-task-factory\validation\manpage-nop\2026-12-03__21-35-50\click-manpage-generation__MurHDPU\verifier\reward.txt or ..\click-task-factory\validation\manpage-nop\2026-12-03__21-35-50\click-manpage-generation__MurHDPU\verifier\reward.json

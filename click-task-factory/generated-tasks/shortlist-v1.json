@@ -1,0 +1,140 @@
+{
+  "repository": "click",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "candidate_count": 5,
+  "status": "provisional_manual_review",
+  "candidates": [
+    {
+      "title": "Async command support",
+      "user_problem": "CLI developers need to run asynchronous I/O (e.g., HTTP requests) directly in command functions without writing a manual event‑loop wrapper.",
+      "proposed_capability": "Click automatically detects when a command callback is a coroutine function and executes it via asyncio.run, allowing `async def` commands to be defined and used like normal commands.",
+      "technical_rationale": "Modify `click.core.Command.invoke` to check `inspect.iscoroutinefunction` on the callback. If true, call `asyncio.run(callback(*args, **kwargs))`. No new public API is required beyond this detection, preserving existing signatures.",
+      "relevant_modules": [
+        "click/core.py",
+        "click/decorators.py",
+        "click/testing.py"
+      ],
+      "existing_behavior_to_verify": [
+        "Search `Command.invoke` in `click/core.py` for coroutine handling – currently none.",
+        "Run the existing `test_command_decorators.py` suite – it never defines async callbacks.",
+        "Inspect documentation strings in `click/decorators.py` for any mention of async support."
+      ],
+      "acceptance_criteria": [
+        "Defining `@click.command()` on an `async def foo():` function runs without error and returns the expected exit code.",
+        "`CliRunner.invoke` on an async command captures stdout/stderr correctly.",
+        "When the coroutine raises `click.Abort`, the CLI exits with code 1."
+      ],
+      "novelty_risks": [
+        "A similar feature might exist in a future Click version but is not present in 8.5.1.",
+        "Async handling could be partially implemented in external plugins – this proposal stays within core."
+      ],
+      "confidence": "low"
+    },
+    {
+      "title": "Built‑in retry decorator for commands",
+      "user_problem": "Commands that call external services often fail intermittently; users currently have to implement their own retry loops.",
+      "proposed_capability": "Introduce a `@click.retry(attempts=3, exceptions=(Exception,), backoff=0)` decorator that automatically re‑executes the command callback on the specified exceptions, respecting the given attempt count and optional delay.",
+      "technical_rationale": "Add a new decorator in `click/decorators.py` that wraps the original callback. The wrapper catches configured exceptions, sleeps for `backoff` seconds, and retries until attempts are exhausted, then re‑raises the last exception which Click turns into a `UsageError` or `Abort` as usual.",
+      "relevant_modules": [
+        "click/decorators.py",
+        "click/exceptions.py",
+        "click/testing.py"
+      ],
+      "existing_behavior_to_verify": [
+        "Search `click/decorators.py` for any retry‑related functions – none exist.",
+        "Review `test_abort_interrupt.py` and other tests – none verify automatic retries."
+      ],
+      "acceptance_criteria": [
+        "A command decorated with `@click.retry(attempts=2, exceptions=(ValueError,))` that raises `ValueError` on first call succeeds on the second call.",
+        "When the maximum attempts are exceeded, the CLI exits with a non‑zero code and the exception message is shown.",
+        "The decorator respects the `backoff` parameter (tested with a mocked `time.sleep`)."
+      ],
+      "novelty_risks": [
+        "External third‑party utilities provide retries, but Click core has no such feature."
+      ],
+      "confidence": "low"
+    },
+    {
+      "title": "Interactive choice prompt",
+      "user_problem": "Users must type the exact string for a `click.Choice` option; a richer UI where they can navigate a list improves ergonomics.",
+      "proposed_capability": "Add `click.prompt_choice(message, choices, default=None)` that displays the list of choices and lets the user select using arrow keys (leveraging `readline` or simple numbered input if terminal does not support raw mode). Returns the selected value.",
+      "technical_rationale": "Implement the function in `click/termui.py` using existing raw terminal handling utilities (`click.getchar`, `click.prompt`). It reuses `click.Choice` validation internally. No changes to existing APIs are required.",
+      "relevant_modules": [
+        "click/termui.py",
+        "click/types.py",
+        "click/_termui_impl.py"
+      ],
+      "existing_behavior_to_verify": [
+        "Search `click/termui.py` for any `prompt_choice` implementation – none found.",
+        "Inspect tests in `test_utils` – they only cover `prompt`, not an interactive list UI."
+      ],
+      "acceptance_criteria": [
+        "Calling `click.prompt_choice('Select', ['a', 'b', 'c'], default='b')` and entering the down‑arrow then Enter returns `'b'`.",
+        "When an invalid key is pressed, the prompt repeats until a valid selection is made.",
+        "The function works in non‑TTY environments by falling back to a numbered prompt."
+      ],
+      "novelty_risks": [
+        "Some external libraries add similar helpers, but Click core does not currently expose one."
+      ],
+      "confidence": "low"
+    },
+    {
+      "title": "Custom help sections via decorator",
+      "user_problem": "CLI authors often need to add extra informational blocks (e.g., “Environment Variables”, “Examples”) that are not covered by the default help formatting.",
+      "proposed_capability": "Introduce a `@click.help_section(name, content)` decorator that registers additional named sections to be rendered by `HelpFormatter` after the standard options/arguments block.",
+      "technical_rationale": "Store sections in a new attribute on the `Command` object (e.g., `_help_sections`). Extend `HelpFormatter` in `click/formatting.py` to iterate over this attribute and render each section with a header. The decorator lives in `click/decorators.py` and simply attaches the data.",
+      "relevant_modules": [
+        "click/decorators.py",
+        "click/formatting.py",
+        "click/core.py"
+      ],
+      "existing_behavior_to_verify": [
+        "Search for any `_help_sections` or similar in the repository – none found.",
+        "Inspect `test_formatting.py` – it only verifies default help layout."
+      ],
+      "acceptance_criteria": [
+        "A command decorated with `@click.help_section('Examples', 'myapp run --foo')` shows an “Examples” block in the `--help` output.",
+        "Multiple sections are rendered in the order of decoration.",
+        "When no sections are added, the help output remains unchanged."
+      ],
+      "novelty_risks": [
+        "Click currently supports `epilog`; this adds arbitrary additional sections, which is not present."
+      ],
+      "confidence": "low"
+    },
+    {
+      "title": "Option grouping for help output",
+      "user_problem": "Large commands with many options become hard to read; authors want to visually group related options together in the help page.",
+      "proposed_capability": "Add an `option_group(name)` context manager (or decorator) that can be used inside a command definition to label a set of subsequent `@click.option` declarations. The help formatter will render each group under its heading.",
+      "technical_rationale": "Create a lightweight stack in `click/core.py` that tracks the current group name when parsing decorators. Extend `HelpFormatter` to output a heading when a new group starts. The API can be a decorator `@click.option_group('Network')` applied before the first option of the group.",
+      "relevant_modules": [
+        "click/core.py",
+        "click/decorators.py",
+        "click/formatting.py"
+      ],
+      "existing_behavior_to_verify": [
+        "Search for any existing grouping logic – none present.",
+        "Review `test_options.py` – only individual options are tested."
+      ],
+      "acceptance_criteria": [
+        "Defining a command with two option groups produces help output with distinct headings for each group.",
+        "Options not wrapped by any group appear under a default “Options” heading.",
+        "The grouping does not affect option parsing or validation."
+      ],
+      "novelty_risks": [
+        "Click’s `HelpFormatter` can already be subclassed to achieve grouping, but no built‑in API exists."
+      ],
+      "confidence": "low"
+    }
+  ],
+  "excluded": [
+    {
+      "title": "Fallback to multiple environment variables for an option",
+      "reason": "Existing environment-variable support needs no duplicate task."
+    },
+    {
+      "title": "ParamType‑specific shell completion",
+      "reason": "Click already provides shell completion APIs."
+    }
+  ]
+}

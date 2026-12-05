@@ -1,0 +1,1 @@
+/tests/test.sh: line 8: syntax error: unexpected end of file

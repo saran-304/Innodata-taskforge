@@ -1,0 +1,90 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..4c201f1 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -50,6 +50,7 @@ from .termui import launch as launch
+ from .termui import pause as pause
+ from .termui import progressbar as progressbar
+ from .termui import prompt as prompt
++from .termui import prompt_choice as prompt_choice
+ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..249425c 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -345,6 +345,73 @@ def confirm(
+     return rv
+ 
+ 
++def prompt_choice(
++    message: str,
++    choices: cabc.Sequence[str],
++    default: str | None = None,
++    err: bool = False,
++) -> str:
++    """Prompts the user to select from a list of choices.
++
++    Displays the choices as a numbered list and accepts a number input.
++    If a default is provided, pressing Enter without input selects the default.
++
++    :param message: The message to display before the choices.
++    :param choices: A sequence of choice strings.
++    :param default: The default choice to select if the user presses Enter.
++                    Must be one of the choices.
++    :param err: If set to true the file defaults to ``stderr`` instead of
++                ``stdout``, the same as with echo.
++
++    .. versionadded:: 8.6
++    """
++    if not choices:
++        raise ValueError("choices must not be empty")
++
++    if default is not None and default not in choices:
++        raise ValueError(f"default '{default}' must be one of the choices")
++
++    # Display choices
++    for index, choice in enumerate(choices, 1):
++        echo(f"  {index}. {choice}", err=err)
++
++    # Build prompt with default indicator
++    if default is not None:
++        default_index = choices.index(default) + 1
++        prompt_suffix = f" [{default_index}]: "
++    else:
++        prompt_suffix = ": "
++
++    while True:
++        try:
++            value = _readline_prompt(visible_prompt_func, f"{message}{prompt_suffix}", err)
++        except (KeyboardInterrupt, EOFError):
++            raise Abort() from None
++
++        # Handle empty input with default
++        if not value:
++            if default is not None:
++                return default
++            echo(_("Error: a selection is required"), err=err)
++            continue
++
++        # Parse number
++        try:
++            index = int(value)
++        except ValueError:
++            echo(_("Error: please enter a number"), err=err)
++            continue
++
++        # Validate range
++        if 1 <= index <= len(choices):
++            return choices[index - 1]
++
++        echo(
++            _("Error: please enter a number between 1 and {max}").format(max=len(choices)),
++            err=err,
++        )
++
++
+ def get_pager_file(
+     color: bool | None = None,
+ ) -> t.ContextManager[t.TextIO]:

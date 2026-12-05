@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation"
+    },
+    "trial_name": "click-manpage-generation__mP5S5K8",
+    "trials_dir": "..\\click-task-factory\\validation\\manpage-oracle-shared\\2026-12-03__21-48-34",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "1c51c978-56e1-44f8-8250-e699f29012a5"
+}

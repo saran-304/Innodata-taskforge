@@ -1,0 +1,29 @@
+{
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "generated_count": 0,
+  "failed_count": 5,
+  "packages": [],
+  "errors": [
+    {
+      "candidate": "Command alias support",
+      "error": "ValueError: Command alias support: patch is not a unified git diff"
+    },
+    {
+      "candidate": "Built\u2011in configuration file loader",
+      "error": "RuntimeError: AI generation failed. Gemini failed: ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 16h26m58.232197642s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.8-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '59218s'}]}} Groq failed: BadRequestError: Error code: 400 - {'error': {'message': \"Failed to generate JSON. Please adjust your prompt. See 'failed_generation' for more details.\", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': '{\\n  \"slug\": \"config-option-decorator\",\\n  \"instruction\": \"Add a new decorator click.config_option that injects a hidden eager option to load a configuration file (INI or YAML) before other options are parsed, populating Context.default_map with the file\\'s values. The decorator should support an optional environment variable prefix to override the config file path, raise ClickException on missing files or unsupported formats, and integrate with Click\\'s existing option handling. Provide pytest tests covering INI loading, YAML loading, environment variable override, and missing file handling.\",\\n  \"test_file\": \"import os\\\\nimport configparser\\\\nimport click\\\\nfrom click.testing import CliRunner\\\\nimport pytest\\\\n\\\\n@pytest.fixture\\\\ndef runner():\\\\n    return CliRunner()\\\\n\\\\ndef test_config_option_ini(runner, tmp_path):\\\\n    cfg = tmp_path / \\\\\"config.ini\\\\\"\\\\n    cfg.write_text(\\\\\"[DEFAULT]\\\\\\\\nhost=example.com\\\\\\\\nport=8080\\\\\\\\n\\\\\")\\\\n\\\\n    @click.command()\\\\n    @click.config_option(str(cfg))\\\\n    @click.option(\\\\\"--host\\\\\", default=\\\\\"defaulthost\\\\\")\\\\n    @click.option(\\\\\"--port\\\\\", type=int, default=80)\\\\n    def cli(host, port):\\\\n        click.echo(f\\\\\"{host}:{port}\\\\\")\\\\n\\\\n    result = runner.invoke(cli, [])\\\\n    assert result.exit_code == 0\\\\n    assert result.output.strip() == \\\\\"example.com:8080\\\\\"\\\\n\\\\ndef test_config_option_yaml(runner, tmp_path):\\\\n    cfg = tmp_path / \\\\\"config.yaml\\\\\"\\\\n    cfg.write_text(\\\\\"host: yamlhost\\\\\\\\nport: 9090\\\\\\\\n\\\\\")\\\\n\\\\n    @click.command()\\\\n    @click.config_option(str(cfg))\\\\n    @click.option(\\\\\"--host\\\\\", default=\\\\\"defaulthost\\\\\")\\\\n    @click.option(\\\\\"--port\\\\\", type=int, default=80)\\\\n    def cli(host, port):\\\\n        click.echo(f\\\\\"{host}:{port}\\\\\")\\\\n\\\\n    result = runner.invoke(cli, [])\\\\n    assert result.exit_code == 0\\\\n    assert result.output.strip() == \\\\\"yamlhost:9090\\\\\"\\\\n\\\\ndef test_config_option_env_override(runner, tmp_path, monkeypatch):\\\\n    default_cfg = tmp_path / \\\\\"default.ini\\\\\"\\\\n    default_cfg.write_text(\\\\\"[DEFAULT]\\\\\\\\nhost=defaultfile\\\\\\\\nport=1111\\\\\\\\n\\\\\")\\\\n    env_cfg = tmp_path / \\\\\"env.ini\\\\\"\\\\n    env_cfg.write_text(\\\\\"[DEFAULT]\\\\\\\\nhost=envfile\\\\\\\\nport=2222\\\\\\\\n\\\\\")\\\\n    monkeypatch.setenv(\\\\\"MYAPP_CONFIG\\\\\", str(env_cfg))\\\\n\\\\n    @click.command()\\\\n    @click.config_option(str(default_cfg), envvar_prefix=\\\\\"MYAPP\\\\\")\\\\n    @click.option(\\\\\"--host\\\\\", default=\\\\\"defaulthost\\\\\")\\\\n    @click.option(\\\\\"--port\\\\\", type=int, default=80)\\\\n    def cli(host, port):\\\\n        click.echo(f\\\\\"{host}:{port}}'}}"
+    },
+    {
+      "candidate": "Internationalization (i18n) helpers for help text",
+      "error": "ValueError: Internationalization (i18n) helpers for help text: patch is not a unified git diff"
+    },
+    {
+      "candidate": "Enhanced progress bar styles (spinner & bar graph)",
+      "error": "ValueError: Enhanced progress bar styles (spinner & bar graph): missing or empty solution_patch"
+    },
+    {
+      "candidate": "Automatic man page generation command",
+      "error": "ValueError: Automatic man page generation command: patch is not a unified git diff"
+    }
+  ],
+  "status": "drafts_require_novelty_and_harbor_validation"
+}

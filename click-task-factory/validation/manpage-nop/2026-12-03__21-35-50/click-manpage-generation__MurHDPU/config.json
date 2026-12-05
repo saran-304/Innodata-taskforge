@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation"
+    },
+    "trial_name": "click-manpage-generation__MurHDPU",
+    "trials_dir": "..\\click-task-factory\\validation\\manpage-nop\\2026-12-03__21-35-50",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "07134be9-c836-4aa6-9df8-fb40cfb8934d"
+}

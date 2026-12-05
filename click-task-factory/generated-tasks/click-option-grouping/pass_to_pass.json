@@ -1,0 +1,14 @@
+{
+  "tests": [
+    "test_single_option_group",
+    "test_multiple_option_groups",
+    "test_ungrouped_options",
+    "test_mixed_grouped_and_ungrouped",
+    "test_grouping_does_not_affect_parsing",
+    "test_empty_group",
+    "test_group_with_default",
+    "test_group_order",
+    "test_group_with_arguments",
+    "test_group_preserves_help_text"
+  ]
+}

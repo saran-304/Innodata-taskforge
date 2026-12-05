@@ -1,0 +1,12 @@
+{
+  "tests": [
+    "test_single_help_section",
+    "test_multiple_help_sections",
+    "test_no_help_sections",
+    "test_help_section_with_group",
+    "test_help_section_content_wrapping",
+    "test_help_section_before_options",
+    "test_help_section_with_multiline_content",
+    "test_help_section_preserves_epilog"
+  ]
+}

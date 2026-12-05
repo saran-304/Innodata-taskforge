@@ -1,0 +1,13 @@
+{
+  "tests": [
+    "test_retry_on_exception",
+    "test_retry_exhaustion",
+    "test_retry_backoff",
+    "test_retry_no_backoff",
+    "test_retry_with_options",
+    "test_retry_invalid_attempts",
+    "test_retry_invalid_backoff",
+    "test_retry_default_parameters",
+    "test_retry_specific_exception_only"
+  ]
+}

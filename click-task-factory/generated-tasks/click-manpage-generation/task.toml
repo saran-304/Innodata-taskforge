@@ -1,0 +1,38 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "innodata/click-manpage-generation"
+version = "1.0.0"
+description = "Add a public API to generate Unix man pages from Click commands and groups. Baseline: pallets/click commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1."
+authors = []
+keywords = ["click", "python", "manpage", "roff", "feature"]
+
+[metadata]
+author_name = "Innodata Hackathon"
+author_email = "unknown"
+difficulty = "medium"
+category = "software_engineering"
+tags = ["python", "click", "documentation", "manpage"]
+expert_time_estimate_min = 90.0
+junior_time_estimate_min = 180.0
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

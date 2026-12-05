@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-03__21-40-20",
+    "jobs_dir": "..\\click-task-factory\\validation\\manpage-nop-fixed",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "..\\click-task-factory\\generated-tasks\\click-manpage-generation"
+        }
+    ]
+}

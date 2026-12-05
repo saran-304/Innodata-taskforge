@@ -1,0 +1,50 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.1, pluggy-1.7.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 3 items
+
+test_outputs.py F.F                                                      [100%]/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:33: RuntimeWarning: coroutine 'test_async_command_callback.<locals>.cli' was never awaited
+  gc.collect()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+
+
+=================================== FAILURES ===================================
+_________________________ test_async_command_callback __________________________
+
+    def test_async_command_callback():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            click.echo("async works")
+    
+        result = CliRunner().invoke(cli, [])
+        assert result.exit_code == 0
+>       assert result.output == "async works\n"
+E       AssertionError: assert '' == 'async works\n'
+E         
+E         - async works
+
+test_outputs.py:14: AssertionError
+_______________________ test_async_callback_return_value _______________________
+
+    def test_async_callback_return_value():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            return "completed"
+    
+        result = CliRunner().invoke(cli, [], standalone_mode=False)
+        assert result.exit_code == 0
+>       assert result.return_value == "completed"
+E       AssertionError: assert <coroutine object test_async_callback_return_value.<locals>.cli at 0x76dc73450040> == 'completed'
+E        +  where <coroutine object test_async_callback_return_value.<locals>.cli at 0x76dc73450040> = <Result okay>.return_value
+
+test_outputs.py:35: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_outputs.py::test_sync_command_callback_still_works
+FAILED test_outputs.py::test_async_command_callback - AssertionError: assert ...
+FAILED test_outputs.py::test_async_callback_return_value - AssertionError: as...
+========================= 2 failed, 1 passed in 0.20s ==========================
+sys:1: RuntimeWarning: coroutine 'test_async_callback_return_value.<locals>.cli' was never awaited

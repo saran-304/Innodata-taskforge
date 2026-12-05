@@ -1,0 +1,10 @@
+Repository: pallets/click
+Baseline commit: 08b803cf32ceb2ae6a772c62d5da42757a897d44
+Python: 3.11.7
+Pytest: 9.2.0
+Passed: 2543
+Skipped: 109
+Expected failures: 1
+Unexpected failures: 0
+Execution time: 8.99 seconds
+Git working tree: Clean

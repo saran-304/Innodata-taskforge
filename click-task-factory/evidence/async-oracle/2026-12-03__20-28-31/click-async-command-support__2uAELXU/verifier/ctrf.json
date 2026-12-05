@@ -1,0 +1,53 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 3,
+            "passed": 1,
+            "failed": 2,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796309954.7431226,
+            "stop": 1796309954.944641
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_async_command_callback",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0009278759998778696,
+                "start": 1796309954.9250524,
+                "stop": 1796309954.9412236,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_async_command_callback():\n        @click.command()\n        async def cli():\n            await asyncio.sleep(0)\n            click.echo(\"async works\")\n    \n        result = CliRunner().invoke(cli, [])\n        assert result.exit_code == 0\n>       assert result.output == \"async works\\n\"\nE       AssertionError: assert '' == 'async works\\n'\nE         \nE         - async works\n\ntest_outputs.py:14: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_sync_command_callback_still_works",
+                "status": "passed",
+                "duration": 0.0006163699990793248,
+                "start": 1796309954.941391,
+                "stop": 1796309954.9421215,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_async_callback_return_value",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000662772999930894,
+                "start": 1796309954.9422886,
+                "stop": 1796309954.9444935,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_async_callback_return_value():\n        @click.command()\n        async def cli():\n            await asyncio.sleep(0)\n            return \"completed\"\n    \n        result = CliRunner().invoke(cli, [], standalone_mode=False)\n        assert result.exit_code == 0\n>       assert result.return_value == \"completed\"\nE       AssertionError: assert <coroutine object test_async_callback_return_value.<locals>.cli at 0x76dc73450040> == 'completed'\nE        +  where <coroutine object test_async_callback_return_value.<locals>.cli at 0x76dc73450040> = <Result okay>.return_value\n\ntest_outputs.py:35: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            }
+        ]
+    }
+}

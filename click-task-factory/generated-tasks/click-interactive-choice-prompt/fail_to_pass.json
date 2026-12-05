@@ -1,0 +1,15 @@
+{
+  "tests": [
+    "test_prompt_choice_selects_valid",
+    "test_prompt_choice_with_default",
+    "test_prompt_choice_requires_selection_without_default",
+    "test_prompt_choice_invalid_number",
+    "test_prompt_choice_out_of_range",
+    "test_prompt_choice_empty_choices",
+    "test_prompt_choice_invalid_default",
+    "test_prompt_choice_interrupt",
+    "test_prompt_choice_first_choice",
+    "test_prompt_choice_last_choice",
+    "test_prompt_choice_displays_choices"
+  ]
+}

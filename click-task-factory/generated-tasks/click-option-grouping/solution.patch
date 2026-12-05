@@ -1,0 +1,116 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index 1234567..abcdefg 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2345,6 +2345,7 @@ class Option(Parameter):
+     _default_explicit: bool
+     is_eager: bool
+     metavar: str | None
++    group: str | None
+     envvar: str | cabc.Sequence[str] | None
+     _custom_shell_complete: (
+         t.Callable[[Context, Parameter, str], list[CompletionItem] | list[str]] | None
+@@ -2369,6 +2370,7 @@ class Option(Parameter):
+         metavar: str | None = None,
+         expose_value: bool = True,
+         is_eager: bool = False,
++        group: str | None = None,
+         envvar: str | cabc.Sequence[str] | None = None,
+         shell_complete: t.Callable[
+             [Context, Parameter, str], list[CompletionItem] | list[str]
+@@ -2381,6 +2383,7 @@ class Option(Parameter):
+         self._default_explicit = default is not UNSET
+         self.is_eager = is_eager
+         self.metavar = metavar
++        self.group = group
+         self.envvar = envvar
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
+@@ -2445,6 +2448,7 @@ class Option(Parameter):
+             "nargs": self.nargs,
+             "multiple": self.multiple,
+             "default": self._hide_unset(self.default),
++            "group": self.group,
+             "envvar": self.envvar,
+             "help": self.help,
+         }
+@@ -2475,6 +2479,7 @@ class Option(Parameter):
+         self.is_flag = is_flag
+         self.flag_value = flag_value
+         self.count = count
++        self.group = group
+         self.allow_from_autoenv = allow_from_autoenv
+         self.show_default = show_default
+         self.show_choices = show_choices
+@@ -2895,6 +2900,7 @@ class Option:
+         :param is_eager: eager values are processed before non eager ones.  This
+                          should not be set for arguments or it will inverse the
+                          order of processing.
++        :param group: Optional group name for organizing options in help output.
+                      Options with the same group are rendered together under a heading.
+         :param envvar: environment variable(s) that are used to provide a default value for
+             this parameter. This can be a string or a sequence of strings. If a sequence is
+@@ -2919,6 +2925,7 @@ class Option:
+         ``envvar`` used with ``flag_value`` will always use the ``flag_value``,
+         previously it would use the value of the environment variable.
+
++    .. versionchanged:: 8.6
+         Added the ``group`` parameter for help output grouping.
+
+     .. versionchanged:: 8.2
+@@ -2964,6 +2971,7 @@ class Option:
+         help: str | None = None,
+         hidden: bool = False,
+         show_choices: bool = True,
++        group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         self.is_flag = is_flag
+@@ -1296,9 +1304,26 @@ class Command:
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+         opts = []
++        groups: dict[str | None, list[tuple[str, str]]] = {}
++
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+-            if rv is not None and not isinstance(param, Argument):
+-                opts.append(rv)
++            if rv is not None and not isinstance(param, Argument):
++                group_name = getattr(param, "group", None)
++                if group_name not in groups:
++                    groups[group_name] = []
++                groups[group_name].append(rv)
++
++        if groups:
++            # Render groups with headings
++            for group_name, group_opts in sorted(groups.items()):
++                if group_name is None:
++                    heading = _("Options")
++                else:
++                    heading = group_name
++
++                with formatter.section(heading):
++                    formatter.write_dl(group_opts)
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 1234567..abcdefg 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -352,6 +352,7 @@ def option(
+ def option(
+     *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any
+ ) -> t.Callable[[FC], FC]:
++    """Attaches an option to the command.  All positional arguments are
+     passed as parameter declarations to :class:`Option`; all keyword
+     arguments are forwarded unchanged (except ``cls``).
+     This is equivalent to creating an :class:`Option` instance manually
+@@ -360,6 +361,8 @@ def option(
+     :param cls: the option class to instantiate.  This defaults to
+                 :class:`Option`.
+     :param param_decls: Passed as positional arguments to the constructor of
+         ``cls``.
++    :param group: Optional group name for organizing options in help output.
++        Options with the same group are rendered together under a heading.
+     :param attrs: Passed as keyword arguments to the constructor of ``cls``.
+     """
+     if cls is None:
