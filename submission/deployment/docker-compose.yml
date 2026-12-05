@@ -1,0 +1,21 @@
+# Dashboard + API container (viewer of the recorded pipeline and Harbor results).
+#   cp .env.example .env   # set TASKFORGE_API_TOKEN
+#   docker compose up -d --build
+# Harbor validation needs Docker + Harbor on the host; see DEPLOYMENT.md ("validation worker").
+services:
+  web:
+    build: .
+    image: taskforge-web
+    env_file: .env
+    environment:
+      TASKFORGE_ENV: production
+    ports:
+      - "127.0.0.1:${TASKFORGE_PORT:-8000}:8000"   # host port; put a TLS reverse proxy in front for public access
+    volumes:
+      - taskforge-output:/srv/taskforge/click-task-factory/output
+      - taskforge-runs:/srv/taskforge/click-task-factory/validation/runs
+    restart: unless-stopped
+
+volumes:
+  taskforge-output:
+  taskforge-runs:

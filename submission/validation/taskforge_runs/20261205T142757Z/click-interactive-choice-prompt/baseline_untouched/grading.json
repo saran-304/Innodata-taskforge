@@ -1,0 +1,15 @@
+{
+  "reward": 1,
+  "errors": [],
+  "fail_to_pass": {
+    "total": 0,
+    "passed": 0,
+    "failed": []
+  },
+  "pass_to_pass": {
+    "total": 0,
+    "passed": 0,
+    "failed": [],
+    "failed_count": 0
+  }
+}

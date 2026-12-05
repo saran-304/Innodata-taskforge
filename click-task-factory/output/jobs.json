@@ -1,0 +1,314 @@
+[
+  {
+    "id": "b067f6af21",
+    "action": "export",
+    "params": {
+      "only": null,
+      "mode": "auto",
+      "run_id": null
+    },
+    "status": "succeeded",
+    "started_at": "2026-12-05T14:49:41+00:00",
+    "retry_of": null,
+    "log": [
+      "14:49:42 export: 830 files, tasks=['click-retry-decorator', 'click-interactive-choice-prompt', 'click-async-command-support', 'click-option-grouping', 'click-manpage-generation']",
+      "14:49:43 export: wrote submission.zip (23563663 bytes, sha256 c2e1727e51c5ce20...)"
+    ],
+    "result": {
+      "keys": [
+        "path",
+        "zip",
+        "schema",
+        "generated_at",
+        "baseline_commit",
+        "selected_tasks",
+        "validation_runs",
+        "all_valid",
+        "credential_scan",
+        "file_count"
+      ]
+    },
+    "finished_at": "2026-12-05T14:49:43+00:00"
+  },
+  {
+    "id": "cf430779f6",
+    "action": "export",
+    "params": {
+      "only": null,
+      "mode": "auto",
+      "run_id": null
+    },
+    "status": "succeeded",
+    "started_at": "2026-12-05T14:48:22+00:00",
+    "retry_of": null,
+    "log": [
+      "14:48:23 export: 830 files, tasks=['click-retry-decorator', 'click-interactive-choice-prompt', 'click-async-command-support', 'click-option-grouping', 'click-manpage-generation']",
+      "14:48:24 export: wrote submission.zip (23563535 bytes, sha256 1a906925047a95ff...)"
+    ],
+    "result": {
+      "keys": [
+        "path",
+        "zip",
+        "schema",
+        "generated_at",
+        "baseline_commit",
+        "selected_tasks",
+        "validation_runs",
+        "all_valid",
+        "credential_scan",
+        "file_count"
+      ]
+    },
+    "finished_at": "2026-12-05T14:48:24+00:00"
+  },
+  {
+    "id": "6d5b8b23ed",
+    "action": "discover",
+    "params": {
+      "only": null,
+      "mode": "auto",
+      "run_id": null
+    },
+    "status": "succeeded",
+    "started_at": "2026-12-05T14:45:47+00:00",
+    "retry_of": null,
+    "log": [
+      "14:45:48 discovery (mode=auto): live LLM not_configured",
+      "14:45:48 discovery: 18 candidates {'accepted': 9, 'needs_probe': 1, 'merged': 6, 'rejected': 2}"
+    ],
+    "result": {
+      "mode": "auto",
+      "live_llm_used": false,
+      "status_counts": {
+        "accepted": 9,
+        "needs_probe": 1,
+        "merged": 6,
+        "rejected": 2
+      },
+      "sources": [
+        {
+          "kind": "task_sources",
+          "count": 6
+        },
+        {
+          "kind": "ai_batch",
+          "path": "generated-tasks/discovery-batch.json",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "count": 5
+        },
+        {
+          "kind": "ai_batch",
+          "path": "generated-tasks/discovery-batch-v2.json",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "count": 7
+        },
+        {
+          "kind": "live_llm",
+          "status": "not_configured"
+        }
+      ]
+    },
+    "finished_at": "2026-12-05T14:45:48+00:00"
+  },
+  {
+    "id": "960427a8a9",
+    "action": "discover",
+    "params": {
+      "only": null,
+      "mode": "live",
+      "run_id": null
+    },
+    "status": "failed",
+    "started_at": "2026-12-05T14:35:55+00:00",
+    "retry_of": null,
+    "log": [
+      "Traceback (most recent call last):\n  File \"/home/user/innodata-taskforge/click-task-factory/backend/app/main.py\", line 590, in _run_job\n    result = _execute(job[\"action\"], ActionParams(**job[\"params\"]), log)\n  File \"/home/user/innodata-taskforge/click-task-factory/backend/app/main.py\", line 557, in _execute\n    return pipeline.stage_discover(SETTINGS, log, params.mode)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/innodata-taskforge/click-task-factory/taskforge/pipeline.py\", line 59, in stage_discover\n    report = discovery.discover(settings, analysis, mode)\n  File \"/home/user/innodata-taskforge/click-task-factory/taskforge/discovery.py\", line 233, in discover\n    live, live_meta = live_llm_candidates(analysis, mode)\n                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/home/user/innodata-taskforge/click-task-factory/taskforge/discovery.py\", line 106, in live_llm_candidates\n    raise llm.LLMNotConfigured(\n        \"live discovery requested but no provider key is configured on the server (set GROQ_API_KEY)\"\n    )\ntaskforge.llm.LLMNotConfigured: live discovery requested but no provider key is configured on the server (set GROQ_API_KEY)\n"
+    ],
+    "error": "LLMNotConfigured: live discovery requested but no provider key is configured on the server (set GROQ_API_KEY)",
+    "finished_at": "2026-12-05T14:35:55+00:00"
+  },
+  {
+    "id": "ba14c4c97e",
+    "action": "pipeline",
+    "params": {
+      "only": null,
+      "mode": "auto",
+      "run_id": null
+    },
+    "status": "succeeded",
+    "started_at": "2026-12-05T14:25:50+00:00",
+    "retry_of": null,
+    "log": [
+      "14:25:51 analysis: Click 8.5.1 @ cf19179e8e2f (17 modules, 573 test functions)",
+      "14:25:51 discovery (mode=auto): live LLM not_configured",
+      "14:25:51 discovery: 18 candidates {'accepted': 9, 'needs_probe': 1, 'merged': 6, 'rejected': 2}",
+      "14:25:51 [click-async-command-support] reference checks",
+      "14:25:51 [click-async-command-support] building Harbor package",
+      "14:25:51 [click-async-command-support] classifying tests in Docker (baseline vs reference, --network none)",
+      "14:26:13 [click-async-command-support] quality score 100.0 accepted=True failures=[]",
+      "14:26:13 [click-custom-help-sections] reference checks",
+      "14:26:13 [click-custom-help-sections] building Harbor package",
+      "14:26:13 [click-custom-help-sections] classifying tests in Docker (baseline vs reference, --network none)",
+      "14:26:34 [click-custom-help-sections] quality score 84.6 accepted=False failures=['tests_detect_missing_feature', 'reference_passes_feature_tests']",
+      "14:26:34 [click-interactive-choice-prompt] reference checks",
+      "14:26:34 [click-interactive-choice-prompt] building Harbor package",
+      "14:26:34 [click-interactive-choice-prompt] classifying tests in Docker (baseline vs reference, --network none)",
+      "14:26:54 [click-interactive-choice-prompt] quality score 100.0 accepted=True failures=[]",
+      "14:26:54 [click-manpage-generation] reference checks",
+      "14:26:54 [click-manpage-generation] building Harbor package",
+      "14:26:54 [click-manpage-generation] classifying tests in Docker (baseline vs reference, --network none)",
+      "14:27:15 [click-manpage-generation] quality score 100.0 accepted=True failures=[]",
+      "14:27:15 [click-option-grouping] reference checks",
+      "14:27:15 [click-option-grouping] building Harbor package",
+      "14:27:15 [click-option-grouping] classifying tests in Docker (baseline vs reference, --network none)",
+      "14:27:37 [click-option-grouping] quality score 100.0 accepted=True failures=[]",
+      "14:27:37 [click-retry-decorator] reference checks",
+      "14:27:37 [click-retry-decorator] building Harbor package",
+      "14:27:37 [click-retry-decorator] classifying tests in Docker (baseline vs reference, --network none)",
+      "14:27:57 [click-retry-decorator] quality score 100.0 accepted=True failures=[]",
+      "14:27:57 diversity: selected ['click-retry-decorator', 'click-interactive-choice-prompt', 'click-async-command-support', 'click-option-grouping', 'click-manpage-generation']; not selected {}",
+      "14:27:58 [click-retry-decorator] harbor lint",
+      "14:27:59 [click-retry-decorator] harbor run -a nop",
+      "14:28:44 [click-retry-decorator] nop: outcome=completed reward=0.0",
+      "14:28:44 [click-retry-decorator] harbor run -a oracle",
+      "14:29:27 [click-retry-decorator] oracle: outcome=completed reward=1.0",
+      "14:29:27 [click-retry-decorator] regression vs untouched baseline: baseline: p2p 2410/2410, failing 24; nop: p2p 2410/2410, failing 24, new failures 0; oracle: p2p 2410/2410, failing 24, new failures 0",
+      "14:29:27 [click-interactive-choice-prompt] harbor lint",
+      "14:29:29 [click-interactive-choice-prompt] harbor run -a nop",
+      "14:30:12 [click-interactive-choice-prompt] nop: outcome=completed reward=0.0",
+      "14:30:12 [click-interactive-choice-prompt] harbor run -a oracle",
+      "14:30:56 [click-interactive-choice-prompt] oracle: outcome=completed reward=1.0",
+      "14:30:56 [click-interactive-choice-prompt] regression vs untouched baseline: baseline: p2p 2410/2410, failing 24; nop: p2p 2410/2410, failing 24, new failures 0; oracle: p2p 2410/2410, failing 24, new failures 0",
+      "14:30:56 [click-async-command-support] harbor lint",
+      "14:30:58 [click-async-command-support] harbor run -a nop",
+      "14:31:41 [click-async-command-support] nop: outcome=completed reward=0.0",
+      "14:31:41 [click-async-command-support] harbor run -a oracle",
+      "14:32:24 [click-async-command-support] oracle: outcome=completed reward=1.0",
+      "14:32:24 [click-async-command-support] regression vs untouched baseline: baseline: p2p 2410/2410, failing 24; nop: p2p 2410/2410, failing 24, new failures 0; oracle: p2p 2410/2410, failing 24, new failures 0",
+      "14:32:24 [click-option-grouping] harbor lint",
+      "14:32:26 [click-option-grouping] harbor run -a nop",
+      "14:33:08 [click-option-grouping] nop: outcome=completed reward=0.0",
+      "14:33:08 [click-option-grouping] harbor run -a oracle",
+      "14:33:50 [click-option-grouping] oracle: outcome=completed reward=1.0",
+      "14:33:50 [click-option-grouping] regression vs untouched baseline: baseline: p2p 2410/2410, failing 24; nop: p2p 2410/2410, failing 24, new failures 0; oracle: p2p 2410/2410, failing 24, new failures 0",
+      "14:33:50 [click-manpage-generation] harbor lint",
+      "14:33:52 [click-manpage-generation] harbor run -a nop",
+      "14:34:34 [click-manpage-generation] nop: outcome=completed reward=0.0",
+      "14:34:34 [click-manpage-generation] harbor run -a oracle",
+      "14:35:16 [click-manpage-generation] oracle: outcome=completed reward=1.0",
+      "14:35:16 [click-manpage-generation] regression vs untouched baseline: baseline: p2p 2410/2410, failing 24; nop: p2p 2410/2410, failing 24, new failures 0; oracle: p2p 2410/2410, failing 24, new failures 0",
+      "14:35:16 pipeline: all stages ok; exporting submission",
+      "14:35:17 export: 805 files, tasks=['click-retry-decorator', 'click-interactive-choice-prompt', 'click-async-command-support', 'click-option-grouping', 'click-manpage-generation']",
+      "14:35:18 export: wrote submission.zip (16365893 bytes, sha256 bc6975ae10279cc1...)"
+    ],
+    "result": {
+      "stages": [
+        {
+          "stage": "analyze",
+          "status": "ok",
+          "seconds": 0.2
+        },
+        {
+          "stage": "discover",
+          "status": "ok",
+          "seconds": 0.1
+        },
+        {
+          "stage": "build",
+          "status": "ok",
+          "seconds": 126.0
+        },
+        {
+          "stage": "diversity",
+          "status": "ok",
+          "seconds": 0.0
+        },
+        {
+          "stage": "validate",
+          "status": "ok",
+          "seconds": 439.7
+        }
+      ],
+      "ok": true,
+      "export": {
+        "schema": "taskforge/manifest/v2",
+        "generated_at": "2026-12-05T14:35:17+00:00",
+        "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "selected_tasks": [
+          {
+            "folder": "generated_tasks/task_01/click-retry-decorator",
+            "task": "click-retry-decorator",
+            "harbor_lint_passed": true,
+            "nop_reward": 0.0,
+            "oracle_reward": 1.0,
+            "valid": true,
+            "validation_run": "20261205T142757Z",
+            "regression_no_new_failures": true
+          },
+          {
+            "folder": "generated_tasks/task_02/click-interactive-choice-prompt",
+            "task": "click-interactive-choice-prompt",
+            "harbor_lint_passed": true,
+            "nop_reward": 0.0,
+            "oracle_reward": 1.0,
+            "valid": true,
+            "validation_run": "20261205T142757Z",
+            "regression_no_new_failures": true
+          },
+          {
+            "folder": "generated_tasks/task_03/click-async-command-support",
+            "task": "click-async-command-support",
+            "harbor_lint_passed": true,
+            "nop_reward": 0.0,
+            "oracle_reward": 1.0,
+            "valid": true,
+            "validation_run": "20261205T142757Z",
+            "regression_no_new_failures": true
+          },
+          {
+            "folder": "generated_tasks/task_04/click-option-grouping",
+            "task": "click-option-grouping",
+            "harbor_lint_passed": true,
+            "nop_reward": 0.0,
+            "oracle_reward": 1.0,
+            "valid": true,
+            "validation_run": "20261205T142757Z",
+            "regression_no_new_failures": true
+          },
+          {
+            "folder": "generated_tasks/task_05/click-manpage-generation",
+            "task": "click-manpage-generation",
+            "harbor_lint_passed": true,
+            "nop_reward": 0.0,
+            "oracle_reward": 1.0,
+            "valid": true,
+            "validation_run": "20261205T142757Z",
+            "regression_no_new_failures": true
+          }
+        ],
+        "validation_runs": [
+          "20261205T142757Z"
+        ],
+        "all_valid": true,
+        "credential_scan": {
+          "patterns": 8,
+          "forbidden_names": [
+            ".env",
+            "credentials.json",
+            "id_rsa"
+          ],
+          "findings": 0
+        },
+        "file_count": 805,
+        "zip": {
+          "available": true,
+          "bytes": 16365893,
+          "sha256": "bc6975ae10279cc1e47f1d3a665d2c7d9e4813f4cb3e2ab48f56f430016ba1ca"
+        }
+      }
+    },
+    "finished_at": "2026-12-05T14:35:18+00:00"
+  }
+]

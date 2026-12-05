@@ -42,13 +42,14 @@ and the dashboard only ever shows files the pipeline actually produced.
 | D Reference engine | `taskforge/reference.py` | Clean detached worktree of the baseline; `git apply --check`; only `src/click/**` may change; `py_compile`; `ruff check` / `ruff format --check` (non-blocking). | `output/reference/<task>.json` |
 | Builder | `taskforge/builder.py`, `templates/` | Writes the Harbor package: `task.toml`, `instruction.md`, offline `environment/` (baseline `git archive`, verified blob-by-blob, plus pinned wheels), `solution/` (patch + stdlib applier + `solve.sh`), `tests/` (feature tests, grader, `test.sh`). | `harbor-tasks/<task>/` |
 | E Test classifier | `taskforge/testgen.py` | Builds the package image and runs the verifier twice in Docker with `--network none`: untouched baseline and after `solve.sh`. Derives `fail_to_pass` (fail on baseline, pass with reference) and `pass_to_pass` (regression tests passing in both). | `tests/fail_to_pass.json`, `tests/pass_to_pass.json`, `output/classification/<task>.json` |
-| F Quality gate | `taskforge/quality.py` | 13 checks (feature vs bug fix, novelty evidence, baseline commit, patch applies, library-only, syntax, lint, instruction quality, tests detect missing feature, reference passes, regression valid, tests meaningful, package structure, harbor lint). Any blocking failure rejects the task. | `output/quality/<task>.json` |
+| F Quality gate | `taskforge/quality.py` | 14 checks (feature vs bug fix, novelty evidence, baseline commit, patch applies, library-only, syntax, lint, instruction quality, tests detect missing feature, reference passes, regression valid, tests meaningful, package structure, harbor lint). Any blocking failure rejects the task. | `output/quality/<task>.json` |
 | C Variation engine | `taskforge/diversity.py`, `similarity.py` | Five-dimension similarity (objective, behaviour, acceptance criteria, implementation symbols, tested APIs); greedy selection of five quality-accepted tasks that are not too similar. | `output/task_diversity_report.json` |
 | G Harbor engine | `taskforge/harbor.py` | Runs `harbor lint`, `harbor run -a nop` and `harbor run -a oracle` (`-k 1 --no-delete -y`), parses Harbor's own `result.json`, `reward.txt`, `grading.json`; separates environment errors from test failures. | `validation/runs/<run>/<task>/…`, `output/validation_report.json`, `output/validation_history.jsonl` |
+| Regression comparison | `taskforge/regression.py` | Compares Click's suite on the untouched baseline (classification run, copied into the Harbor run as `baseline_untouched/`), the NOP trial and the Oracle trial; failures already present on the baseline are reported separately from newly introduced ones. | `validation_report.json` → `tasks.<t>.regression` |
 | H Reports | `taskforge/reports.py` | Aggregates outputs and legacy evidence for CLI/dashboard. | API responses |
-| I Export | `taskforge/export.py` | Builds `submission/` with manifest + SHA-256, credential scan. | `submission/` |
-| Backend | `backend/app/main.py` | FastAPI: JSON API over outputs, background jobs that run real stages, original pre-audit endpoints. | `http://localhost:8000` |
-| Dashboard | `frontend/index.html` | 10 views; vanilla JS, no build step. | — |
+| I Export | `taskforge/export.py` | Builds `submission/` and `submission.zip`; per-file SHA-256 with task/validation-run trace (`MANIFEST.json`, `SHA256SUMS.txt`); credential and forbidden-file scan aborts the export. | `submission/`, `submission.zip` |
+| Backend | `backend/app/main.py` | FastAPI: JSON API over outputs; background jobs that run real stages (persisted, retryable); token auth; AI provider status/test; candidate reviews; package browser/download; evidence logs; system status; original pre-audit endpoints. | `http://localhost:8000` |
+| Dashboard | `frontend/index.html` | 10 responsive views (desktop/tablet/phone); vanilla JS, no build step. | — |
 
 ## Harbor package design
 
@@ -92,3 +93,40 @@ for Harbor tooling).
 Python 3.11+ (factory), Python 3.12 (task images), Git, Docker + Docker Compose,
 Harbor 0.25.0, pytest 8.4.1, FastAPI/uvicorn, vanilla HTML/JS. Optional LLM:
 Anthropic or Groq through `taskforge/llm.py` (keys only from environment variables).
+
+## Web application
+
+```
+ browser ──HTTPS──► reverse proxy ──► uvicorn / FastAPI (backend/app/main.py)
+                                         │  GET  /api/*        read JSON under output/, validation/runs/
+                                         │  POST /api/actions/* (Bearer token) ─► job thread ─► taskforge.pipeline
+                                         │                                        │
+                                         │                                        ├─ git (baseline clone, worktrees)
+                                         │                                        ├─ docker (classification)
+                                         │                                        └─ harbor lint / run
+                                         └─ output/jobs.json, candidate_reviews.json, ai_provider_tests.jsonl
+```
+
+* **Storage**: no database. Every result is a JSON/JSONL file written by the pipeline
+  (`output/`) or by Harbor (`validation/runs/`); writes of the backend's own state use
+  write-to-temp + atomic rename. All of it survives restarts; jobs that were running
+  when the server stopped are marked `interrupted` and can be retried.
+* **Concurrency**: one pipeline job at a time (HTTP 409 otherwise). Re-running a stage
+  rebuilds its outputs in place (packages keyed by task slug; validation runs get new
+  ids), so retries never duplicate tasks. A partial validation (`only`) merges into
+  `validation_report.json` per task, each entry keeping its `run_id`.
+* **Auth**: mutating endpoints require `Authorization: Bearer $TASKFORGE_API_TOKEN`
+  (constant-time comparison); with no token configured they accept loopback clients
+  only. `TASKFORGE_PROTECT_READS=1` protects reads too. Production mode refuses to
+  start without a token.
+* **Pre-flight**: build/validate/pipeline are refused (HTTP 503) when Docker or Harbor
+  is not available, so a viewer deployment cannot overwrite results with
+  environment errors.
+* **AI providers**: `taskforge/llm.py` reads `GROQ_API_KEY` / `ANTHROPIC_API_KEY` on the
+  server; `/api/ai/providers` reports presence only; `/api/ai/providers/{p}/test` makes
+  one real request and records the outcome (no key material) in
+  `output/ai_provider_tests.jsonl`. Discovery runs in `auto`, `stored` (batch replay
+  only) or `live` (fails without a working key) mode; the report records which.
+
+Deployment topology (web tier vs. validation worker) is described in
+[DEPLOYMENT.md](DEPLOYMENT.md).

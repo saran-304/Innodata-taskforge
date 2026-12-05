@@ -52,8 +52,10 @@ Reference patches live in `task_sources/<task>/reference.patch` and are plain
 2. runs `git apply --check`, then `git apply`;
 3. requires every changed path to be under `src/click/` (no test or doc edits);
 4. compiles every changed `.py` file;
-5. runs `ruff check` and `ruff format --check` (reported, non-blocking — Click's own
-   style tooling);
+5. runs `ruff check --no-fix` and `ruff format --check` with Click's own configuration
+   (reported, non-blocking). `--no-fix` matters: Click's config sets `fix = true`, which
+   earlier let the check silently repair an import-order issue in the retry patch
+   instead of reporting it;
 6. records added/touched symbols, used later for diversity.
 
 Inside the task image there is no git, so `solution/apply_patch.py` (standard
@@ -68,6 +70,12 @@ prompt-choice and option-grouping references and feature tests were re-authored 
 (see `AUDIT_REPORT.md`). The custom-help-sections reference/tests are carried over
 unchanged and are rejected by the quality gate.
 
+On 2026-12-05 (web-app repair phase) two reference patches were cleaned to Click's ruff
+rules without behaviour changes, and both tasks were re-classified and re-validated:
+manpage (BOM, import order, two long lines) and retry (import order in
+`click/__init__.py`). The previous patches are kept under
+`task_sources/<task>/history/reference.pre-cleanup.patch`.
+
 ## 4. Test generation and classification (Module E)
 
 * **Feature tests** (`tests/test_outputs.py`) use only the public API (`click.*`,
@@ -79,7 +87,11 @@ unchanged and are rejected by the quality gate.
   * baseline: feature tests must all fail (or not even import);
   * oracle (`solve.sh` first): feature tests must all pass.
 * `fail_to_pass` = feature tests failing on baseline and passing with the reference.
-* `pass_to_pass` = regression tests passing in **both** runs. Tests that already fail
+* `pass_to_pass` = regression tests passing in **both** runs. At validation time the
+  untouched-baseline run is copied next to the Harbor evidence
+  (`validation/runs/<run>/<task>/baseline_untouched/`) and `taskforge/regression.py`
+  compares baseline vs NOP vs Oracle, reporting newly introduced failures separately
+  from failures that already exist on the baseline. Tests that already fail
   on the untouched baseline in this image (24 `echo_via_pager` cases that need the
   `less` pager, which `python:3.12-slim` lacks) are excluded automatically and listed
   in the classification report; regression tests the reference breaks are reported

@@ -1,7 +1,8 @@
 """Optional LLM adapter for feature discovery.
 
-Configured only through environment variables; nothing is called unless a
-provider and its key are present. Supported providers:
+Configured only through environment variables on the server; nothing is
+called unless a key is present, and keys are never returned by any function
+here. Supported providers:
 
 * ``anthropic`` - ``ANTHROPIC_API_KEY``, model ``TASKFORGE_LLM_MODEL`` (default claude-sonnet-5-5)
 * ``groq``      - ``GROQ_API_KEY``, model default ``openai/gpt-oss-120b``
@@ -16,6 +17,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 
 DEFAULT_MODELS = {"anthropic": "claude-sonnet-5-5", "groq": "openai/gpt-oss-120b"}
@@ -25,13 +28,95 @@ class LLMNotConfigured(RuntimeError):
     pass
 
 
+KEY_ENV = {"groq": "GROQ_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
+ENDPOINTS = {
+    "groq": "https://api.groq.com/openai/v1/chat/completions",
+    "anthropic": "https://api.anthropic.com/v1/messages",
+}
+
+
+def _key(provider: str) -> str | None:
+    value = os.environ.get(KEY_ENV[provider], "").strip()
+    return value or None
+
+
 def configured_provider() -> str | None:
+    """Provider used for live discovery.
+
+    ``TASKFORGE_LLM_PROVIDER`` selects one explicitly (``none`` disables live
+    calls). Without it, Groq is used when ``GROQ_API_KEY`` is set (the
+    project's existing integration), otherwise Anthropic when its key is set.
+    """
     provider = os.environ.get("TASKFORGE_LLM_PROVIDER", "").strip().lower()
-    if provider == "anthropic" and os.environ.get("ANTHROPIC_API_KEY"):
-        return provider
-    if provider == "groq" and os.environ.get("GROQ_API_KEY"):
-        return provider
+    if provider == "none":
+        return None
+    if provider in KEY_ENV:
+        return provider if _key(provider) else None
+    for candidate in ("groq", "anthropic"):
+        if _key(candidate):
+            return candidate
     return None
+
+
+def model_for(provider: str) -> str:
+    return os.environ.get("TASKFORGE_LLM_MODEL") or DEFAULT_MODELS[provider]
+
+
+def provider_status() -> dict:
+    """What the server knows about each provider. Never includes key material."""
+    requested = os.environ.get("TASKFORGE_LLM_PROVIDER", "").strip().lower() or None
+    active = configured_provider()
+    return {
+        "requested": requested,
+        "active": active,
+        "live_discovery_available": active is not None,
+        "providers": [
+            {
+                "name": name,
+                "key_env": env,
+                "key_present": _key(name) is not None,
+                "model": model_for(name),
+                "active": name == active,
+            }
+            for name, env in KEY_ENV.items()
+        ],
+    }
+
+
+def _redact(text: str) -> str:
+    for name in KEY_ENV:
+        key = _key(name)
+        if key:
+            text = text.replace(key, "[redacted]")
+    return text
+
+
+def check_provider(provider: str, timeout: int = 30) -> dict:
+    """Make one real, minimal request. Reports exactly what happened."""
+    if provider not in KEY_ENV:
+        raise ValueError(f"unknown provider {provider!r}")
+    model = model_for(provider)
+    result = {"provider": provider, "model": model, "ok": False}
+    if _key(provider) is None:
+        result["error"] = f"{KEY_ENV[provider]} is not set on the server"
+        result["error_kind"] = "missing_credentials"
+        return result
+    prompt = 'Reply with the JSON object {"ok": true} and nothing else.'
+    t0 = time.time()
+    try:
+        text = _complete_text(provider, model, prompt, timeout=timeout, max_tokens=256)
+        result["ok"] = True
+        result["reply_excerpt"] = _redact(text.strip())[:120]
+    except urllib.error.HTTPError as exc:
+        body = _redact(exc.read().decode("utf-8", "replace"))[:400]
+        result["http_status"] = exc.code
+        result["error_kind"] = "invalid_credentials" if exc.code in (401, 403) else "http_error"
+        result["error"] = f"HTTP {exc.code}: {body}"
+    except Exception as exc:  # network, timeout, malformed response
+        result["error_kind"] = "connection_error"
+        result["error"] = _redact(f"{type(exc).__name__}: {exc}")[:400]
+    result["latency_ms"] = round((time.time() - t0) * 1000)
+    return result
 
 
 def _post(url: str, headers: dict, payload: dict, timeout: int = 120) -> dict:
@@ -42,31 +127,34 @@ def _post(url: str, headers: dict, payload: dict, timeout: int = 120) -> dict:
         return json.loads(resp.read())
 
 
+def _complete_text(provider: str, model: str, prompt: str, timeout: int = 120, max_tokens: int = 8000,
+                   json_mode: bool = False) -> str:
+    key = _key(provider)
+    if key is None:
+        raise LLMNotConfigured(f"{KEY_ENV[provider]} is not set")
+    if provider == "anthropic":
+        data = _post(
+            ENDPOINTS[provider],
+            {"x-api-key": key, "anthropic-version": "2023-06-01"},
+            {"model": model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}]},
+            timeout,
+        )
+        return "".join(b.get("text", "") for b in data.get("content", []))
+    payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_completion_tokens": max_tokens}
+    if json_mode:
+        payload["response_format"] = {"type": "json_object"}
+    data = _post(ENDPOINTS[provider], {"authorization": f"Bearer {key}"}, payload, timeout)
+    return data["choices"][0]["message"]["content"] or ""
+
+
 def complete_json(prompt: str) -> tuple[dict, dict]:
     provider = configured_provider()
     if provider is None:
         raise LLMNotConfigured(
-            "Set TASKFORGE_LLM_PROVIDER=anthropic|groq and the matching API key to enable live discovery."
+            "Set GROQ_API_KEY (or TASKFORGE_LLM_PROVIDER=anthropic and ANTHROPIC_API_KEY) to enable live discovery."
         )
-    model = os.environ.get("TASKFORGE_LLM_MODEL", DEFAULT_MODELS[provider])
-    if provider == "anthropic":
-        data = _post(
-            "https://api.anthropic.com/v1/messages",
-            {"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"},
-            {"model": model, "max_tokens": 8000, "messages": [{"role": "user", "content": prompt}]},
-        )
-        text = "".join(b.get("text", "") for b in data.get("content", []))
-    else:
-        data = _post(
-            "https://api.groq.com/openai/v1/chat/completions",
-            {"authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
-            {
-                "model": model,
-                "messages": [{"role": "user", "content": prompt}],
-                "response_format": {"type": "json_object"},
-            },
-        )
-        text = data["choices"][0]["message"]["content"]
+    model = model_for(provider)
+    text = _complete_text(provider, model, prompt, json_mode=True)
     return extract_json(text), {"provider": provider, "model": model}
 
 

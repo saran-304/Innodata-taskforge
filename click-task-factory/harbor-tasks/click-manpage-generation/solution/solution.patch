@@ -1,14 +1,16 @@
 diff --git a/src/click/manpage.py b/src/click/manpage.py
 new file mode 100644
-index 0000000..c4f2a37
+index 0000000..0617cf8
 --- /dev/null
 +++ b/src/click/manpage.py
-@@ -0,0 +1,125 @@
-+﻿"""Generate Unix man pages from Click commands."""
+@@ -0,0 +1,127 @@
++"""Generate Unix man pages from Click commands."""
 +
 +from __future__ import annotations
 +
-+from click.core import Argument, Command, Group
++from click.core import Argument
++from click.core import Command
++from click.core import Group
 +
 +
 +def _escape(value: object) -> str:
@@ -36,9 +38,7 @@ index 0000000..c4f2a37
 +
 +
 +def _context(command: Command, prog_name: str):
-+    return command.make_context(
-+        prog_name, [], resilient_parsing=True, color=False
-+    )
++    return command.make_context(prog_name, [], resilient_parsing=True, color=False)
 +
 +
 +def _parameter_lines(command: Command, ctx) -> tuple[list[str], list[str]]:
@@ -96,10 +96,12 @@ index 0000000..c4f2a37
 +        usage = command.get_usage(ctx).removeprefix("Usage:").strip()
 +        options, arguments = _parameter_lines(command, ctx)
 +
++        title = _escape_label(name.upper())
++        summary = command.short_help or command.help or "command-line application"
 +        parts = [
-+            f'.TH "{_escape_label(name.upper())}" "{section}" "" "Click" "User Commands"',
++            f'.TH "{title}" "{section}" "" "Click" "User Commands"',
 +            ".SH NAME",
-+            f"{_escape_label(name)} \\- {_escape(command.short_help or command.help or 'command-line application').splitlines()[0]}",
++            f"{_escape_label(name)} \\- {_escape(summary).splitlines()[0]}",
 +            ".SH SYNOPSIS",
 +            ".nf",
 +            _escape(usage),

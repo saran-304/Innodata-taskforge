@@ -17,9 +17,13 @@ Stated plainly so judges can weigh them.
    but they are executed against the baseline blobs — a probe can only reject or
    support a candidate with evidence it finds in the code. Candidates without a probe
    stay `needs_probe` (one in the recorded run: i18n helpers).
-3. **Live LLM discovery was not exercised in the recorded run** (no API key in the
-   build environment). The adapter (`taskforge/llm.py`) is in place; its output is
-   subject to the same validation.
+3. **Live LLM discovery has never succeeded in a recorded run**: no Groq or Anthropic
+   key was available in the build environment. The provider layer
+   (`taskforge/llm.py`) and its connection test are implemented, and the
+   missing-key and invalid-key paths are covered by tests. The dashboard's
+   *Test connection* reports `missing_credentials` in the recorded environment
+   (`output/ai_provider_tests.jsonl`). Every recorded discovery report says
+   `live_llm_used: false` (stored-batch replay).
 4. Similarity is lexical/structural (TF-IDF, Jaccard on symbols and tested APIs), not
    embedding-based. Thresholds (mean 0.35, dimension 0.5) are judgement calls.
 5. Three accepted AI candidates (command aliases, config-file loader, progress-bar
@@ -28,8 +32,11 @@ Stated plainly so judges can weigh them.
 ## Validation environment
 
 6. The recorded Harbor runs were executed in a Linux cloud container (Docker 29.9,
-   Compose 5.7, Harbor 0.25.0) using `mirror.gcr.io` as a Docker Hub mirror for the
-   pinned base image. They have not been re-run on the author's Windows machine.
+   Compose 5.7, Harbor 0.25.0), using `mirror.gcr.io` as a Docker Hub mirror for the
+   pinned base image. **Nothing has been run on Windows.** The PowerShell scripts
+   (`scripts/*.ps1`) and the Windows steps in INSTALLATION_GUIDE.md were written but
+   not executed, because no Windows machine was available and installing PowerShell
+   in the container was not permitted.
 7. 24 Click regression cases (`tests/test_utils/test_echo_via_pager.py`) fail on the
    **untouched baseline** inside `python:3.12-slim` because the `less` pager is not
    installed (no network for apt in the offline build). They are excluded from
@@ -45,9 +52,12 @@ Stated plainly so judges can weigh them.
 
 ## Tasks
 
-11. **Manpage task**: reference and tests preserved byte-for-byte (a UTF-8 BOM inside
-    `manpage.py`, one line > 88 chars — flagged by the non-blocking ruff check). It has
-    5 feature tests, fewer than the other tasks.
+11. **Manpage task**: it has 5 feature tests, fewer than the other tasks. The
+    original reference (a UTF-8 BOM at the start of `manpage.py`, a combined import,
+    lines over 88 characters) was cleaned up in this repair so that `ruff check --no-fix`
+    passes. The original is kept at
+    `task_sources/click-manpage-generation/history/reference.pre-cleanup.patch`, and the
+    task was validated again (run `20261205T142757Z`). The tests were not changed.
 12. **Prompt-choice task**: the original AI idea asked for arrow-key navigation; it was
     dropped because it cannot be tested headlessly. The task is a numbered menu.
 13. Agents may legitimately implement features in ways the hidden tests do not expect
@@ -61,5 +71,13 @@ Stated plainly so judges can weigh them.
     `click-task-factory/harbor-tasks/` and `submission/generated_tasks/`.
 15. The root `baseline-evidence.txt` references commit `08b803cf…` (not the baseline);
     it is kept unchanged and superseded by `output/repository_analysis.json`.
-16. Pushing from the cloud session to GitHub was not possible (no GitHub App access);
-    see the completion report for how the work was delivered.
+16. Pushing from the cloud session to GitHub was not possible: the Claude GitHub App has no
+    access to the repository. The work is delivered as a git bundle; see FINAL_REPORT.md.
+17. **Not deployed publicly.** The container image is built and checked locally
+    (DEPLOYMENT.md §5), but no hosting credentials were available. Vercel-style
+    serverless hosting cannot run the Docker/Harbor stages at all.
+18. The legacy pre-audit backend modules (`backend/app/discovery.py`, `verification.py`, …)
+    still start with a UTF-8 BOM and are kept unchanged. Python ignores the BOM.
+19. The containerised Harbor worker is not offered: Harbor needs the host Docker socket
+    plus the Compose v2 plugin inside the container, and that combination was not built
+    or tested. Validation runs on a host install.

@@ -1,0 +1,25 @@
+== feature tests ==
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.1, pluggy-1.7.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 5 items
+
+test_outputs.py .....                                                    [100%]
+
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/feature_junit.xml -------------
+=========================== short test summary info ============================
+PASSED test_outputs.py::test_generates_basic_man_page
+PASSED test_outputs.py::test_group_lists_visible_subcommands_only
+PASSED test_outputs.py::test_escapes_roff_sensitive_text
+PASSED test_outputs.py::test_rejects_invalid_section
+PASSED test_outputs.py::test_rejects_non_command
+============================== 5 passed in 0.08s ===============================
+== regression tests (baseline Click suite) ==
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]
+24 failed, 2410 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.31s
+fail_to_pass 5/5 passed; pass_to_pass 2410/2410 passed; reward=1

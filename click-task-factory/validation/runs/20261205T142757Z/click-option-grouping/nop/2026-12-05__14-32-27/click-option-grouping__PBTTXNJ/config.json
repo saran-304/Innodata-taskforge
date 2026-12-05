@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-option-grouping"
+    },
+    "trial_name": "click-option-grouping__PBTTXNJ",
+    "trials_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/nop/2026-12-05__14-32-27",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e8a2c5dc-942b-4aa9-aa26-ccb97b69bdab"
+}

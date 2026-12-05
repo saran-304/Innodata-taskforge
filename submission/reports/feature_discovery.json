@@ -1,7 +1,9 @@
 {
   "schema": "taskforge/feature_discovery/v1",
-  "generated_at": "2026-12-05T13:45:32+00:00",
+  "generated_at": "2026-12-05T14:45:48+00:00",
   "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "mode": "auto",
+  "live_llm_used": false,
   "sources": [
     {
       "kind": "task_sources",
@@ -282,7 +284,7 @@
       "slug": "click-manpage-generation",
       "title": "Unix man page generation",
       "category": "documentation-output",
-      "origin": "discovery-batch.json (Groq openai/gpt-oss-120b) candidate 'Automatic man page generation command'; reference + tests from the validated 2026-12-03 package (preserved byte-for-byte)",
+      "origin": "discovery-batch.json (Groq openai/gpt-oss-120b) candidate 'Automatic man page generation command'; tests from the validated 2026-12-03 package (unchanged); reference cleaned 2026-12-05 for ruff --no-fix (BOM, import, line length; original in history/reference.pre-cleanup.patch)",
       "problem": "Click can print --help text but cannot produce a roff man page, so CLI authors hand-write man pages that drift from the code.",
       "existing_behavior": "No click.manpage module and no roff output exists in Click 8.5.1.",
       "proposed_behavior": "New module click.manpage with make_man_page(command, *, prog_name=None, section=1) -> str producing roff text with NAME, SYNOPSIS, DESCRIPTION, ARGUMENTS, OPTIONS and COMMANDS sections.",

@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.1, pluggy-1.7.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 14 items
+
+test_outputs.py ..............                                           [100%]
+
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/feature_junit.xml -------------
+=========================== short test summary info ============================
+PASSED test_outputs.py::test_menu_is_numbered_and_number_selects
+PASSED test_outputs.py::test_first_and_last_numbers
+PASSED test_outputs.py::test_exact_choice_text_is_accepted
+PASSED test_outputs.py::test_out_of_range_number_reprompts
+PASSED test_outputs.py::test_unknown_text_reprompts
+PASSED test_outputs.py::test_default_is_shown_and_used_on_empty_input
+PASSED test_outputs.py::test_empty_input_without_default_reprompts
+PASSED test_outputs.py::test_end_of_input_aborts
+PASSED test_outputs.py::test_menu_can_go_to_stderr
+PASSED test_outputs.py::test_invalid_arguments_are_rejected[choices0-kwargs0-ValueError]
+PASSED test_outputs.py::test_invalid_arguments_are_rejected[choices1-kwargs1-ValueError]
+PASSED test_outputs.py::test_invalid_arguments_are_rejected[choices2-kwargs2-ValueError]
+PASSED test_outputs.py::test_invalid_arguments_are_rejected[ab-kwargs3-TypeError]
+PASSED test_outputs.py::test_invalid_arguments_are_rejected[choices4-kwargs4-TypeError]
+============================== 14 passed in 0.11s ==============================

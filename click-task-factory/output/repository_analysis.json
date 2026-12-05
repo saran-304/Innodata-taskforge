@@ -1,6 +1,6 @@
 {
   "schema": "taskforge/repository_analysis/v1",
-  "generated_at": "2026-12-05T13:58:26+00:00",
+  "generated_at": "2026-12-05T14:25:50+00:00",
   "repository": {
     "name": "click",
     "version": "8.5.1",

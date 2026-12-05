@@ -2,6 +2,7 @@
   "image": "taskforge/click-retry-decorator:254ec09c5aaa",
   "run_dir": "/home/user/innodata-taskforge/click-task-factory/.work/classification/click-retry-decorator",
   "environment_errors": [],
+  "baseline_collection_errors": [],
   "ok": true,
   "fail_to_pass": [
     "test_outputs.py::test_applying_to_command_object_is_rejected",

@@ -45,7 +45,7 @@
     "ruff_check": {
       "passed": true,
       "blocking": false,
-      "detail": "Fixed 1 error:\n- src/click/__init__.py:\n    1 × I001 (unsorted-imports)"
+      "detail": ""
     },
     "ruff_format": {
       "passed": true,

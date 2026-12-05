@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.1, pluggy-1.7.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 5 items
+
+test_outputs.py .....                                                    [100%]
+
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/feature_junit.xml -------------
+=========================== short test summary info ============================
+PASSED test_outputs.py::test_generates_basic_man_page
+PASSED test_outputs.py::test_group_lists_visible_subcommands_only
+PASSED test_outputs.py::test_escapes_roff_sensitive_text
+PASSED test_outputs.py::test_rejects_invalid_section
+PASSED test_outputs.py::test_rejects_non_command
+============================== 5 passed in 0.08s ===============================

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.130" timestamp="2026-12-05T14:26:55.732349+00:00" hostname="23cb41a7f868"><testcase classname="" name="test_outputs" time="0.000"><error message="collection failure">ImportError while importing test module '/tests/test_outputs.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_outputs.py:3: in &lt;module&gt;
+    from click.manpage import make_man_page
+E   ModuleNotFoundError: No module named 'click.manpage'</error></testcase></testsuite></testsuites>

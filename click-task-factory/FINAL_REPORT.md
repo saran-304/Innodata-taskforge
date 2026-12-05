@@ -1,4 +1,4 @@
-> **Superseded (2026-12-05).** This file is the pre-audit report and is kept unchanged below for history.
+> **Superseded (2026-12-05) by [`../FINAL_REPORT.md`](../FINAL_REPORT.md).** This file is the pre-audit report and is kept unchanged below for history.
 > Several claims in it were found to be inaccurate. For example, `validation/manpage-oracle-final/` has reward **0.0**; the 1.0 run is
 > `validation/manpage-oracle-clean-patch/`. See `../AUDIT_REPORT.md` for the audit and `../README.md` / `../VALIDATION_REPORT.md`
 > for the current, re-validated state.

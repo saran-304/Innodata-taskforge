@@ -1,15 +1,15 @@
 diff --git a/src/click/__init__.py b/src/click/__init__.py
-index a34ab02..32da94a 100644
+index a34ab02..a309abf 100644
 --- a/src/click/__init__.py
 +++ b/src/click/__init__.py
-@@ -25,6 +25,7 @@ from .decorators import make_pass_decorator as make_pass_decorator
- from .decorators import option as option
+@@ -26,6 +26,7 @@ from .decorators import option as option
  from .decorators import pass_context as pass_context
  from .decorators import pass_obj as pass_obj
-+from .decorators import retry as retry
  from .decorators import password_option as password_option
++from .decorators import retry as retry
  from .decorators import version_option as version_option
  from .exceptions import Abort as Abort
+ from .exceptions import BadArgumentUsage as BadArgumentUsage
 diff --git a/src/click/decorators.py b/src/click/decorators.py
 index 0c7b6c4..e8e5ad0 100644
 --- a/src/click/decorators.py

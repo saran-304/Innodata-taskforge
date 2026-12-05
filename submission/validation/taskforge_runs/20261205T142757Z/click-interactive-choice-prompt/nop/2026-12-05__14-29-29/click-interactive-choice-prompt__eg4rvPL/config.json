@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-interactive-choice-prompt"
+    },
+    "trial_name": "click-interactive-choice-prompt__eg4rvPL",
+    "trials_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/nop/2026-12-05__14-29-29",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "bdf8d13c-9d7f-4b00-b892-60db83bd865b"
+}

@@ -95,8 +95,17 @@ def load_candidates(settings: Settings) -> tuple[list[dict], list[dict]]:
     return candidates, sources
 
 
-def live_llm_candidates(analysis: dict) -> tuple[list[dict], dict]:
+DISCOVERY_MODES = ("auto", "stored", "live")
+
+
+def live_llm_candidates(analysis: dict, mode: str = "auto") -> tuple[list[dict], dict]:
+    if mode == "stored":
+        return [], {"kind": "live_llm", "status": "skipped", "reason": "stored-batch replay requested"}
     if llm.configured_provider() is None:
+        if mode == "live":
+            raise llm.LLMNotConfigured(
+                "live discovery requested but no provider key is configured on the server (set GROQ_API_KEY)"
+            )
         return [], {"kind": "live_llm", "status": "not_configured"}
     modules = [
         {
@@ -119,6 +128,8 @@ def live_llm_candidates(analysis: dict) -> tuple[list[dict], dict]:
     try:
         data, meta = llm.complete_json(prompt)
     except Exception as exc:  # network / provider errors are reported, not hidden
+        if mode == "live":
+            raise RuntimeError(f"live discovery failed: {type(exc).__name__}: {exc}") from exc
         return [], {"kind": "live_llm", "status": "error", "error": f"{type(exc).__name__}: {exc}"}
     items = [normalize_ai_candidate(c, f"live:{meta['model']}") for c in data.get("candidates", [])]
     return items, {"kind": "live_llm", "status": "ok", **meta, "count": len(items)}
@@ -215,9 +226,11 @@ def validate(candidates: list[dict], analysis: dict, settings: Settings, review:
     return results
 
 
-def discover(settings: Settings, analysis: dict) -> dict:
+def discover(settings: Settings, analysis: dict, mode: str = "auto") -> dict:
+    if mode not in DISCOVERY_MODES:
+        raise ValueError(f"mode must be one of {DISCOVERY_MODES}")
     candidates, sources = load_candidates(settings)
-    live, live_meta = live_llm_candidates(analysis)
+    live, live_meta = live_llm_candidates(analysis, mode)
     candidates.extend(live)
     sources.append(live_meta)
     review_path = settings.factory_root / "discovery_review.json"
@@ -231,6 +244,8 @@ def discover(settings: Settings, analysis: dict) -> dict:
         "schema": "taskforge/feature_discovery/v1",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "baseline_commit": settings.baseline_commit,
+        "mode": mode,
+        "live_llm_used": live_meta.get("status") == "ok",
         "sources": sources,
         "candidate_count": len(validated),
         "status_counts": counts,

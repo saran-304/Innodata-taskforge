@@ -8,3 +8,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 *.pyc
+
+# export archive (delivered separately; regenerate with `python -m taskforge export`)
+submission.zip
+submission.zip.sha256

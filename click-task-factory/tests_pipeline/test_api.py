@@ -10,6 +10,7 @@ import pytest
 fastapi = pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import main  # noqa: E402
 from app.main import SETTINGS, app  # noqa: E402
 
 client = TestClient(app)
@@ -46,8 +47,16 @@ def test_task_detail_and_unknown_task():
     assert client.get("/api/tasks/not-a-task").status_code == 404
 
 
-def test_unknown_action_and_doc_are_404():
-    assert client.post("/api/actions/format-disk").status_code == 404
+AUTH = {"Authorization": "Bearer test-token-123"}
+
+
+@pytest.fixture
+def token(monkeypatch):
+    monkeypatch.setenv("TASKFORGE_API_TOKEN", "test-token-123")
+
+
+def test_unknown_action_and_doc_are_404(token):
+    assert client.post("/api/actions/format-disk", headers=AUTH).status_code == 404
     assert client.get("/api/docs/../../etc/passwd").status_code == 404
 
 
@@ -56,8 +65,13 @@ def test_history_contains_legacy_evidence():
     assert any(r["source"] == "legacy" and r["reward"] == 1.0 for r in rows)
 
 
-def test_action_runs_real_stage_and_reports_log():
-    job = client.post("/api/actions/analyze").json()
+def test_action_runs_real_stage_and_reports_log(token, monkeypatch, tmp_path):
+    # Run the real analyze stage, but write its output to a temporary directory so the
+    # recorded pipeline artefacts in output/ are never touched by the test suite.
+    import dataclasses
+
+    monkeypatch.setattr(main, "SETTINGS", dataclasses.replace(main.SETTINGS, output_dir=tmp_path))
+    job = client.post("/api/actions/analyze", headers=AUTH).json()
     import time
 
     for _ in range(120):
@@ -67,3 +81,4 @@ def test_action_runs_real_stage_and_reports_log():
         time.sleep(0.5)
     assert state["status"] == "succeeded", state
     assert any("analysis:" in line for line in state["log"])
+    assert (tmp_path / "repository_analysis.json").exists()

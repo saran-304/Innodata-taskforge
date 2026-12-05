@@ -2,6 +2,7 @@
   "image": "taskforge/click-interactive-choice-prompt:254ec09c5aaa",
   "run_dir": "/home/user/innodata-taskforge/click-task-factory/.work/classification/click-interactive-choice-prompt",
   "environment_errors": [],
+  "baseline_collection_errors": [],
   "ok": true,
   "fail_to_pass": [
     "test_outputs.py::test_default_is_shown_and_used_on_empty_input",

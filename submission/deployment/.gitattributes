@@ -1,0 +1,8 @@
+# Keep shell scripts and patches byte-exact on Windows checkouts:
+# task containers run test.sh/solve.sh with bash, and reference patches are
+# applied with exact context matching.
+*.sh text eol=lf
+*.patch -text
+*.diff -text
+Dockerfile text eol=lf
+*.ps1 text eol=crlf

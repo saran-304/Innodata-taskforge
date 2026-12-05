@@ -2,6 +2,7 @@
   "image": "taskforge/click-async-command-support:254ec09c5aaa",
   "run_dir": "/home/user/innodata-taskforge/click-task-factory/.work/classification/click-async-command-support",
   "environment_errors": [],
+  "baseline_collection_errors": [],
   "ok": true,
   "fail_to_pass": [
     "test_outputs.py::test_async_command_return_value_is_awaited",

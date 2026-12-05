@@ -7,7 +7,7 @@ import json
 import sys
 
 from taskforge import pipeline
-from taskforge.config import Settings
+from taskforge.config import Settings, load_env_file
 
 
 def _log(msg: str) -> None:
@@ -31,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="print a summary of the latest outputs")
     args = ap.parse_args(argv)
 
+    load_env_file()
     settings = Settings.from_env()
     if args.cmd == "analyze":
         pipeline.stage_analyze(settings, _log)

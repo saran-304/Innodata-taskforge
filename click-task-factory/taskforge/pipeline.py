@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from taskforge import analyzer, builder, discovery, diversity, harbor, quality, reference, testgen
+from taskforge import analyzer, builder, discovery, diversity, harbor, quality, reference, regression, testgen
 from taskforge.config import TASKS_PER_REPOSITORY, Settings
 from taskforge.gitutil import ensure_baseline_clone
 
@@ -54,10 +54,12 @@ def stage_analyze(settings: Settings, log: Log) -> dict:
     return report
 
 
-def stage_discover(settings: Settings, log: Log) -> dict:
+def stage_discover(settings: Settings, log: Log, mode: str = "auto") -> dict:
     analysis = _read(settings.output_dir / "repository_analysis.json") or stage_analyze(settings, log)
-    report = discovery.discover(settings, analysis)
+    report = discovery.discover(settings, analysis, mode)
     _write(settings.output_dir / "feature_discovery.json", report)
+    live = next((s for s in report["sources"] if s.get("kind") == "live_llm"), {})
+    log(f"discovery (mode={mode}): live LLM {live.get('status')}{' - ' + live['error'] if live.get('error') else ''}")
     log(f"discovery: {report['candidate_count']} candidates {report['status_counts']}")
     return report
 
@@ -152,6 +154,10 @@ def stage_validate(settings: Settings, log: Log, only: list[str] | None = None, 
             entry[agent] = harbor.run(package, agent, run_root / slug / agent, settings)
             log(f"[{slug}] {agent}: outcome={entry[agent]['outcome']} reward={entry[agent]['reward']}")
         entry["valid"] = lint["passed"] and entry["nop"]["matches_expectation"] and entry["oracle"]["matches_expectation"]
+        entry["run_id"] = run_id
+        _copy_baseline_evidence(settings, slug, run_root / slug / "baseline_untouched")
+        entry["regression"] = regression.compare(run_root / slug / "baseline_untouched", entry, package)
+        log(f"[{slug}] regression vs untouched baseline: {regression.summary_line(entry['regression'])}")
         results[slug] = entry
         # Re-run the quality gate with the lint result included.
         disc = _read(settings.output_dir / "feature_discovery.json")
@@ -162,7 +168,7 @@ def stage_validate(settings: Settings, log: Log, only: list[str] | None = None, 
         q = quality.evaluate(specs[slug], package, d_entry, ref, cls_full, lint, settings)
         q["harbor"] = {"nop": entry["nop"]["reward"], "oracle": entry["oracle"]["reward"], "valid": entry["valid"]}
         _write(settings.output_dir / "quality" / f"{slug}.json", q)
-    report = {
+    run_summary = {
         "schema": "taskforge/validation/v1",
         "run_id": run_id,
         "generated_at": _now(),
@@ -171,7 +177,23 @@ def stage_validate(settings: Settings, log: Log, only: list[str] | None = None, 
         "tasks": results,
         "all_valid": all(r["valid"] for r in results.values()) and len(results) > 0,
     }
-    _write(run_root / "validation_summary.json", report)
+    _write(run_root / "validation_summary.json", run_summary)
+    # The current report keeps the latest result of every task (a partial run
+    # with --only must not hide the other tasks' results); each entry carries
+    # the run it came from.
+    previous = _read(settings.output_dir / "validation_report.json") or {}
+    merged = {}
+    for slug, entry in (previous.get("tasks") or {}).items():
+        merged[slug] = {**entry, "run_id": entry.get("run_id", previous.get("run_id"))}
+    merged.update(results)
+    selected = div["selected"]
+    report = {
+        **run_summary,
+        "tasks": merged,
+        "runs": sorted({e["run_id"] for e in merged.values() if e.get("run_id")}),
+        "selected": selected,
+        "all_valid": bool(selected) and all(merged.get(s, {}).get("valid") for s in selected),
+    }
     _write(settings.output_dir / "validation_report.json", report)
     with (settings.output_dir / "validation_history.jsonl").open("a") as fh:
         fh.write(json.dumps({
@@ -181,6 +203,17 @@ def stage_validate(settings: Settings, log: Log, only: list[str] | None = None, 
                       for s, r in results.items()},
         }) + "\n")
     return report
+
+
+def _copy_baseline_evidence(settings: Settings, slug: str, dest: Path) -> None:
+    """Keep the untouched-baseline classification run next to the Harbor runs."""
+    src = settings.work_dir / "classification" / slug / "baseline"
+    if not src.exists():
+        return
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in ("regression_junit.xml", "regression-stdout.txt", "feature_junit.xml", "feature-stdout.txt", "grading.json"):
+        if (src / name).exists():
+            shutil.copy2(src / name, dest / name)
 
 
 STAGES = ["analyze", "discover", "build", "diversity", "validate"]

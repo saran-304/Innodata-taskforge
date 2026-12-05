@@ -1,0 +1,817 @@
+{
+  "schema": "taskforge/validation/v1",
+  "run_id": "20261205T142757Z",
+  "generated_at": "2026-12-05T14:35:16+00:00",
+  "harbor_version": "0.25.0",
+  "evidence_root": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z",
+  "tasks": {
+    "click-retry-decorator": {
+      "lint": {
+        "passed": true,
+        "exit_code": 0,
+        "findings": [],
+        "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/lint/lint.txt"
+      },
+      "nop": {
+        "agent": "nop",
+        "outcome": "completed",
+        "reward": 0.0,
+        "job_mean_reward": 0.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 0,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 15,
+            "passed": 0,
+            "failed": [
+              "test_outputs.py::test_applying_to_command_object_is_rejected",
+              "test_outputs.py::test_backoff_sleeps_between_attempts_only",
+              "test_outputs.py::test_default_retries_three_times_on_exception",
+              "test_outputs.py::test_exit_and_abort_are_never_retried",
+              "test_outputs.py::test_invalid_configuration_is_rejected[kwargs0-ValueError]",
+              "test_outputs.py::test_invalid_configuration_is_rejected[kwargs1-ValueError]",
+              "test_outputs.py::test_invalid_configuration_is_rejected[kwargs2-TypeError]",
+              "test_outputs.py::test_invalid_configuration_is_rejected[kwargs3-ValueError]",
+              "test_outputs.py::test_invalid_configuration_is_rejected[kwargs4-TypeError]",
+              "test_outputs.py::test_invalid_configuration_is_rejected[kwargs5-TypeError]",
+              "test_outputs.py::test_last_exception_is_raised_after_all_attempts",
+              "test_outputs.py::test_options_and_return_value_pass_through",
+              "test_outputs.py::test_succeeds_after_transient_failures",
+              "test_outputs.py::test_unlisted_exceptions_are_not_retried",
+              "test_outputs.py::test_wrapper_preserves_callback_metadata"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/nop/2026-12-05__14-28-00",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/nop/2026-12-05__14-28-00/click-retry-decorator__HBbCMue",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/nop/2026-12-05__14-28-00/click-retry-decorator__HBbCMue/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:28:44+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-retry-decorator -a nop -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/nop --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 44.4,
+        "expected_reward": 0.0,
+        "matches_expectation": true
+      },
+      "oracle": {
+        "agent": "oracle",
+        "outcome": "completed",
+        "reward": 1.0,
+        "job_mean_reward": 1.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 1,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 15,
+            "passed": 15,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/oracle/2026-12-05__14-28-45",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/oracle/2026-12-05__14-28-45/click-retry-decorator__M6iDmEF",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/oracle/2026-12-05__14-28-45/click-retry-decorator__M6iDmEF/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:29:27+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-retry-decorator -a oracle -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/oracle --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 42.9,
+        "expected_reward": 1.0,
+        "matches_expectation": true
+      },
+      "valid": true,
+      "run_id": "20261205T142757Z",
+      "regression": {
+        "pass_to_pass_total": 2410,
+        "modes": {
+          "baseline": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/baseline_untouched/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410
+          },
+          "nop": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/nop/2026-12-05__14-28-00/click-retry-decorator__HBbCMue/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          },
+          "oracle": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-retry-decorator/oracle/2026-12-05__14-28-45/click-retry-decorator__M6iDmEF/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          }
+        },
+        "baseline_failures": [
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]"
+        ],
+        "baseline_failure_files": [
+          "tests/test_utils/test_echo_via_pager.py"
+        ],
+        "no_new_failures": true
+      }
+    },
+    "click-interactive-choice-prompt": {
+      "lint": {
+        "passed": true,
+        "exit_code": 0,
+        "findings": [],
+        "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/lint/lint.txt"
+      },
+      "nop": {
+        "agent": "nop",
+        "outcome": "completed",
+        "reward": 0.0,
+        "job_mean_reward": 0.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 0,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 14,
+            "passed": 0,
+            "failed": [
+              "test_outputs.py::test_default_is_shown_and_used_on_empty_input",
+              "test_outputs.py::test_empty_input_without_default_reprompts",
+              "test_outputs.py::test_end_of_input_aborts",
+              "test_outputs.py::test_exact_choice_text_is_accepted",
+              "test_outputs.py::test_first_and_last_numbers",
+              "test_outputs.py::test_invalid_arguments_are_rejected[ab-kwargs3-TypeError]",
+              "test_outputs.py::test_invalid_arguments_are_rejected[choices0-kwargs0-ValueError]",
+              "test_outputs.py::test_invalid_arguments_are_rejected[choices1-kwargs1-ValueError]",
+              "test_outputs.py::test_invalid_arguments_are_rejected[choices2-kwargs2-ValueError]",
+              "test_outputs.py::test_invalid_arguments_are_rejected[choices4-kwargs4-TypeError]",
+              "test_outputs.py::test_menu_can_go_to_stderr",
+              "test_outputs.py::test_menu_is_numbered_and_number_selects",
+              "test_outputs.py::test_out_of_range_number_reprompts",
+              "test_outputs.py::test_unknown_text_reprompts"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/nop/2026-12-05__14-29-29",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/nop/2026-12-05__14-29-29/click-interactive-choice-prompt__eg4rvPL",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/nop/2026-12-05__14-29-29/click-interactive-choice-prompt__eg4rvPL/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:30:12+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-interactive-choice-prompt -a nop -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/nop --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 43.7,
+        "expected_reward": 0.0,
+        "matches_expectation": true
+      },
+      "oracle": {
+        "agent": "oracle",
+        "outcome": "completed",
+        "reward": 1.0,
+        "job_mean_reward": 1.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 1,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 14,
+            "passed": 14,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/oracle/2026-12-05__14-30-13",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/oracle/2026-12-05__14-30-13/click-interactive-choice-prompt__9Zd6dQ6",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/oracle/2026-12-05__14-30-13/click-interactive-choice-prompt__9Zd6dQ6/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:30:56+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-interactive-choice-prompt -a oracle -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/oracle --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 44.0,
+        "expected_reward": 1.0,
+        "matches_expectation": true
+      },
+      "valid": true,
+      "run_id": "20261205T142757Z",
+      "regression": {
+        "pass_to_pass_total": 2410,
+        "modes": {
+          "baseline": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/baseline_untouched/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410
+          },
+          "nop": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/nop/2026-12-05__14-29-29/click-interactive-choice-prompt__eg4rvPL/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          },
+          "oracle": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-interactive-choice-prompt/oracle/2026-12-05__14-30-13/click-interactive-choice-prompt__9Zd6dQ6/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          }
+        },
+        "baseline_failures": [
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]"
+        ],
+        "baseline_failure_files": [
+          "tests/test_utils/test_echo_via_pager.py"
+        ],
+        "no_new_failures": true
+      }
+    },
+    "click-async-command-support": {
+      "lint": {
+        "passed": true,
+        "exit_code": 0,
+        "findings": [],
+        "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/lint/lint.txt"
+      },
+      "nop": {
+        "agent": "nop",
+        "outcome": "completed",
+        "reward": 0.0,
+        "job_mean_reward": 0.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 0,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 10,
+            "passed": 0,
+            "failed": [
+              "test_outputs.py::test_async_command_return_value_is_awaited",
+              "test_outputs.py::test_async_command_runs_and_echoes",
+              "test_outputs.py::test_async_group_and_subcommand",
+              "test_outputs.py::test_click_exception_raised_in_coroutine_is_reported",
+              "test_outputs.py::test_context_is_available_inside_coroutine",
+              "test_outputs.py::test_ctx_exit_inside_coroutine_sets_exit_code",
+              "test_outputs.py::test_ctx_invoke_runs_async_callback",
+              "test_outputs.py::test_main_returns_awaited_value_without_runner",
+              "test_outputs.py::test_pass_context_with_async_callback",
+              "test_outputs.py::test_running_event_loop_raises_runtime_error"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/nop/2026-12-05__14-30-59",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/nop/2026-12-05__14-30-59/click-async-command-support__2bs7Fhx",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/nop/2026-12-05__14-30-59/click-async-command-support__2bs7Fhx/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:31:41+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-async-command-support -a nop -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/nop --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 43.1,
+        "expected_reward": 0.0,
+        "matches_expectation": true
+      },
+      "oracle": {
+        "agent": "oracle",
+        "outcome": "completed",
+        "reward": 1.0,
+        "job_mean_reward": 1.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 1,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 10,
+            "passed": 10,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/oracle/2026-12-05__14-31-42",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/oracle/2026-12-05__14-31-42/click-async-command-support__pihKGNY",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/oracle/2026-12-05__14-31-42/click-async-command-support__pihKGNY/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:32:24+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-async-command-support -a oracle -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/oracle --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 42.9,
+        "expected_reward": 1.0,
+        "matches_expectation": true
+      },
+      "valid": true,
+      "run_id": "20261205T142757Z",
+      "regression": {
+        "pass_to_pass_total": 2410,
+        "modes": {
+          "baseline": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/baseline_untouched/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410
+          },
+          "nop": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/nop/2026-12-05__14-30-59/click-async-command-support__2bs7Fhx/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          },
+          "oracle": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/oracle/2026-12-05__14-31-42/click-async-command-support__pihKGNY/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          }
+        },
+        "baseline_failures": [
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]"
+        ],
+        "baseline_failure_files": [
+          "tests/test_utils/test_echo_via_pager.py"
+        ],
+        "no_new_failures": true
+      }
+    },
+    "click-option-grouping": {
+      "lint": {
+        "passed": true,
+        "exit_code": 0,
+        "findings": [],
+        "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/lint/lint.txt"
+      },
+      "nop": {
+        "agent": "nop",
+        "outcome": "completed",
+        "reward": 0.0,
+        "job_mean_reward": 0.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 0,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 8,
+            "passed": 0,
+            "failed": [
+              "test_outputs.py::test_group_attribute_is_stored_and_normalized",
+              "test_outputs.py::test_group_command_keeps_commands_section_last",
+              "test_outputs.py::test_grouped_options_get_their_own_sections",
+              "test_outputs.py::test_hidden_options_do_not_create_empty_sections",
+              "test_outputs.py::test_invalid_group_values_are_rejected",
+              "test_outputs.py::test_option_order_inside_group_follows_declaration",
+              "test_outputs.py::test_parsing_is_not_affected_by_groups",
+              "test_outputs.py::test_section_order_is_options_then_groups_by_first_use"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/nop/2026-12-05__14-32-27",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/nop/2026-12-05__14-32-27/click-option-grouping__PBTTXNJ",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/nop/2026-12-05__14-32-27/click-option-grouping__PBTTXNJ/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:33:08+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-option-grouping -a nop -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/nop --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 41.6,
+        "expected_reward": 0.0,
+        "matches_expectation": true
+      },
+      "oracle": {
+        "agent": "oracle",
+        "outcome": "completed",
+        "reward": 1.0,
+        "job_mean_reward": 1.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 1,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 8,
+            "passed": 8,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/oracle/2026-12-05__14-33-08",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/oracle/2026-12-05__14-33-08/click-option-grouping__Ft8kAp7",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/oracle/2026-12-05__14-33-08/click-option-grouping__Ft8kAp7/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:33:50+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-option-grouping -a oracle -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/oracle --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 42.2,
+        "expected_reward": 1.0,
+        "matches_expectation": true
+      },
+      "valid": true,
+      "run_id": "20261205T142757Z",
+      "regression": {
+        "pass_to_pass_total": 2410,
+        "modes": {
+          "baseline": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/baseline_untouched/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410
+          },
+          "nop": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/nop/2026-12-05__14-32-27/click-option-grouping__PBTTXNJ/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          },
+          "oracle": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/oracle/2026-12-05__14-33-08/click-option-grouping__Ft8kAp7/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          }
+        },
+        "baseline_failures": [
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]"
+        ],
+        "baseline_failure_files": [
+          "tests/test_utils/test_echo_via_pager.py"
+        ],
+        "no_new_failures": true
+      }
+    },
+    "click-manpage-generation": {
+      "lint": {
+        "passed": true,
+        "exit_code": 0,
+        "findings": [],
+        "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/lint/lint.txt"
+      },
+      "nop": {
+        "agent": "nop",
+        "outcome": "completed",
+        "reward": 0.0,
+        "job_mean_reward": 0.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 0,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 0,
+            "failed": [
+              "test_outputs.py::test_escapes_roff_sensitive_text",
+              "test_outputs.py::test_generates_basic_man_page",
+              "test_outputs.py::test_group_lists_visible_subcommands_only",
+              "test_outputs.py::test_rejects_invalid_section",
+              "test_outputs.py::test_rejects_non_command"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/nop/2026-12-05__14-33-52",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/nop/2026-12-05__14-33-52/click-manpage-generation__kGJXDXC",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/nop/2026-12-05__14-33-52/click-manpage-generation__kGJXDXC/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:34:34+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-manpage-generation -a nop -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/nop --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 42.3,
+        "expected_reward": 0.0,
+        "matches_expectation": true
+      },
+      "oracle": {
+        "agent": "oracle",
+        "outcome": "completed",
+        "reward": 1.0,
+        "job_mean_reward": 1.0,
+        "exceptions": {},
+        "exception_info": null,
+        "environment_note": null,
+        "grading": {
+          "reward": 1,
+          "errors": [],
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 5,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2410,
+            "passed": 2410,
+            "failed": [],
+            "failed_count": 0
+          }
+        },
+        "job_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/oracle/2026-12-05__14-34-35",
+        "trial_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/oracle/2026-12-05__14-34-35/click-manpage-generation__jezksWA",
+        "test_output": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/oracle/2026-12-05__14-34-35/click-manpage-generation__jezksWA/verifier/test-stdout.txt",
+        "parsed_at": "2026-12-05T14:35:16+00:00",
+        "command": "/home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-manpage-generation -a oracle -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/oracle --no-delete -y",
+        "cli_exit_code": 0,
+        "duration_sec": 42.1,
+        "expected_reward": 1.0,
+        "matches_expectation": true
+      },
+      "valid": true,
+      "run_id": "20261205T142757Z",
+      "regression": {
+        "pass_to_pass_total": 2410,
+        "modes": {
+          "baseline": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/baseline_untouched/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410
+          },
+          "nop": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/nop/2026-12-05__14-33-52/click-manpage-generation__kGJXDXC/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          },
+          "oracle": {
+            "evidence": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/oracle/2026-12-05__14-34-35/click-manpage-generation__jezksWA/verifier/regression_junit.xml",
+            "available": true,
+            "counts": {
+              "passed": 2410,
+              "skipped": 25,
+              "failed": 24
+            },
+            "failing_count": 24,
+            "pass_to_pass_passed": 2410,
+            "newly_failing_vs_baseline": [],
+            "newly_failing_count": 0,
+            "baseline_failures_still_failing": 24
+          }
+        },
+        "baseline_failures": [
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
+          "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]"
+        ],
+        "baseline_failure_files": [
+          "tests/test_utils/test_echo_via_pager.py"
+        ],
+        "no_new_failures": true
+      }
+    }
+  },
+  "all_valid": true
+}

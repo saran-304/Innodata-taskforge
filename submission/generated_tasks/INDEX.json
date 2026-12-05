@@ -5,7 +5,9 @@
     "harbor_lint_passed": true,
     "nop_reward": 0.0,
     "oracle_reward": 1.0,
-    "valid": true
+    "valid": true,
+    "validation_run": "20261205T142757Z",
+    "regression_no_new_failures": true
   },
   {
     "folder": "generated_tasks/task_02/click-interactive-choice-prompt",
@@ -13,7 +15,9 @@
     "harbor_lint_passed": true,
     "nop_reward": 0.0,
     "oracle_reward": 1.0,
-    "valid": true
+    "valid": true,
+    "validation_run": "20261205T142757Z",
+    "regression_no_new_failures": true
   },
   {
     "folder": "generated_tasks/task_03/click-async-command-support",
@@ -21,7 +25,9 @@
     "harbor_lint_passed": true,
     "nop_reward": 0.0,
     "oracle_reward": 1.0,
-    "valid": true
+    "valid": true,
+    "validation_run": "20261205T142757Z",
+    "regression_no_new_failures": true
   },
   {
     "folder": "generated_tasks/task_04/click-option-grouping",
@@ -29,7 +35,9 @@
     "harbor_lint_passed": true,
     "nop_reward": 0.0,
     "oracle_reward": 1.0,
-    "valid": true
+    "valid": true,
+    "validation_run": "20261205T142757Z",
+    "regression_no_new_failures": true
   },
   {
     "folder": "generated_tasks/task_05/click-manpage-generation",
@@ -37,6 +45,8 @@
     "harbor_lint_passed": true,
     "nop_reward": 0.0,
     "oracle_reward": 1.0,
-    "valid": true
+    "valid": true,
+    "validation_run": "20261205T142757Z",
+    "regression_no_new_failures": true
   }
 ]

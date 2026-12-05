@@ -58,3 +58,23 @@ class Settings:
         if os.environ.get("TASKFORGE_OUTPUT"):
             s.output_dir = Path(os.environ["TASKFORGE_OUTPUT"])
         return s
+
+
+def load_env_file(path: Path | None = None) -> list[str]:
+    """Load KEY=VALUE lines from the repository's .env without overriding
+    variables that are already set. Returns the names loaded (never values)."""
+    path = path or FACTORY_ROOT.parent / ".env"
+    loaded: list[str] = []
+    if not path.is_file():
+        return loaded
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip().removeprefix("export ").strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ and value:
+            os.environ[key] = value
+            loaded.append(key)
+    return loaded

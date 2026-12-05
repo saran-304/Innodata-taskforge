@@ -1,0 +1,32 @@
+$ /home/user/work/hvenv/bin/harbor run -p /home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-option-grouping -a oracle -k 1 -o /home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-option-grouping/oracle --no-delete -y
+exit=0
+
+--- stdout ---
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:36 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 36s
+Results written to 
+/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757
+Z/click-option-grouping/oracle/2026-12-05__14-33-08/result.json
+Inspect results by running `harbor view 
+/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757
+Z/click-option-grouping/oracle`
+Share results by running `harbor upload 
+/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757
+Z/click-option-grouping/oracle/2026-12-05__14-33-08`
+
+
+--- stderr ---

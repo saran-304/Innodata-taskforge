@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-async-command-support"
+    },
+    "trial_name": "click-async-command-support__2bs7Fhx",
+    "trials_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-async-command-support/nop/2026-12-05__14-30-59",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "22fbc078-214a-443c-93bc-11f67b9d555f"
+}

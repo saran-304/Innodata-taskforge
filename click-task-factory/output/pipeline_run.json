@@ -1,0 +1,32 @@
+{
+  "started_at": "2026-12-05T14:25:50+00:00",
+  "stages": [
+    {
+      "stage": "analyze",
+      "status": "ok",
+      "seconds": 0.2
+    },
+    {
+      "stage": "discover",
+      "status": "ok",
+      "seconds": 0.1
+    },
+    {
+      "stage": "build",
+      "status": "ok",
+      "seconds": 126.0
+    },
+    {
+      "stage": "diversity",
+      "status": "ok",
+      "seconds": 0.0
+    },
+    {
+      "stage": "validate",
+      "status": "ok",
+      "seconds": 439.7
+    }
+  ],
+  "finished_at": "2026-12-05T14:35:16+00:00",
+  "ok": true
+}

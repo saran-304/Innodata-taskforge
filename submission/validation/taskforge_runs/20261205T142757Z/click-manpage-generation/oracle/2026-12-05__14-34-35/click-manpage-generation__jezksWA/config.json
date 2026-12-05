@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-manpage-generation"
+    },
+    "trial_name": "click-manpage-generation__jezksWA",
+    "trials_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/oracle/2026-12-05__14-34-35",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "59419e46-c676-4b66-ae7e-60f2bc05f708"
+}

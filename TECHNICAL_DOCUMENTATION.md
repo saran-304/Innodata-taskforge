@@ -68,22 +68,30 @@ reports exist. Test ids come from JUnit XML (`tests/test_x.py::Class::test[param
 
 ## REST API (backend)
 
+Auth: endpoints marked 🔒 need `Authorization: Bearer $TASKFORGE_API_TOKEN` (loopback-only
+when no token is configured). With `TASKFORGE_PROTECT_READS=1` all reads except
+`/api/health` need the token too.
+
 | Method | Path | Description |
 |---|---|---|
 | GET | `/` | dashboard |
-| GET | `/api/health` | liveness |
-| GET | `/api/overview` | Module H aggregate |
-| GET | `/api/analysis`, `/api/discovery`, `/api/diversity`, `/api/validation` | raw reports (404 until generated) |
-| GET | `/api/history` | legacy + TaskForge validation runs |
-| GET | `/api/tasks/{slug}` | spec, instruction, patch, tests, f2p, quality, validation |
-| POST | `/api/actions/{analyze\|discover\|build\|diversity\|validate\|export}` | start the real stage in a background thread (409 if one is running) |
-| GET | `/api/actions`, `/api/actions/job/{id}` | job status and log lines |
-| GET | `/api/export/manifest` | submission manifest summary |
+| GET | `/api/health` | liveness + version/environment (public) |
+| GET | `/api/auth/status` · POST 🔒 `/api/auth/check` | write mode; token check |
+| GET | `/api/system` | Harbor version, Docker server/compose version and running containers, storage, auth mode, AI provider presence |
+| GET | `/api/overview` | Module H aggregate + recent jobs + AI status + export summary |
+| GET | `/api/analysis`, `/api/discovery`, `/api/diversity`, `/api/validation`, `/api/regression` | raw reports (404 until generated) |
+| GET | `/api/history` | pre-audit + TaskForge validation trials |
+| GET | `/api/tasks`, `/api/tasks/{slug}` | task list; spec, instruction, patch, tests, f2p, quality, validation |
+| GET | `/api/tasks/{slug}/files`, `/api/tasks/{slug}/files/{path}` | package browser (text files < 512 KB, traversal-checked) |
+| GET | `/api/tasks/{slug}/download` | package as zip (quality-accepted packages only; 409 otherwise) |
+| GET | `/api/tasks/{slug}/evidence/{nop\|oracle\|baseline}?stream=test\|feature\|regression` | verifier output of the latest validation |
+| GET · POST 🔒 | `/api/discovery/reviews` | human review of candidates (`approved` / `rejected` / `needs_changes`) |
+| GET · POST 🔒 | `/api/ai/providers`, `/api/ai/providers/{groq\|anthropic}/test` | key presence (never the key); one real connection test |
+| POST 🔒 | `/api/actions/{analyze\|discover\|build\|diversity\|validate\|export\|pipeline}` | start the real stage (body: `only`, `mode`, `run_id`); 409 if one is running; 503 if Docker/Harbor missing |
+| GET · POST 🔒 | `/api/actions`, `/api/actions/job/{id}`, `/api/actions/job/{id}/retry` | persisted job history, logs, retry of failed/interrupted jobs |
+| GET | `/api/export/manifest`, `/api/export/files`, `/api/export/download` | manifest summary, per-file SHA-256 + trace, `submission.zip` |
 | GET | `/api/docs`, `/api/docs/{name}` | the submission documents |
-| GET | `/api/repository/analyze`, `/api/repository/inventory`, `/api/repository/intelligence`, `/api/features/discover`, `/api/ai/discovery-batch`, `/api/ai/verify-batch` | original pre-audit endpoints (now pointed at the managed baseline clone) |
-
-The pre-audit `POST /api/tasks/generate` (LLM one-shot package generation, 0/5
-success) is replaced by `POST /api/actions/build`.
+| GET | `/api/repository/*`, `/api/features/discover`, `/api/ai/discovery-batch`, `/api/ai/verify-batch` | original pre-audit endpoints |
 
 ## Tests of the factory itself
 
@@ -94,14 +102,23 @@ evidence-based acceptance, bug-fix/unrelated/schema, needs_probe, lineage merge)
 `task.toml` rendering, Harbor result parsing on the legacy evidence.
 `tests_pipeline/test_api.py` (6): dashboard/API integration against real outputs,
 including starting a real `analyze` job.
+`tests_pipeline/test_api_security.py`: auth (loopback rule, token, protected reads),
+security headers, input validation, path traversal, download gating, provider status /
+missing and invalid keys (key never returned, redacted from errors), live-mode failure,
+job persistence + interrupted + retry, Docker/Harbor pre-flight, review validation,
+secret scan, manifest trace.
+`tests_pipeline/test_regression_merge.py`: baseline/NOP/Oracle regression comparison and
+per-task merging of partial validation runs.
+`tests_frontend/smoke.js`: Playwright, 10 pages × desktop/tablet/phone — console and page
+errors, HTTP 5xx, error boxes, horizontal overflow, mobile navigation drawer.
 
 ## Models and tools declaration
 
 | Purpose | Model / tool |
 |---|---|
 | Pre-audit AI feature discovery (stored batches) | Groq `openai/gpt-oss-120b` (recorded in the batch files); Gemini was configured as primary but hit its free-tier quota |
-| Optional live discovery adapter | Anthropic (`claude-sonnet-5-5` default) or Groq `openai/gpt-oss-120b`, env-configured; not used in the recorded run |
-| Audit, pipeline code, re-authored references/tests/instructions for 4 tasks, documentation | Claude Code (Anthropic), in a cloud session on 2026-12-05 |
+| Optional live discovery adapter | Groq `openai/gpt-oss-120b` (auto-selected when `GROQ_API_KEY` is set) or Anthropic; env-configured on the server; **no successful live call recorded** (no key available) |
+| Audit, pipeline code, re-authored references/tests/instructions for 4 tasks, web application, documentation | Claude Code (Anthropic), in cloud sessions on 2026-12-05 |
 | Task execution and grading | Harbor 0.25.0, Docker 29.9.3, Docker Compose 5.7.1, pytest 8.4.1, pytest-json-ctrf 0.3.5 |
 | Baseline handling | Git (`git archive`, `git ls-tree` blob verification, worktrees) |
 | Reference lint (non-blocking) | ruff |

@@ -27,11 +27,16 @@ Dashboard → **Repository Analysis**: modules, extension points, test distribut
 python -m taskforge discover
 ```
 
-Dashboard → **Feature Discovery**:
+Dashboard → **AI Feature Discovery**:
 * 12 AI candidates from Groq `openai/gpt-oss-120b`, 6 task sources.
 * Two AI ideas are rejected **by executing probes on the baseline** — env-var fallback
   (`core.py:2348`) and `ParamType.shell_complete` (`types.py:224`) already exist.
 * Six raw ideas are `merged` into the task sources they produced.
+* The provider table shows whether a Groq key is configured on the server; *Test
+  connection* makes one real request and shows the actual result (in the recorded
+  environment: `missing_credentials`). The report header says whether the candidates
+  came from a live LLM call or from stored-batch replay.
+* *Approve / Needs changes / Reject* records a human review next to the automated status.
 
 ## 3. Build + quality gate (2 min)
 
@@ -41,7 +46,7 @@ python -m taskforge build --only click-option-grouping
 
 Explain the log: reference checks in a clean worktree → package → Docker classification
 with `--network none` (baseline vs reference) → quality gate.
-Dashboard → **Task Quality Inspection**: `custom-help-sections` is **rejected**
+Dashboard → **Quality & Diversity**: `custom-help-sections` is **rejected**
 (one feature test passes on the baseline, the reference fails seven) — the gate works on
 executed evidence, not on claims.
 
@@ -66,7 +71,9 @@ cat /tmp/demo-oracle/*/*/verifier/grading.json
 ```
 
 Show `grading.json`: fail_to_pass N/N, pass_to_pass ~2410/2410, reward 1.
-Dashboard → **Harbor Validation** for all five (run id, evidence paths).
+Dashboard → **Harbor Validation** for all five (run id, live Docker/Harbor status, NOP/Oracle
+logs). **Quality & Diversity → Baseline regression** shows untouched baseline vs NOP vs
+Oracle: the 24 `echo_via_pager` failures exist on the baseline and no run adds a failure.
 
 ## 6. History and honesty (30 s)
 
@@ -80,4 +87,11 @@ nothing was rewritten.
 python -m taskforge export
 ```
 
-Dashboard → **Export Center**: manifest with SHA-256 per file, credential scan passed.
+Dashboard → **Export Center**: manifest with SHA-256 per file (each tied to its task and
+validation run), credential scan result, *Download submission.zip*.
+
+## 8. Web app operations (optional, 1 min)
+
+**Task Factory**: start a stage, watch the live log, show the persisted job history (it
+survives a server restart; a job interrupted by a restart can be retried). On a phone-width
+window the navigation collapses into a drawer.

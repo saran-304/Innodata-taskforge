@@ -1,0 +1,140 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 10,
+            "passed": 0,
+            "failed": 10,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796481076.5426767,
+            "stop": 1796481076.81109
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_async_command_runs_and_echoes",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.001433365999673697,
+                "start": 1796481076.7084064,
+                "stop": 1796481076.7287245,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_async_command_runs_and_echoes():\n        @click.command()\n        @click.option(\"--name\", default=\"world\")\n        async def cli(name):\n            await asyncio.sleep(0)\n            click.echo(f\"hello {name}\")\n    \n        result = CliRunner().invoke(cli, [\"--name\", \"async\"])\n    \n        assert result.exception is None, result.output\n        assert result.exit_code == 0\n>       assert result.output == \"hello async\\n\"\nE       AssertionError: assert '' == 'hello async\\n'\nE         \nE         - hello async\n\ntest_outputs.py:22: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_async_command_return_value_is_awaited",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0009647600004427659,
+                "start": 1796481076.7290764,
+                "stop": 1796481076.7331185,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_async_command_return_value_is_awaited():\n        @click.command()\n        async def cli():\n            await asyncio.sleep(0)\n            return {\"status\": \"completed\"}\n    \n        result = CliRunner().invoke(cli, [], standalone_mode=False)\n    \n        assert result.exception is None\n>       assert result.return_value == {\"status\": \"completed\"}\nE       AssertionError: assert <coroutine object test_async_command_return_value_is_awaited.<locals>.cli at 0x7f1e44934340> == {'status': 'completed'}\nE        +  where <coroutine object test_async_command_return_value_is_awaited.<locals>.cli at 0x7f1e44934340> = <Result okay>.return_value\n\ntest_outputs.py:34: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_main_returns_awaited_value_without_runner",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0008217280005737848,
+                "start": 1796481076.733372,
+                "stop": 1796481076.7369719,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_main_returns_awaited_value_without_runner():\n        @click.command()\n        @click.argument(\"value\", type=int)\n        async def cli(value):\n            await asyncio.sleep(0)\n            return value * 2\n    \n>       assert cli.main([\"21\"], standalone_mode=False) == 42\nE       AssertionError: assert <coroutine object test_main_returns_awaited_value_without_runner.<locals>.cli at 0x7f1e44934640> == 42\nE        +  where <coroutine object test_main_returns_awaited_value_without_runner.<locals>.cli at 0x7f1e44934640> = main(['21'], standalone_mode=False)\nE        +    where main = <Command cli>.main\n\ntest_outputs.py:44: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_context_is_available_inside_coroutine",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0008792799994807865,
+                "start": 1796481076.7371922,
+                "stop": 1796481076.7409716,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_context_is_available_inside_coroutine():\n        @click.command()\n        @click.option(\"--count\", type=int, default=3)\n        async def cli(count):\n            await asyncio.sleep(0)\n            ctx = click.get_current_context()\n            click.echo(f\"{ctx.info_name}:{ctx.params['count']}\")\n    \n        result = CliRunner().invoke(cli, [\"--count\", \"5\"], prog_name=\"tool\")\n    \n        assert result.exit_code == 0\n>       assert result.output == \"tool:5\\n\"\nE       AssertionError: assert '' == 'tool:5\\n'\nE         \nE         - tool:5\n\ntest_outputs.py:58: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_pass_context_with_async_callback",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006863119997433387,
+                "start": 1796481076.7411885,
+                "stop": 1796481076.744541,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_pass_context_with_async_callback():\n        @click.command()\n        @click.pass_context\n        async def cli(ctx):\n            await asyncio.sleep(0)\n            ctx.obj = \"set-in-coroutine\"\n            return ctx.obj\n    \n        result = CliRunner().invoke(cli, [], standalone_mode=False)\n    \n>       assert result.return_value == \"set-in-coroutine\"\nE       AssertionError: assert <coroutine object test_pass_context_with_async_callback.<locals>.cli at 0x7f1e44934d00> == 'set-in-coroutine'\nE        +  where <coroutine object test_pass_context_with_async_callback.<locals>.cli at 0x7f1e44934d00> = <Result okay>.return_value\n\ntest_outputs.py:71: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_async_group_and_subcommand",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0009002100000543578,
+                "start": 1796481076.744764,
+                "stop": 1796481076.748561,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_async_group_and_subcommand():\n        calls = []\n    \n        @click.group()\n        async def cli():\n            await asyncio.sleep(0)\n            calls.append(\"group\")\n    \n        @cli.command()\n        async def sub():\n            await asyncio.sleep(0)\n            calls.append(\"sub\")\n            click.echo(\"sub done\")\n    \n        result = CliRunner().invoke(cli, [\"sub\"])\n    \n        assert result.exit_code == 0, result.output\n>       assert result.output == \"sub done\\n\"\nE       AssertionError: assert '' == 'sub done\\n'\nE         \nE         - sub done\n\ntest_outputs.py:91: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_click_exception_raised_in_coroutine_is_reported",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007520060003116669,
+                "start": 1796481076.7678251,
+                "stop": 1796481076.7713182,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_click_exception_raised_in_coroutine_is_reported():\n        @click.command()\n        async def cli():\n            await asyncio.sleep(0)\n            raise click.ClickException(\"remote failure\")\n    \n        result = CliRunner().invoke(cli, [])\n    \n>       assert result.exit_code == 1\nE       assert 0 == 1\nE        +  where 0 = <Result okay>.exit_code\n\ntest_outputs.py:103: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_ctx_exit_inside_coroutine_sets_exit_code",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000702369999999064,
+                "start": 1796481076.771526,
+                "stop": 1796481076.7751174,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_ctx_exit_inside_coroutine_sets_exit_code():\n        @click.command()\n        @click.pass_context\n        async def cli(ctx):\n            await asyncio.sleep(0)\n            ctx.exit(3)\n    \n        result = CliRunner().invoke(cli, [])\n    \n>       assert result.exit_code == 3\nE       assert 0 == 3\nE        +  where 0 = <Result okay>.exit_code\n\ntest_outputs.py:116: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_ctx_invoke_runs_async_callback",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0008525190005457262,
+                "start": 1796481076.7753532,
+                "stop": 1796481076.7792535,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_ctx_invoke_runs_async_callback():\n        async def helper(value):\n            await asyncio.sleep(0)\n            return value + 1\n    \n        @click.command()\n        @click.pass_context\n        def cli(ctx):\n            click.echo(str(ctx.invoke(helper, 41)))\n    \n        result = CliRunner().invoke(cli, [])\n    \n        assert result.exit_code == 0\n>       assert result.output == \"42\\n\"\nE       AssertionError: assert '<coroutine o...1e44936500>\\n' == '42\\n'\nE         \nE         - 42\nE         + <coroutine object test_ctx_invoke_runs_async_callback.<locals>.helper at 0x7f1e44936500>\n\ntest_outputs.py:132: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_running_event_loop_raises_runtime_error",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0011158449997310527,
+                "start": 1796481076.7795053,
+                "stop": 1796481076.8107784,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_running_event_loop_raises_runtime_error():\n        @click.command()\n        async def cli():\n            return \"never\"\n    \n        async def main():\n            with pytest.raises(RuntimeError, match=\"event loop\"):\n                cli.main([], standalone_mode=False)\n    \n>       asyncio.run(main())\n\ntest_outputs.py:144: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.12/asyncio/runners.py:195: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/asyncio/runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    async def main():\n>       with pytest.raises(RuntimeError, match=\"event loop\"):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'RuntimeError'>\n\ntest_outputs.py:141: Failed",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

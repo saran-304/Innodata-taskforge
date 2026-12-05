@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-05__14-33-52",
+    "jobs_dir": "/home/user/innodata-taskforge/click-task-factory/validation/runs/20261205T142757Z/click-manpage-generation/nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/home/user/innodata-taskforge/click-task-factory/harbor-tasks/click-manpage-generation"
+        }
+    ]
+}

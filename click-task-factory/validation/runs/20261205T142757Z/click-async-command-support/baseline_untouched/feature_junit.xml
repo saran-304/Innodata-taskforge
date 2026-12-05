@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="10" time="0.346" timestamp="2026-12-05T14:25:52.602088+00:00" hostname="31d616694cac"><testcase classname="test_outputs" name="test_async_command_runs_and_echoes" time="0.001"><failure message="AssertionError: assert '' == 'hello async\n'&#10;  &#10;  - hello async">def test_async_command_runs_and_echoes():
+        @click.command()
+        @click.option("--name", default="world")
+        async def cli(name):
+            await asyncio.sleep(0)
+            click.echo(f"hello {name}")
+    
+        result = CliRunner().invoke(cli, ["--name", "async"])
+    
+        assert result.exception is None, result.output
+        assert result.exit_code == 0
+&gt;       assert result.output == "hello async\n"
+E       AssertionError: assert '' == 'hello async\n'
+E         
+E         - hello async
+
+test_outputs.py:22: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_async_command_return_value_is_awaited" time="0.001"><failure message="AssertionError: assert &lt;coroutine object test_async_command_return_value_is_awaited.&lt;locals&gt;.cli at 0x7f6242498340&gt; == {'status': 'completed'}&#10; +  where &lt;coroutine object test_async_command_return_value_is_awaited.&lt;locals&gt;.cli at 0x7f6242498340&gt; = &lt;Result okay&gt;.return_value">def test_async_command_return_value_is_awaited():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            return {"status": "completed"}
+    
+        result = CliRunner().invoke(cli, [], standalone_mode=False)
+    
+        assert result.exception is None
+&gt;       assert result.return_value == {"status": "completed"}
+E       AssertionError: assert &lt;coroutine object test_async_command_return_value_is_awaited.&lt;locals&gt;.cli at 0x7f6242498340&gt; == {'status': 'completed'}
+E        +  where &lt;coroutine object test_async_command_return_value_is_awaited.&lt;locals&gt;.cli at 0x7f6242498340&gt; = &lt;Result okay&gt;.return_value
+
+test_outputs.py:34: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_main_returns_awaited_value_without_runner" time="0.001"><failure message="AssertionError: assert &lt;coroutine object test_main_returns_awaited_value_without_runner.&lt;locals&gt;.cli at 0x7f6242498640&gt; == 42&#10; +  where &lt;coroutine object test_main_returns_awaited_value_without_runner.&lt;locals&gt;.cli at 0x7f6242498640&gt; = main(['21'], standalone_mode=False)&#10; +    where main = &lt;Command cli&gt;.main">def test_main_returns_awaited_value_without_runner():
+        @click.command()
+        @click.argument("value", type=int)
+        async def cli(value):
+            await asyncio.sleep(0)
+            return value * 2
+    
+&gt;       assert cli.main(["21"], standalone_mode=False) == 42
+E       AssertionError: assert &lt;coroutine object test_main_returns_awaited_value_without_runner.&lt;locals&gt;.cli at 0x7f6242498640&gt; == 42
+E        +  where &lt;coroutine object test_main_returns_awaited_value_without_runner.&lt;locals&gt;.cli at 0x7f6242498640&gt; = main(['21'], standalone_mode=False)
+E        +    where main = &lt;Command cli&gt;.main
+
+test_outputs.py:44: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_context_is_available_inside_coroutine" time="0.001"><failure message="AssertionError: assert '' == 'tool:5\n'&#10;  &#10;  - tool:5">def test_context_is_available_inside_coroutine():
+        @click.command()
+        @click.option("--count", type=int, default=3)
+        async def cli(count):
+            await asyncio.sleep(0)
+            ctx = click.get_current_context()
+            click.echo(f"{ctx.info_name}:{ctx.params['count']}")
+    
+        result = CliRunner().invoke(cli, ["--count", "5"], prog_name="tool")
+    
+        assert result.exit_code == 0
+&gt;       assert result.output == "tool:5\n"
+E       AssertionError: assert '' == 'tool:5\n'
+E         
+E         - tool:5
+
+test_outputs.py:58: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_pass_context_with_async_callback" time="0.001"><failure message="AssertionError: assert &lt;coroutine object test_pass_context_with_async_callback.&lt;locals&gt;.cli at 0x7f6242498d00&gt; == 'set-in-coroutine'&#10; +  where &lt;coroutine object test_pass_context_with_async_callback.&lt;locals&gt;.cli at 0x7f6242498d00&gt; = &lt;Result okay&gt;.return_value">def test_pass_context_with_async_callback():
+        @click.command()
+        @click.pass_context
+        async def cli(ctx):
+            await asyncio.sleep(0)
+            ctx.obj = "set-in-coroutine"
+            return ctx.obj
+    
+        result = CliRunner().invoke(cli, [], standalone_mode=False)
+    
+&gt;       assert result.return_value == "set-in-coroutine"
+E       AssertionError: assert &lt;coroutine object test_pass_context_with_async_callback.&lt;locals&gt;.cli at 0x7f6242498d00&gt; == 'set-in-coroutine'
+E        +  where &lt;coroutine object test_pass_context_with_async_callback.&lt;locals&gt;.cli at 0x7f6242498d00&gt; = &lt;Result okay&gt;.return_value
+
+test_outputs.py:71: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_async_group_and_subcommand" time="0.001"><failure message="AssertionError: assert '' == 'sub done\n'&#10;  &#10;  - sub done">def test_async_group_and_subcommand():
+        calls = []
+    
+        @click.group()
+        async def cli():
+            await asyncio.sleep(0)
+            calls.append("group")
+    
+        @cli.command()
+        async def sub():
+            await asyncio.sleep(0)
+            calls.append("sub")
+            click.echo("sub done")
+    
+        result = CliRunner().invoke(cli, ["sub"])
+    
+        assert result.exit_code == 0, result.output
+&gt;       assert result.output == "sub done\n"
+E       AssertionError: assert '' == 'sub done\n'
+E         
+E         - sub done
+
+test_outputs.py:91: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_click_exception_raised_in_coroutine_is_reported" time="0.001"><failure message="assert 0 == 1&#10; +  where 0 = &lt;Result okay&gt;.exit_code">def test_click_exception_raised_in_coroutine_is_reported():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            raise click.ClickException("remote failure")
+    
+        result = CliRunner().invoke(cli, [])
+    
+&gt;       assert result.exit_code == 1
+E       assert 0 == 1
+E        +  where 0 = &lt;Result okay&gt;.exit_code
+
+test_outputs.py:103: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ctx_exit_inside_coroutine_sets_exit_code" time="0.001"><failure message="assert 0 == 3&#10; +  where 0 = &lt;Result okay&gt;.exit_code">def test_ctx_exit_inside_coroutine_sets_exit_code():
+        @click.command()
+        @click.pass_context
+        async def cli(ctx):
+            await asyncio.sleep(0)
+            ctx.exit(3)
+    
+        result = CliRunner().invoke(cli, [])
+    
+&gt;       assert result.exit_code == 3
+E       assert 0 == 3
+E        +  where 0 = &lt;Result okay&gt;.exit_code
+
+test_outputs.py:116: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ctx_invoke_runs_async_callback" time="0.001"><failure message="AssertionError: assert '&lt;coroutine o...624249a500&gt;\n' == '42\n'&#10;  &#10;  - 42&#10;  + &lt;coroutine object test_ctx_invoke_runs_async_callback.&lt;locals&gt;.helper at 0x7f624249a500&gt;">def test_ctx_invoke_runs_async_callback():
+        async def helper(value):
+            await asyncio.sleep(0)
+            return value + 1
+    
+        @click.command()
+        @click.pass_context
+        def cli(ctx):
+            click.echo(str(ctx.invoke(helper, 41)))
+    
+        result = CliRunner().invoke(cli, [])
+    
+        assert result.exit_code == 0
+&gt;       assert result.output == "42\n"
+E       AssertionError: assert '&lt;coroutine o...624249a500&gt;\n' == '42\n'
+E         
+E         - 42
+E         + &lt;coroutine object test_ctx_invoke_runs_async_callback.&lt;locals&gt;.helper at 0x7f624249a500&gt;
+
+test_outputs.py:132: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_running_event_loop_raises_runtime_error" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'RuntimeError'&gt;">def test_running_event_loop_raises_runtime_error():
+        @click.command()
+        async def cli():
+            return "never"
+    
+        async def main():
+            with pytest.raises(RuntimeError, match="event loop"):
+                cli.main([], standalone_mode=False)
+    
+&gt;       asyncio.run(main())
+
+test_outputs.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def main():
+&gt;       with pytest.raises(RuntimeError, match="event loop"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'RuntimeError'&gt;
+
+test_outputs.py:141: Failed</failure></testcase></testsuite></testsuites>

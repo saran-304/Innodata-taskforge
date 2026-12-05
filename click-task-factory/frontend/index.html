@@ -7,98 +7,212 @@
 <style>
 :root{
   --bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3240;--text:#e6edf3;--muted:#8b949e;
-  --accent:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --accent:#58a6ff;--chart:#4493f8;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
 a{color:var(--accent)}
-.layout{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
-nav{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
 .brand{font-weight:700;font-size:17px;padding:4px 10px}
 .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit}
-nav button:hover{background:var(--panel2);color:var(--text)}
-nav button.active{background:#1f6feb22;color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
-main{padding:24px 28px;max-width:1400px}
+nav button.nb{display:block;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.nb:hover{background:var(--panel2);color:var(--text)}
+nav button.nb.active{background:#1f6feb22;color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
+.access{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.access input{width:100%;margin:6px 0}
+.top{display:none}
+main{padding:24px 28px;max-width:1400px;min-width:0}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 10px}
 .sub{color:var(--muted);margin-bottom:18px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
 .card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.card .v{font-size:24px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+.card .v{font-size:24px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tw{overflow-x:auto;border-radius:8px;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.03em;background:var(--panel2)}
 tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel2)}
 .mono,code,pre{font-family:var(--mono);font-size:12.5px}
-pre{background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-height:520px;white-space:pre-wrap}
-.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.mono{overflow-wrap:anywhere}
+pre{background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-height:520px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
 .ok{color:var(--ok);border-color:#3fb95055}.bad{color:var(--bad);border-color:#f8514955}.warn{color:var(--warn);border-color:#d2992255}.na{color:var(--muted)}
-.btn{background:#238636;color:#fff;border:1px solid #2ea043;border-radius:6px;padding:7px 14px;cursor:pointer;font:inherit;font-weight:500}
+.btn{background:#238636;color:#fff;border:1px solid #2ea043;border-radius:6px;padding:7px 14px;cursor:pointer;font:inherit;font-weight:500;text-decoration:none;display:inline-block}
 .btn.secondary{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.btn.small{padding:3px 9px;font-size:12px}
+.btn.danger{background:#da363322;border-color:#f8514966;color:var(--bad)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .muted{color:var(--muted)}
-select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px}
+select,input,textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+input[type=checkbox]{padding:0}
 .bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;min-width:80px}
-.bar>span{display:block;height:100%;background:var(--accent)}
+.bar>span{display:block;height:100%;background:var(--chart);border-radius:0 4px 4px 0}
 .heat td{text-align:center;font-family:var(--mono)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:static;height:auto}.two{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .md h1,.md h2,.md h3{margin-top:18px}.md table{margin:8px 0}
+.hb{display:grid;gap:6px}
+.hb-row{display:grid;grid-template-columns:minmax(90px,220px) minmax(60px,1fr) 70px;gap:10px;align-items:center}
+.hb-l{font-family:var(--mono);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-t{height:12px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.hb-t>span{display:block;height:100%;background:var(--chart);border-radius:0 4px 4px 0;min-width:2px}
+.hb-v{font-variant-numeric:tabular-nums;text-align:right;font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.step b{display:block;text-transform:capitalize}
+.step .btn{margin-top:8px;width:100%}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:50;max-width:min(420px,calc(100vw - 32px))}
+.toast{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 12px;box-shadow:0 6px 20px #0008;overflow-wrap:anywhere}
+.toast.ok{border-left-color:var(--ok);color:var(--text)}.toast.bad{border-left-color:var(--bad);color:var(--text)}.toast.warn{border-left-color:var(--warn);color:var(--text)}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button.on{border-color:var(--accent);color:var(--accent)}
+@media(max-width:1100px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px}
+  .top b{font-size:16px}
+  nav{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:40;transform:translateX(-100%);transition:transform .2s;height:100%}
+  nav.open{transform:none;box-shadow:0 0 40px #000c}
+  main{padding:16px 14px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .card .v{font-size:20px}
+  .hb-row{grid-template-columns:minmax(70px,120px) minmax(40px,1fr) 56px}
+}
+@media(max-width:560px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 </style>
 </head>
 <body>
+<div class="top"><button class="btn secondary small" id="menu" aria-label="Open navigation" aria-expanded="false">☰</button><b>TaskForge AI</b></div>
 <div class="layout">
-<nav>
+<nav id="sidenav" aria-label="Pages">
   <div class="brand">TaskForge AI<small>Automated Software Engineering Benchmark Factory</small></div>
   <div style="height:12px"></div>
   <div id="nav"></div>
+  <div class="access" id="access"></div>
 </nav>
-<main id="view"><p class="muted">Loading…</p></main>
+<main id="view"><p class="muted"><span class="spinner"></span> Loading…</p></main>
 </div>
+<div id="toasts" aria-live="polite"></div>
 <script>
-const PAGES=[["overview","Overview Dashboard"],["analysis","Repository Analysis"],["discovery","Feature Discovery"],["generator","Task Generator"],["tasks","Generated Tasks"],["quality","Task Quality Inspection"],["harbor","Harbor Validation"],["analytics","Evaluation Analytics"],["export","Export Center"],["docs","Documentation"]];
+const PAGES=[["overview","Overview Dashboard"],["analysis","Repository Analysis"],["discovery","AI Feature Discovery"],["generator","Task Factory"],["tasks","Generated Tasks"],["quality","Quality & Diversity"],["harbor","Harbor Validation"],["analytics","Evaluation Analytics"],["export","Export Center"],["docs","Documentation"]];
+const STAGES=["analyze","discover","build","diversity","validate","export"];
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=v=>v===null||v===undefined?'<span class="na">—</span>':esc(v);
-async function api(path,opts){const r=await fetch(path,opts);if(!r.ok){let d;try{d=(await r.json()).detail}catch{d=r.statusText}throw new Error(d)}const ct=r.headers.get("content-type")||"";return ct.includes("json")?r.json():r.text()}
+let AUTH={write_mode:"localhost-only"};
+const token=()=>localStorage.getItem("tfToken")||"";
+function headers(extra={}){const h={...extra};if(token())h.Authorization="Bearer "+token();return h}
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:headers(opts.headers||{})});
+  if(!r.ok){let d;try{const j=await r.json();d=typeof j.detail==="string"?j.detail:JSON.stringify(j.detail)}catch{d=r.statusText}const e=new Error(`${d} (HTTP ${r.status})`);e.status=r.status;throw e}
+  const ct=r.headers.get("content-type")||"";return ct.includes("json")?r.json():r.text()}
+const post=(path,body)=>api(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body||{})});
+function toast(msg,kind="info",ms=6000){const t=document.createElement("div");t.className="toast "+kind;t.setAttribute("role",kind==="bad"?"alert":"status");t.textContent=msg;$("#toasts").appendChild(t);setTimeout(()=>t.remove(),ms)}
 function pill(v,good){if(v===null||v===undefined)return '<span class="pill na">not run</span>';const ok=good(v);return `<span class="pill ${ok?"ok":"bad"}">${esc(v)}</span>`}
 function boolPill(v,t="pass",f="fail"){return v===null||v===undefined?'<span class="pill na">not run</span>':`<span class="pill ${v?"ok":"bad"}">${v?t:f}</span>`}
+const STATUS_CLS={succeeded:"ok",failed:"bad",interrupted:"warn",completed_with_issues:"warn",running:"na",accepted:"ok",rejected:"bad",merged:"na",needs_probe:"warn",approved:"ok",needs_changes:"warn",ok:"ok",error:"bad",skipped:"na",not_configured:"warn"};
+const sPill=s=>`<span class="pill ${STATUS_CLS[s]||"na"}">${s==="running"?'<span class="spinner"></span> ':""}${esc(s)}</span>`;
 function card(k,v,note=""){return `<div class="card"><div class="k">${esc(k)}</div><div class="v">${v}</div>${note?`<div class="muted" style="font-size:12px">${note}</div>`:""}</div>`}
 function errBox(e){return `<div class="card"><span class="pill bad">unavailable</span> ${esc(e.message)}</div>`}
+const empty=m=>`<div class="empty">${esc(m)}</div>`;
+function hbars(items,{max,suffix="",digits=0}={}){
+  if(!items.length)return empty("No data recorded yet.");
+  const m=max??Math.max(1,...items.map(i=>i.value||0));
+  return `<div class="hb" role="list">${items.map(i=>{const v=i.value;const shown=v==null?"—":Number(v).toFixed(digits)+suffix;
+    return `<div class="hb-row" role="listitem" title="${esc((i.title||i.label)+": "+shown)}"><div class="hb-l">${esc(i.label)}</div><div class="hb-t"><span style="width:${v?Math.max(1,100*v/m):0}%"></span></div><div class="hb-v">${esc(shown)}</div></div>`}).join("")}</div>`}
+const dur=j=>j.finished_at?Math.round((new Date(j.finished_at)-new Date(j.started_at))/1000)+" s":"…";
+async function download(path,name){
+  try{const r=await fetch(path,{headers:headers()});if(!r.ok){let d;try{d=(await r.json()).detail}catch{d=r.statusText}throw new Error(d)}
+    const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(`Downloaded ${name} (${(b.size/1048576).toFixed(1)} MB)`,"ok")}
+  catch(e){toast(`Download failed: ${e.message}`,"bad")}}
 
-document.getElementById("nav").innerHTML=PAGES.map(([id,l])=>`<button data-p="${id}">${l}</button>`).join("");
-document.getElementById("nav").onclick=e=>{const p=e.target.dataset.p;if(p){location.hash=p}};
+// ---------- navigation, access
+document.getElementById("nav").innerHTML=PAGES.map(([id,l])=>`<button class="nb" data-p="${id}">${l}</button>`).join("");
+document.getElementById("nav").onclick=e=>{const p=e.target.dataset.p;if(p){location.hash=p;closeNav()}};
+const menu=$("#menu");menu.onclick=()=>{const o=$("#sidenav").classList.toggle("open");menu.setAttribute("aria-expanded",o)};
+function closeNav(){$("#sidenav").classList.remove("open");menu.setAttribute("aria-expanded","false")}
 window.onhashchange=()=>show(location.hash.slice(1)||"overview");
-
-async function show(p){
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.p===p));
-  const v=$("#view");v.innerHTML='<p class="muted">Loading…</p>';
-  try{v.innerHTML=await (R[p]||R.overview)()}catch(e){v.innerHTML=errBox(e)}
-  if(H[p])H[p]();
+async function renderAccess(){
+  try{AUTH=await api("/api/auth/status")}catch(e){}
+  const mode=AUTH.write_mode==="token"?"API token required for actions":"Actions allowed from localhost only";
+  $("#access").innerHTML=`<div><b style="color:var(--text)">Access</b> · ${esc(mode)}</div>${AUTH.write_mode==="token"||AUTH.reads_protected?`<input id="tok" type="password" placeholder="API token" autocomplete="off" value="${esc(token())}"><div class="row"><button class="btn small" id="tokSave">Save</button><button class="btn secondary small" id="tokClear">Clear</button></div>`:""}`;
+  const s=$("#tokSave");if(s){s.onclick=async()=>{localStorage.setItem("tfToken",$("#tok").value.trim());try{await post("/api/auth/check");toast("Token accepted by the server","ok")}catch(e){toast("Token rejected: "+e.message,"bad")}};$("#tokClear").onclick=()=>{localStorage.removeItem("tfToken");$("#tok").value="";toast("Token cleared")}}
 }
 
+let CUR="";
+async function show(p){
+  if(!PAGES.some(x=>x[0]===p))p="overview";CUR=p;
+  document.querySelectorAll("nav button.nb").forEach(b=>{b.classList.toggle("active",b.dataset.p===p);b.setAttribute("aria-current",b.dataset.p===p?"page":"false")});
+  const v=$("#view");v.innerHTML='<p class="muted"><span class="spinner"></span> Loading…</p>';
+  try{const html=await R[p]();if(CUR!==p)return;v.innerHTML=html}catch(e){v.innerHTML=`<h1>${esc(PAGES.find(x=>x[0]===p)[1])}</h1>`+errBox(e)}
+  v.querySelectorAll("table").forEach(t=>{if(!t.parentElement.classList.contains("tw")){const w=document.createElement("div");w.className="tw";t.replaceWith(w);w.appendChild(t)}});
+  if(H[p])H[p]();
+  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>startAction(b.dataset.act,paramsFor(b.dataset.act)));
+  document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>download(b.dataset.dl,b.dataset.name));
+}
 const R={},H={};
 
+// ---------- actions / jobs
+function paramsFor(a){const p={};const only=[...document.querySelectorAll("[data-only]:checked")].map(x=>x.value);
+  if((a==="build"||a==="validate")&&only.length)p.only=only;
+  if(a==="discover"&&$("#dmode"))p.mode=$("#dmode").value;
+  if(a==="validate"&&$("#runid")&&$("#runid").value.trim())p.run_id=$("#runid").value.trim();
+  return p}
+let POLLING=null;
+async function startAction(action,params){
+  const labels={pipeline:"full pipeline",discover:`discover (${params.mode||"auto"})`};
+  try{const j=await post("/api/actions/"+action,params);toast(`Started ${labels[action]||action}${params.only?" for "+params.only.join(", "):""}`);poll(j.id)}
+  catch(e){toast(`Could not start ${action}: ${e.message}`,"bad",9000)}}
+async function retryJob(id){try{const j=await post(`/api/actions/job/${id}/retry`);toast(`Retrying ${j.action} as job ${j.id}`);poll(j.id)}catch(e){toast("Retry refused: "+e.message,"bad")}}
+async function poll(id){
+  if(POLLING===id)return;POLLING=id;
+  document.querySelectorAll("[data-act]").forEach(b=>b.disabled=true);
+  try{while(true){let j;try{j=await api("/api/actions/job/"+id)}catch(e){toast("Lost job status: "+e.message,"bad");break}
+    const el=$("#joblog");if(el){el.textContent=`${j.action} · ${j.status}${j.error?" · "+j.error:""}\n`+j.log.join("\n");el.scrollTop=el.scrollHeight}
+    if(j.status!=="running"){
+      const kind=j.status==="succeeded"?"ok":j.status==="failed"?"bad":"warn";
+      toast(`${j.action}: ${j.status}${j.error?" — "+j.error:""}`,kind,j.status==="succeeded"?6000:12000);
+      if(el)setTimeout(()=>show(CUR),400);break}
+    await new Promise(r=>setTimeout(r,1500))}}
+  finally{POLLING=null;document.querySelectorAll("[data-act]").forEach(b=>b.disabled=false)}}
+
+// ---------- pages
 R.overview=async()=>{
-  const o=await api("/api/overview");
-  const b=o.baseline||{};
-  const rows=o.tasks.map(t=>`<tr><td><a href="#tasks" onclick="sessionStorage.task='${t.slug}'">${esc(t.slug)}</a><div class="muted">${esc(t.title)}</div></td>
+  const [o,sys]=await Promise.all([api("/api/overview"),api("/api/system").catch(e=>({error:e.message}))]);
+  const b=o.baseline||{};const sel=o.tasks.filter(t=>t.selected);
+  const live=(o.discovery.sources||[]).find(s=>s.kind==="live_llm")||{};
+  const rows=o.tasks.map(t=>`<tr><td><a href="#tasks" onclick="sessionStorage.task='${esc(t.slug)}'">${esc(t.slug)}</a><div class="muted">${esc(t.title)}</div></td>
    <td>${t.selected?'<span class="pill ok">selected</span>':'<span class="pill na">not selected</span>'}</td>
-   <td>${fmt(t.quality_score)}</td><td>${boolPill(t.lint)}</td>
+   <td>${fmt(t.quality_score)} ${t.quality_accepted===false?'<span class="pill bad">rejected</span>':""}</td><td>${boolPill(t.lint)}</td>
    <td>${pill(t.nop,v=>v===0)}</td><td>${pill(t.oracle,v=>v===1)}</td>
-   <td>${t.valid===null?'<span class="pill na">not run</span>':boolPill(t.valid,"valid","invalid")}</td></tr>`).join("");
+   <td>${t.regression_no_new_failures==null?'<span class="pill na">—</span>':boolPill(t.regression_no_new_failures,"no new failures","new failures")}</td>
+   <td>${t.valid===null?'<span class="pill na">not run</span>':boolPill(t.valid,"valid","invalid")}<div class="muted mono" style="font-size:11px">${esc(t.validation_run||"")}</div></td></tr>`).join("");
+  const jobs=o.jobs.length?`<table><tr><th>Action</th><th>Status</th><th>Started (UTC)</th><th>Duration</th><th>Detail</th></tr>${o.jobs.map(j=>`<tr><td>${esc(j.action)}</td><td>${sPill(j.status)}</td><td class="mono">${esc(j.started_at)}</td><td>${dur(j)}</td><td class="muted">${esc(j.error||"")}</td></tr>`).join("")}</table>`:empty("No dashboard actions recorded yet.");
+  const pr=o.pipeline_run;
+  const dk=sys.docker||{};
   return `<h1>Overview</h1><div class="sub">${esc(o.repository?.name)} ${esc(o.repository?.version)} · baseline <span class="mono">${esc(b.commit)}</span> ${b.matches?'<span class="pill ok">verified</span>':'<span class="pill bad">unverified</span>'}</div>
   <div class="grid">
-   ${card("Feature candidates",fmt(o.discovery.candidates),Object.entries(o.discovery.status_counts||{}).map(([k,v])=>`${k}: ${v}`).join(" · "))}
+   ${card("Feature candidates",fmt(o.discovery.candidates),Object.entries(o.discovery.status_counts||{}).map(([k,v])=>`${esc(k)}: ${v}`).join(" · "))}
    ${card("Generated packages",fmt(o.generated_tasks))}
    ${card("Quality accepted",fmt(o.quality_accepted),`rejected: ${o.quality_rejected}`)}
    ${card("Selected tasks",fmt(o.selected.length))}
-   ${card("Harbor-valid tasks",fmt(o.validation.valid_count),o.validation.run_id?`run ${esc(o.validation.run_id)}`:"no validation run yet")}
-   ${card("Harbor",fmt(o.validation.harbor_version))}
+   ${card("Harbor-valid tasks",o.validation.run_id?`${o.validation.valid_count} / ${o.selected.length}`:fmt(null),o.validation.runs?.length?`runs: ${o.validation.runs.map(esc).join(", ")}`:"no validation run yet")}
+   ${card("NOP rewards (selected)",sel.some(t=>t.nop!=null)?esc(sel.map(t=>t.nop??"—").join(" · ")):fmt(null),"expected 0.0 each")}
+   ${card("Oracle rewards (selected)",sel.some(t=>t.oracle!=null)?esc(sel.map(t=>t.oracle??"—").join(" · ")):fmt(null),"expected 1.0 each")}
+   ${card("Harbor",fmt(sys.harbor?.version),sys.error?esc(sys.error):"")}
+   ${card("Docker",dk.available?esc(dk.server_version):'<span class="pill bad">unavailable</span>',dk.available?`${dk.running_containers} running containers`:esc(dk.error||""))}
+   ${card("AI discovery",o.discovery.live_llm_used?'<span class="pill ok">live</span>':'<span class="pill na">stored batches</span>',`last run mode ${esc(o.discovery.mode||"auto")} · live: ${esc(live.status||"—")} · key on server: ${o.ai.live_discovery_available?"yes ("+esc(o.ai.active)+")":"no"}`)}
+   ${card("Export",o.export?`${o.export.file_count} files`:fmt(null),o.export?`zip ${o.export.zip.available?"ready":"missing"} · ${esc(o.export.generated_at)}`:"not exported yet")}
   </div>
-  <h2>Tasks</h2><table><tr><th>Task</th><th>Selection</th><th>Quality</th><th>Lint</th><th>NOP</th><th>Oracle</th><th>Status</th></tr>${rows}</table>`;
+  <h2>Tasks</h2><table><tr><th>Task</th><th>Selection</th><th>Quality</th><th>Lint</th><th>NOP</th><th>Oracle</th><th>Regression</th><th>Status / run</th></tr>${rows}</table>
+  <h2>Recent dashboard jobs</h2>${jobs}
+  <h2>Last full pipeline run</h2>${pr?`<div class="muted">${esc(pr.started_at)} → ${esc(pr.finished_at)} · ${boolPill(pr.ok,"ok","failed")}</div><table><tr><th>Stage</th><th>Status</th><th>Seconds</th></tr>${pr.stages.map(s=>`<tr><td>${esc(s.stage)}</td><td>${sPill(s.status)}</td><td>${fmt(s.seconds)}</td></tr>`).join("")}</table>`:empty("No full pipeline run recorded (output/pipeline_run.json is written by `taskforge all` or the Run full pipeline action).")}`;
 };
 
 R.analysis=async()=>{
@@ -106,117 +220,195 @@ R.analysis=async()=>{
   const mods=a.source.modules.map(m=>`<tr><td class="mono">${esc(m.module)}</td><td>${m.lines}</td><td>${m.functions.filter(f=>f.public).length}</td><td>${m.classes.filter(c=>c.public).map(c=>esc(c.name)).join(", ")}</td></tr>`).join("");
   const ext=a.extension_points.map(e=>`<tr><td class="mono">${esc(e.module)}.${esc(e.class)}</td><td class="mono">${e.hooks.map(esc).join(", ")}</td></tr>`).join("");
   const tests=Object.entries(a.tests.per_file).sort((x,y)=>y[1]-x[1]).slice(0,15);
-  const max=Math.max(...tests.map(t=>t[1]));
-  return `<h1>Repository Analysis</h1><div class="sub">Generated ${esc(a.generated_at)} from <span class="mono">git show ${esc(a.baseline.commit.slice(0,12))}</span></div>
+  return `<h1>Repository Analysis</h1><div class="sub">Generated ${esc(a.generated_at)} from <span class="mono">git show ${esc(a.baseline.commit.slice(0,12))}</span> <button class="btn secondary small" data-act="analyze">Re-run analysis</button></div>
   <div class="grid">${card("Repository",esc(a.repository.name))}${card("Version",esc(a.repository.version))}${card("Python",esc(a.language.requires_python))}
   ${card("Modules",a.source.module_count)}${card("Public functions",a.source.public_functions)}${card("Public classes",a.source.public_classes)}
   ${card("Test files",a.tests.test_files)}${card("Test functions",a.tests.test_functions)}${card("Files in tree",a.structure.total_files)}</div>
   <h2>Baseline</h2><table><tr><th>Commit</th><td class="mono">${esc(a.baseline.commit)}</td></tr><tr><th>Subject</th><td>${esc(a.baseline.subject)}</td></tr><tr><th>Date</th><td>${esc(a.baseline.date)}</td></tr><tr><th>Tags</th><td>${a.baseline.tags.map(esc).join(", ")}</td></tr><tr><th>Remote</th><td class="mono">${esc(a.baseline.remote)}</td></tr></table>
   <div class="two"><div><h2>Source modules</h2><table><tr><th>Module</th><th>Lines</th><th>Public fns</th><th>Public classes</th></tr>${mods}</table></div>
   <div><h2>Extension points</h2><table><tr><th>Class</th><th>Hooks</th></tr>${ext}</table>
-  <h2>Largest test files</h2><table>${tests.map(([f,n])=>`<tr><td class="mono">${esc(f)}</td><td style="width:40%"><div class="bar"><span style="width:${100*n/max}%"></span></div></td><td>${n}</td></tr>`).join("")}</table></div></div>`;
+  <h2>Largest test files (test functions)</h2>${hbars(tests.map(([f,n])=>({label:f.replace("tests/",""),value:n,title:f})))}</div></div>`;
 };
 
 R.discovery=async()=>{
-  const d=await api("/api/discovery");
-  const cls={accepted:"ok",rejected:"bad",merged:"na",needs_probe:"warn"};
-  const rows=d.candidates.map(c=>`<tr><td><b>${esc(c.title)}</b><div class="muted">${esc(c.source)}</div></td><td><span class="pill ${cls[c.status]||""}">${esc(c.status)}</span>${c.merged_into?`<div class="muted">→ ${esc(c.merged_into)}</div>`:""}</td>
-   <td>${esc(c.proposed_behavior).slice(0,260)}</td><td>${(c.rejection_reasons||[]).map(r=>`<div class="bad">${esc(r)}</div>`).join("")}${(c.novelty_evidence||[]).map(e=>`<div class="mono ${e.holds?"ok":"bad"}">${esc(e.evidence)}</div>`).join("")}</td></tr>`).join("");
-  return `<h1>Feature Discovery</h1><div class="sub">${d.candidate_count} candidates · ${Object.entries(d.status_counts).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")}</div>
-  <table><tr><th>Source</th><th>Provider / model</th><th>Count / status</th></tr>${d.sources.map(s=>`<tr><td>${esc(s.kind)} ${esc(s.path||"")}</td><td>${esc(s.provider||"")} ${esc(s.model||"")}</td><td>${esc(s.count??s.status)}</td></tr>`).join("")}</table>
-  <h2>Candidates</h2><table><tr><th>Candidate</th><th>Status</th><th>Proposed behaviour</th><th>Reasons / executable evidence</th></tr>${rows}</table>`;
+  const [d,rev,ai]=await Promise.all([api("/api/discovery"),api("/api/discovery/reviews"),api("/api/ai/providers")]);
+  const live=d.sources.find(s=>s.kind==="live_llm")||{};
+  const provRows=ai.providers.map(p=>{const t=ai.last_tests[p.name];return `<tr><td><b>${esc(p.name)}</b>${p.active?' <span class="pill ok">active</span>':""}</td><td class="mono">${esc(p.model)}</td>
+   <td>${p.key_present?'<span class="pill ok">set on server</span>':`<span class="pill warn">${esc(p.key_env)} not set</span>`}</td>
+   <td>${t?`${t.ok?'<span class="pill ok">connected</span>':`<span class="pill bad">${esc(t.error_kind||"failed")}</span>`} <span class="muted">${esc(t.tested_at)}</span><div class="muted">${esc(t.error||t.reply_excerpt||"")}</div>`:'<span class="na">never tested</span>'}</td>
+   <td><button class="btn secondary small" data-test="${esc(p.name)}">Test connection</button></td></tr>`}).join("");
+  const statuses=Object.keys(d.status_counts);
+  return `<h1>AI Feature Discovery</h1>
+  <div class="sub">Report ${esc(d.generated_at)} · mode <b>${esc(d.mode||"auto")}</b> · ${d.live_llm_used?'<span class="pill ok">includes live LLM candidates</span>':'<span class="pill na">stored-batch replay only — no live LLM call in this report</span>'} · live status: ${sPill(live.status||"n/a")}${live.error?` <span class="bad">${esc(live.error)}</span>`:""}</div>
+  <h2>AI providers (keys stay on the server)</h2><table><tr><th>Provider</th><th>Model</th><th>Credential</th><th>Last connection test</th><th></th></tr>${provRows}</table>
+  <div class="row" style="margin-top:10px"><label>Discovery mode <select id="dmode"><option value="auto">auto (live if a key is set, else stored)</option><option value="stored">stored batches only</option><option value="live">live only (fails without a key)</option></select></label><button class="btn" data-act="discover">Run discovery</button></div>
+  <pre id="joblog" style="margin-top:10px;max-height:160px">Discovery log appears here when you run it.</pre>
+  <h2>Sources</h2><table><tr><th>Source</th><th>Provider / model</th><th>Count / status</th></tr>${d.sources.map(s=>`<tr><td>${esc(s.kind)} <span class="mono muted">${esc(s.path||"")}</span></td><td>${esc(s.provider||"")} ${esc(s.model||"")}</td><td>${esc(s.count??s.status)}${s.reason?` <span class="muted">${esc(s.reason)}</span>`:""}</td></tr>`).join("")}</table>
+  <h2>Candidates (${d.candidate_count})</h2>
+  <div class="row" style="margin-bottom:8px"><input id="cq" placeholder="Search title, behaviour, evidence…" style="flex:1;min-width:180px"><select id="cs"><option value="">all statuses</option>${statuses.map(s=>`<option>${esc(s)}</option>`).join("")}</select><span class="muted" id="ccount"></span></div>
+  <table id="ctable"><tr><th>Candidate</th><th>Automated status</th><th>Proposed behaviour</th><th>Reasons / executable evidence</th><th>Human review</th></tr>${d.candidates.map((c,i)=>{const r=rev[c.title];
+   return `<tr data-ci data-status="${esc(c.status)}" data-text="${esc((c.title+" "+c.proposed_behavior+" "+(c.rejection_reasons||[]).join(" ")+" "+(c.novelty_evidence||[]).map(e=>e.evidence).join(" ")).toLowerCase())}">
+   <td><b>${esc(c.title)}</b><div class="muted">${esc(c.source)}</div>${c.task_source?`<div class="mono ok">task source: ${esc(c.task_source)}</div>`:""}</td>
+   <td>${sPill(c.status)}${c.merged_into?`<div class="muted">duplicate of → ${esc(c.merged_into)}</div>`:""}<div class="muted">${c.novelty_verified?"novelty verified by probe":"no executable novelty evidence"}</div></td>
+   <td>${esc(String(c.proposed_behavior||"").slice(0,280))}</td>
+   <td>${(c.rejection_reasons||[]).map(r=>`<div class="bad">${esc(r)}</div>`).join("")}${(c.novelty_evidence||[]).map(e=>`<div class="mono ${e.holds?"ok":"bad"}" style="font-size:11.5px">${esc(e.evidence)}</div>`).join("")}</td>
+   <td>${r?`${sPill(r.decision)}<div class="muted">${esc(r.at)}</div>${r.note?`<div>${esc(r.note)}</div>`:""}`:'<span class="na">not reviewed</span>'}
+     <div class="row" style="margin-top:6px;gap:4px"><button class="btn small" data-rev="approved" data-i="${i}">Approve</button><button class="btn secondary small" data-rev="needs_changes" data-i="${i}">Needs changes</button><button class="btn danger small" data-rev="rejected" data-i="${i}">Reject</button></div></td></tr>`}).join("")}</table>
+  <p class="muted">Human reviews are stored in <span class="mono">output/candidate_reviews.json</span> next to the automated status; they do not overwrite the automated, evidence-based decision.</p>`;
+};
+H.discovery=async()=>{
+  const d=await api("/api/discovery").catch(()=>null);
+  const filter=()=>{const q=$("#cq").value.toLowerCase().trim(),s=$("#cs").value;let n=0;document.querySelectorAll("[data-ci]").forEach(r=>{const show=(!s||r.dataset.status===s)&&(!q||r.dataset.text.includes(q));r.style.display=show?"":"none";if(show)n++});$("#ccount").textContent=`${n} shown`};
+  $("#cq").oninput=filter;$("#cs").onchange=filter;filter();
+  document.querySelectorAll("[data-rev]").forEach(b=>b.onclick=async()=>{const c=d.candidates[+b.dataset.i];const note=b.dataset.rev==="approved"?"":(prompt(`Note for "${c.title}" (optional):`)||"");
+    try{await post("/api/discovery/reviews",{title:c.title,decision:b.dataset.rev,note});toast(`Recorded "${b.dataset.rev}" for ${c.title}`,"ok");show("discovery")}catch(e){toast("Review not saved: "+e.message,"bad")}});
+  document.querySelectorAll("[data-test]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.innerHTML='<span class="spinner"></span> testing';
+    try{const r=await post(`/api/ai/providers/${b.dataset.test}/test`);toast(r.ok?`${r.provider}: connected (${r.latency_ms} ms)`:`${r.provider}: ${r.error}`,r.ok?"ok":"bad",10000);show("discovery")}catch(e){toast("Test not run: "+e.message,"bad");b.disabled=false;b.textContent="Test connection"}});
 };
 
 R.generator=async()=>{
-  const jobs=await api("/api/actions");
-  const run=await api("/api/overview");
-  const stages=run.pipeline_run?.stages||[];
-  return `<h1>Task Generator</h1><div class="sub">Each button starts the real pipeline stage on the server. Build and validate need Docker; validate needs the harbor CLI.</div>
-  <div class="row">${["analyze","discover","build","diversity","validate","export"].map(a=>`<button class="btn ${a==="validate"||a==="build"?"":"secondary"}" data-act="${a}">${a}</button>`).join("")}</div>
-  <h2>Live job</h2><pre id="joblog" class="mono">${jobs.length?esc(jobs[0].action+" · "+jobs[0].status+"\n"+jobs[0].log.join("\n")):"No action started in this server session."}</pre>
-  <h2>Last full CLI run (taskforge all)</h2>${stages.length?`<table><tr><th>Stage</th><th>Status</th><th>Seconds</th></tr>${stages.map(s=>`<tr><td>${esc(s.stage)}</td><td>${boolPill(s.status==="ok",s.status,s.status)}</td><td>${fmt(s.seconds)}</td></tr>`).join("")}</table>`:'<p class="muted">No pipeline_run.json yet.</p>'}`;
+  const [jobs,o]=await Promise.all([api("/api/actions?limit=30"),api("/api/overview")]);
+  const last=a=>jobs.find(j=>j.action===a);
+  const steps=STAGES.map((s,i)=>{const j=last(s);return `<div class="step"><span class="muted">${i+1}</span> <b>${s}</b>${j?`${sPill(j.status)}<div class="muted" style="font-size:12px">${esc(j.started_at)} · ${dur(j)}</div>`:'<span class="pill na">not run here</span>'}<button class="btn ${s==="build"||s==="validate"?"":"secondary"} small" data-act="${s}">Run ${s}</button></div>`}).join("");
+  const running=jobs.find(j=>j.status==="running");
+  return `<h1>Task Factory</h1><div class="sub">Analyze → Discover → Build → Diversity → Validate → Export. Each button runs the real stage on the server; only one stage runs at a time. Build and validate need Docker; validate needs the Harbor CLI. Re-running a stage rebuilds its outputs in place (packages are keyed by task slug, validation runs get a new run id), so a retry never duplicates tasks.</div>
+  <div class="steps">${steps}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="pipeline">Run full pipeline (all stages + export)</button><span class="muted">≈ 20–30 min with Docker/Harbor.</span></div>
+  <h2>Options</h2><div class="card"><div class="row"><span class="muted">Limit build / validate to:</span>${o.tasks.map(t=>`<label class="row" style="gap:4px"><input type="checkbox" data-only value="${esc(t.slug)}">${esc(t.slug.replace("click-",""))}</label>`).join("")}</div>
+  <div class="row" style="margin-top:8px"><label>Validation run id <input id="runid" placeholder="auto (UTC timestamp)" maxlength="64"></label><label>Discovery mode <select id="dmode"><option value="auto">auto</option><option value="stored">stored</option><option value="live">live</option></select></label></div></div>
+  <h2>Live log ${running?sPill("running"):""}</h2><pre id="joblog">${jobs.length?esc(`${jobs[0].action} · ${jobs[0].status}${jobs[0].error?" · "+jobs[0].error:""}\n`+jobs[0].log_tail.join("\n")):"No action has been started from the dashboard yet."}</pre>
+  <h2>Job history (persisted in output/jobs.json)</h2>${jobs.length?`<table><tr><th>Job</th><th>Action</th><th>Params</th><th>Status</th><th>Started (UTC)</th><th>Duration</th><th></th></tr>${jobs.map(j=>`<tr class="click" data-job="${esc(j.id)}"><td class="mono">${esc(j.id)}${j.retry_of?`<div class="muted">retry of ${esc(j.retry_of)}</div>`:""}</td><td>${esc(j.action)}</td><td class="mono muted" style="font-size:11px">${esc(JSON.stringify(Object.fromEntries(Object.entries(j.params||{}).filter(([k,v])=>v!==null&&!(k==="mode"&&v==="auto")))))}</td><td>${sPill(j.status)}${j.error?`<div class="muted" style="font-size:12px">${esc(j.error)}</div>`:""}</td><td class="mono">${esc(j.started_at)}</td><td>${dur(j)}</td><td>${["failed","interrupted","completed_with_issues"].includes(j.status)?`<button class="btn secondary small" data-retry="${esc(j.id)}">Retry</button>`:""}</td></tr>`).join("")}</table>`:empty("No jobs yet.")}
+  ${o.pipeline_run?`<h2>Last full pipeline run</h2><table><tr><th>Stage</th><th>Status</th><th>Seconds</th><th>Error</th></tr>${o.pipeline_run.stages.map(s=>`<tr><td>${esc(s.stage)}</td><td>${sPill(s.status)}</td><td>${fmt(s.seconds)}</td><td class="bad">${esc(s.error||"")}</td></tr>`).join("")}</table>`:""}`;
 };
 H.generator=()=>{
-  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
-    try{const j=await api("/api/actions/"+b.dataset.act,{method:"POST"});poll(j.id)}catch(e){$("#joblog").textContent="Could not start: "+e.message}
-  });
-  const j=$("#joblog");api("/api/actions").then(js=>{if(js[0]&&js[0].status==="running")poll(js[0].id)});
-};
-async function poll(id){
-  const btns=document.querySelectorAll("[data-act]");btns.forEach(b=>b.disabled=true);
-  while(true){const j=await api("/api/actions/job/"+id);const el=$("#joblog");if(!el)return;
-    el.textContent=`${j.action} · ${j.status}${j.error?" · "+j.error:""}\n`+j.log.join("\n");el.scrollTop=el.scrollHeight;
-    if(j.status!=="running"){btns.forEach(b=>b.disabled=false);return}
-    await new Promise(r=>setTimeout(r,1500))}
-}
-
-R.tasks=async()=>{
-  const o=await api("/api/overview");
-  const sel=sessionStorage.task||o.selected[0]||o.tasks[0]?.slug;
-  const t=await api("/api/tasks/"+sel);
-  const v=t.validation;
-  return `<h1>Generated Tasks</h1><div class="row"><select id="tasksel">${o.tasks.map(x=>`<option ${x.slug===sel?"selected":""}>${esc(x.slug)}</option>`).join("")}</select>
-  <span class="muted">package: <span class="mono">${esc(t.package)}</span></span></div>
-  <div class="grid" style="margin-top:12px">${card("fail_to_pass",t.fail_to_pass.length)}${card("pass_to_pass",t.pass_to_pass_count)}${card("Quality",fmt(t.quality?.score))}
-  ${card("Lint",boolPill(v?.lint?.passed))}${card("NOP",pill(v?.nop?.reward,x=>x===0))}${card("Oracle",pill(v?.oracle?.reward,x=>x===1))}</div>
-  <h2>Specification</h2><table>${["problem","existing_behavior","proposed_behavior","implementation_approach","novelty","origin"].map(k=>`<tr><th>${k.replace(/_/g," ")}</th><td>${esc(t.spec[k])}</td></tr>`).join("")}
-  <tr><th>acceptance criteria</th><td>${t.spec.acceptance_criteria.map(esc).join("<br>")}</td></tr></table>
-  <h2>instruction.md</h2><pre>${esc(t.instruction)}</pre>
-  <div class="two"><div><h2>Reference patch</h2><pre>${esc(t.patch)}</pre></div><div><h2>Feature tests</h2><pre>${esc(t.tests_source)}</pre></div></div>
-  <h2>fail_to_pass</h2><pre>${t.fail_to_pass.map(esc).join("\n")}</pre>`;
-};
-H.tasks=()=>{const s=$("#tasksel");if(s)s.onchange=()=>{sessionStorage.task=s.value;show("tasks")}};
-
-R.quality=async()=>{
-  const o=await api("/api/overview");
-  const details=await Promise.all(o.tasks.map(t=>api("/api/tasks/"+t.slug)));
-  const names=[...new Set(details.flatMap(d=>Object.keys(d.quality?.checks||{})))];
-  const head=`<tr><th>Check</th>${details.map(d=>`<th class="mono">${esc(d.slug.replace("click-",""))}</th>`).join("")}</tr>`;
-  const body=names.map(n=>`<tr><td>${esc(n)}</td>${details.map(d=>{const c=d.quality?.checks?.[n];if(!c)return"<td class='na'>—</td>";
-    const cls=c.passed===true?"ok":c.passed===false?(c.blocking?"bad":"warn"):"na";const label=c.passed===true?"pass":c.passed===false?(c.blocking?"FAIL":"warn"):"n/a";
-    return `<td title="${esc(JSON.stringify(c.detail).slice(0,600))}"><span class="pill ${cls}">${label}</span></td>`}).join("")}</tr>`).join("");
-  const sum=`<tr><td><b>score</b></td>${details.map(d=>`<td>${fmt(d.quality?.score)}</td>`).join("")}</tr><tr><td><b>accepted</b></td>${details.map(d=>`<td>${boolPill(d.quality?.accepted,"yes","no")}</td>`).join("")}</tr>`;
-  return `<h1>Task Quality Inspection</h1><div class="sub">Blocking failures reject a task automatically. Hover a cell for the evidence.</div><table>${head}${body}${sum}</table>
-  <h2>Rejection details</h2>${details.filter(d=>d.quality&&!d.quality.accepted).map(d=>`<div class="card" style="margin-bottom:8px"><b>${esc(d.slug)}</b><pre>${esc(JSON.stringify(Object.fromEntries(d.quality.blocking_failures.map(k=>[k,d.quality.checks[k].detail])),null,2))}</pre></div>`).join("")||'<p class="muted">None.</p>'}`;
-};
-
-R.harbor=async()=>{
-  let v;try{v=await api("/api/validation")}catch(e){return `<h1>Harbor Validation</h1>${errBox(e)}`}
-  const rows=Object.entries(v.tasks).map(([s,r])=>`<tr><td>${esc(s)}</td><td>${boolPill(r.lint.passed)}<div class="muted mono">${r.lint.findings.length} findings</div></td>
-   <td>${pill(r.nop.reward,x=>x===0)}<div class="muted">${esc(r.nop.outcome)} · ${esc(r.nop.grading?`f2p ${r.nop.grading.fail_to_pass.passed}/${r.nop.grading.fail_to_pass.total}, p2p ${r.nop.grading.pass_to_pass.passed}/${r.nop.grading.pass_to_pass.total}`:"")}</div></td>
-   <td>${pill(r.oracle.reward,x=>x===1)}<div class="muted">${esc(r.oracle.outcome)} · ${esc(r.oracle.grading?`f2p ${r.oracle.grading.fail_to_pass.passed}/${r.oracle.grading.fail_to_pass.total}, p2p ${r.oracle.grading.pass_to_pass.passed}/${r.oracle.grading.pass_to_pass.total}`:"")}</div></td>
-   <td>${boolPill(r.valid,"valid","invalid")}</td><td class="mono muted" style="font-size:11px">${esc(r.oracle.trial_dir)}</td></tr>`).join("");
-  return `<h1>Harbor Validation</h1><div class="sub">Run <span class="mono">${esc(v.run_id)}</span> · ${esc(v.harbor_version)} · ${v.all_valid?'<span class="pill ok">all valid</span>':'<span class="pill bad">not all valid</span>'}</div>
-  <table><tr><th>Task</th><th>harbor lint</th><th>NOP (expect 0.0)</th><th>Oracle (expect 1.0)</th><th>Result</th><th>Evidence</th></tr>${rows}</table>
-  <h2>Commands</h2><pre>${Object.values(v.tasks).flatMap(r=>[r.nop.command,r.oracle.command]).map(esc).join("\n")}</pre>`;
-};
-
-R.analytics=async()=>{
-  const [o,h,d]=await Promise.all([api("/api/overview"),api("/api/history"),api("/api/diversity").catch(()=>null)]);
-  const max=Math.max(1,...o.tasks.map(t=>t.fail_to_pass||0));
-  const bars=o.tasks.map(t=>`<tr><td class="mono">${esc(t.slug)}</td><td style="width:45%"><div class="bar"><span style="width:${100*(t.fail_to_pass||0)/max}%"></span></div></td><td>${fmt(t.fail_to_pass)} f2p</td><td>${fmt(t.pass_to_pass)} p2p</td><td class="muted">${esc(JSON.stringify(t.baseline_regression||{}))}</td></tr>`).join("");
-  let heat="";
-  if(d){const s=d.candidates;const m={};d.pairs.forEach(p=>{m[p.a+"|"+p.b]=p;m[p.b+"|"+p.a]=p});
-    heat=`<h2>Task similarity (mean of 5 dimensions; threshold ${d.method.mean_threshold})</h2><table class="heat"><tr><th></th>${s.map(x=>`<th>${esc(x.replace("click-","").slice(0,14))}</th>`).join("")}</tr>${s.map(a=>`<tr><th class="mono">${esc(a.replace("click-",""))}</th>${s.map(b=>{if(a===b)return"<td class='na'>—</td>";const p=m[a+"|"+b];const val=p.mean;const c=`rgba(248,81,73,${Math.min(.85,val/d.method.mean_threshold*.6)})`;return `<td style="background:${c}" title="${esc(JSON.stringify(p.dimensions))}">${val.toFixed(2)}</td>`}).join("")}</tr>`).join("")}</table>`}
-  const hist=h.map(r=>`<tr><td>${esc(r.source)}</td><td class="mono">${esc(r.label)}</td><td>${esc(r.task)}</td><td>${esc(r.agent)}</td><td>${pill(r.reward,x=>r.agent==="nop"?x===0:x===1)}</td><td>${boolPill(r.outcome==="completed",r.outcome,r.outcome)}</td></tr>`).join("");
-  return `<h1>Evaluation Analytics</h1><h2>Test statistics</h2><table><tr><th>Task</th><th colspan=2>Feature tests (fail_to_pass)</th><th>Regression (pass_to_pass)</th><th>Baseline regression run</th></tr>${bars}</table>${heat}
-  <h2>Validation history (legacy evidence + TaskForge runs)</h2><table><tr><th>Source</th><th>Run</th><th>Task</th><th>Agent</th><th>Reward</th><th>Outcome</th></tr>${hist}</table>`;
-};
-
-R.export=async()=>{
-  let m=null;try{m=await api("/api/export/manifest")}catch(e){}
-  return `<h1>Export Center</h1><div class="sub">Assembles <span class="mono">submission/</span>: source, five Harbor packages, validation evidence, reports, documentation, demo. Aborts if a credential-like string is found.</div>
-  <button class="btn" data-act="export">Export submission</button><pre id="joblog" style="margin-top:12px">${m?esc(JSON.stringify(m,null,2)):"No export yet."}</pre>`;
+  document.querySelectorAll("[data-retry]").forEach(b=>b.onclick=e=>{e.stopPropagation();retryJob(b.dataset.retry)});
+  document.querySelectorAll("[data-job]").forEach(r=>r.onclick=async()=>{try{const j=await api("/api/actions/job/"+r.dataset.job);$("#joblog").textContent=`${j.action} · ${j.status}${j.error?" · "+j.error:""}\n`+j.log.join("\n")}catch(e){toast(e.message,"bad")}});
+  api("/api/actions?limit=1").then(js=>{if(js[0]&&js[0].status==="running")poll(js[0].id)});
 };
 H.export=H.generator;
 
+R.tasks=async()=>{
+  const o=await api("/api/overview");
+  const sel=o.tasks.some(t=>t.slug===sessionStorage.task)?sessionStorage.task:(o.selected[0]||o.tasks[0]?.slug);
+  if(!sel)return `<h1>Generated Tasks</h1>${empty("No task sources found.")}`;
+  const [t,files,hist]=await Promise.all([api("/api/tasks/"+sel),api(`/api/tasks/${sel}/files`).catch(()=>[]),api("/api/history")]);
+  const v=t.validation;const accepted=t.quality?.accepted;
+  const th=hist.filter(h=>h.task===sel);
+  const checks=Object.entries(t.quality?.checks||{});
+  return `<h1>Generated Tasks</h1><div class="row"><select id="tasksel" aria-label="Task">${o.tasks.map(x=>`<option value="${esc(x.slug)}" ${x.slug===sel?"selected":""}>${esc(x.slug)}${x.selected?"":" (not selected)"}</option>`).join("")}</select>
+  <span class="muted">source repository <span class="mono">pallets/click @ ${esc((o.baseline?.commit||"").slice(0,12))}</span> · package <span class="mono">${esc(t.package)}</span></span>
+  <button class="btn" ${accepted?"":"disabled title='rejected by the quality gate'"} data-dl="/api/tasks/${esc(sel)}/download" data-name="${esc(sel)}.zip">Download package (.zip)</button>${accepted?"":'<span class="pill bad">rejected — download disabled</span>'}</div>
+  <div class="grid" style="margin-top:12px">${card("fail_to_pass",t.fail_to_pass.length)}${card("pass_to_pass",t.pass_to_pass_count)}${card("Quality",fmt(t.quality?.score),accepted===false?"rejected":accepted?"accepted":"")}
+  ${card("Lint",boolPill(v?.lint?.passed))}${card("NOP",pill(v?.nop?.reward,x=>x===0),v?esc(v.nop.outcome):"")}${card("Oracle",pill(v?.oracle?.reward,x=>x===1),v?esc(v.oracle.outcome):"")}
+  ${card("Regression",v?.regression?boolPill(v.regression.no_new_failures,"no new failures","new failures"):fmt(null),v?.run_id?`run ${esc(v.run_id)}`:"")}</div>
+  <h2>Feature description</h2><table>${["title","problem","existing_behavior","proposed_behavior","implementation_approach","novelty","origin"].map(k=>`<tr><th>${k.replace(/_/g," ")}</th><td>${esc(t.spec[k])}</td></tr>`).join("")}
+  <tr><th>acceptance criteria</th><td>${(t.spec.acceptance_criteria||[]).map(esc).join("<br>")}</td></tr></table>
+  <h2>Task instructions (instruction.md)</h2><pre>${esc(t.instruction)}</pre>
+  <div class="two"><div><h2>Reference solution</h2><pre>${esc(t.patch)}</pre></div><div><h2>Feature tests</h2><pre>${esc(t.tests_source)}</pre></div></div>
+  <h2>Package files (Docker, Harbor, tests, solution)</h2><div class="two"><div><table><tr><th>Path</th><th>Bytes</th></tr>${files.filter(f=>!f.path.startsWith("environment/wheels/")).map(f=>`<tr ${f.text?`class="click" data-file="${esc(f.path)}"`:""}><td class="mono">${esc(f.path)}${f.text?"":' <span class="muted">(binary)</span>'}</td><td>${f.size}</td></tr>`).join("")}<tr><td class="muted" colspan="2">+ ${files.filter(f=>f.path.startsWith("environment/wheels/")).length} vendored wheels in environment/wheels/</td></tr></table></div>
+  <div><pre id="fileview" style="max-height:640px">Select a file (task.toml, environment/Dockerfile, tests/test.sh, solution/solve.sh …)</pre></div></div>
+  <h2>Validation evidence</h2>${v?`<div class="tabs">${[["nop","test"],["oracle","test"],["baseline","regression"]].map(([a,s])=>`<button class="btn secondary small" data-ev="${a}" data-s="${s}">${a==="baseline"?"untouched baseline (regression)":a.toUpperCase()+" verifier output"}</button>`).join("")}</div><pre id="evview" style="max-height:420px">Select an evidence log.</pre>`:empty("This task has not been validated with Harbor.")}
+  <h2>Quality gate</h2>${checks.length?`<table><tr><th>Check</th><th>Result</th><th>Blocking</th><th>Detail</th></tr>${checks.map(([k,c])=>`<tr><td>${esc(k)}</td><td>${c.passed===true?'<span class="pill ok">pass</span>':c.passed===false?`<span class="pill ${c.blocking?"bad":"warn"}">${c.blocking?"FAIL":"warn"}</span>`:'<span class="pill na">n/a</span>'}</td><td>${c.blocking?"yes":"no"}</td><td class="mono muted" style="font-size:11px">${esc(JSON.stringify(c.detail)).slice(0,300)}</td></tr>`).join("")}</table>`:empty("No quality report.")}
+  <h2>Validation history for this task</h2>${th.length?`<table><tr><th>Source</th><th>Run</th><th>Agent</th><th>Reward</th><th>Outcome</th></tr>${th.map(r=>`<tr><td>${esc(r.source)}</td><td class="mono">${esc(r.label)}</td><td>${esc(r.agent)}</td><td>${pill(r.reward,x=>r.agent==="nop"?x===0:x===1)}</td><td>${sPill(r.outcome)}</td></tr>`).join("")}</table>`:empty("No Harbor runs recorded for this task.")}
+  <h2>fail_to_pass</h2><pre>${t.fail_to_pass.map(esc).join("\n")||"—"}</pre>`;
+};
+H.tasks=()=>{
+  const s=$("#tasksel");if(s)s.onchange=()=>{sessionStorage.task=s.value;show("tasks")};
+  const slug=s?.value;
+  document.querySelectorAll("[data-file]").forEach(r=>r.onclick=async()=>{$("#fileview").textContent="Loading…";try{$("#fileview").textContent=`# ${r.dataset.file}\n\n`+await api(`/api/tasks/${slug}/files/${r.dataset.file}`)}catch(e){$("#fileview").textContent=e.message}});
+  document.querySelectorAll("[data-ev]").forEach(b=>b.onclick=async()=>{document.querySelectorAll("[data-ev]").forEach(x=>x.classList.toggle("on",x===b));$("#evview").textContent="Loading…";try{$("#evview").textContent=await api(`/api/tasks/${slug}/evidence/${b.dataset.ev}?stream=${b.dataset.s}`)}catch(e){$("#evview").textContent=e.message}});
+};
+
+R.quality=async()=>{
+  const [o,d,reg,disc]=await Promise.all([api("/api/overview"),api("/api/diversity").catch(()=>null),api("/api/regression").catch(()=>({})),api("/api/discovery").catch(()=>null)]);
+  const details=await Promise.all(o.tasks.map(t=>api("/api/tasks/"+t.slug)));
+  const names=[...new Set(details.flatMap(x=>Object.keys(x.quality?.checks||{})))];
+  const head=`<tr><th>Check</th>${details.map(x=>`<th class="mono">${esc(x.slug.replace("click-",""))}</th>`).join("")}</tr>`;
+  const body=names.map(n=>`<tr><td>${esc(n)}</td>${details.map(x=>{const c=x.quality?.checks?.[n];if(!c)return"<td class='na'>—</td>";
+    const cls=c.passed===true?"ok":c.passed===false?(c.blocking?"bad":"warn"):"na";const label=c.passed===true?"pass":c.passed===false?(c.blocking?"FAIL":"warn"):"n/a";
+    return `<td title="${esc(JSON.stringify(c.detail).slice(0,600))}"><span class="pill ${cls}">${label}</span></td>`}).join("")}</tr>`).join("");
+  const sum=`<tr><td><b>score</b></td>${details.map(x=>`<td>${fmt(x.quality?.score)}</td>`).join("")}</tr><tr><td><b>accepted</b></td>${details.map(x=>`<td>${boolPill(x.quality?.accepted,"yes","no")}</td>`).join("")}</tr>`;
+  const regRows=Object.entries(reg).map(([s,r])=>{const g=r.regression;if(!g)return `<tr><td>${esc(s)}</td><td colspan="5">${empty("no regression comparison recorded for this run")}</td></tr>`;const m=g.modes;
+    const cell=k=>m[k].available?`${m[k].pass_to_pass_passed}/${g.pass_to_pass_total} p2p · failing ${m[k].failing_count}${m[k].newly_failing_count!=null?` · <b class="${m[k].newly_failing_count?"bad":"ok"}">${m[k].newly_failing_count} new</b>`:""}`:'<span class="na">no evidence</span>';
+    return `<tr><td>${esc(s)}<div class="muted mono" style="font-size:11px">${esc(r.run_id)}</div></td><td>${cell("baseline")}</td><td>${cell("nop")}</td><td>${cell("oracle")}</td><td>${boolPill(g.no_new_failures,"none","yes")}</td><td class="mono muted" style="font-size:11px">${esc((g.baseline_failure_files||[]).join(", "))}</td></tr>`}).join("");
+  let pairs="";
+  if(d){const thr=d.method.mean_threshold;pairs=`<table><tr><th>Pair</th><th>Mean</th>${Object.keys(d.pairs[0].dimensions).map(k=>`<th>${esc(k)}</th>`).join("")}<th>Verdict</th></tr>${[...d.pairs].sort((a,b)=>b.mean-a.mean).map(p=>`<tr><td class="mono">${esc(p.a.replace("click-",""))} × ${esc(p.b.replace("click-",""))}</td><td>${p.mean.toFixed(3)}</td>${Object.values(p.dimensions).map(v=>`<td>${Number(v).toFixed(2)}</td>`).join("")}<td>${p.too_similar?'<span class="pill bad">too similar</span>':'<span class="pill ok">distinct</span>'}</td></tr>`).join("")}</table>`;}
+  const merged=(disc?.candidates||[]).filter(c=>c.status==="merged"||c.merged_into);
+  return `<h1>Quality &amp; Diversity</h1><div class="sub">Blocking failures reject a task automatically. Hover a cell for the evidence.</div><table>${head}${body}${sum}</table>
+  <h2>Rejection details</h2>${details.filter(x=>x.quality&&!x.quality.accepted).map(x=>`<div class="card" style="margin-bottom:8px"><b>${esc(x.slug)}</b><pre>${esc(JSON.stringify(Object.fromEntries(x.quality.blocking_failures.map(k=>[k,x.quality.checks[k].detail])),null,2))}</pre></div>`).join("")||'<p class="muted">None.</p>'}
+  <h2>Baseline regression: untouched baseline vs NOP vs Oracle</h2><p class="muted">Failures that already occur on the untouched baseline are listed separately and never counted as passes; “new” counts failures a run introduced.</p>${regRows?`<table><tr><th>Task / run</th><th>Untouched baseline</th><th>NOP</th><th>Oracle</th><th>New failures</th><th>Files failing on baseline</th></tr>${regRows}</table>`:empty("No validation report yet.")}
+  <h2>Diversity and novelty (threshold: mean > ${d?d.method.mean_threshold:"0.35"} or two dimensions > ${d?esc(d.method.dimension_threshold??0.5):"0.5"})</h2>${d?`<p class="muted">Selected: ${d.selected.map(esc).join(", ")} · max mean between selected tasks ${Number(d.selected_pairs_max_mean).toFixed(3)}</p>${pairs}`:empty("Diversity report not generated.")}
+  <h2>Duplicate / overlapping discovery candidates</h2>${merged.length?`<table><tr><th>Candidate</th><th>Source</th><th>Merged into</th></tr>${merged.map(c=>`<tr><td>${esc(c.title)}</td><td class="muted">${esc(c.source)}</td><td class="mono">${esc(c.merged_into||"")}</td></tr>`).join("")}</table>`:empty("No duplicates detected.")}`;
+};
+
+R.harbor=async()=>{
+  const sys=await api("/api/system").catch(e=>({error:e.message}));
+  let v;try{v=await api("/api/validation")}catch(e){return `<h1>Harbor Validation</h1>${errBox(e)}`}
+  const dk=sys.docker||{};
+  const rows=Object.entries(v.tasks).map(([s,r])=>`<tr><td>${esc(s)}<div class="muted mono" style="font-size:11px">run ${esc(r.run_id||v.run_id)}</div></td><td>${boolPill(r.lint.passed)}<div class="muted mono">${r.lint.findings.length} findings</div></td>
+   <td>${pill(r.nop.reward,x=>x===0)}<div class="muted">${esc(r.nop.outcome)} · ${esc(r.nop.grading?`f2p ${r.nop.grading.fail_to_pass.passed}/${r.nop.grading.fail_to_pass.total}, p2p ${r.nop.grading.pass_to_pass.passed}/${r.nop.grading.pass_to_pass.total}`:"no grading")}</div></td>
+   <td>${pill(r.oracle.reward,x=>x===1)}<div class="muted">${esc(r.oracle.outcome)} · ${esc(r.oracle.grading?`f2p ${r.oracle.grading.fail_to_pass.passed}/${r.oracle.grading.fail_to_pass.total}, p2p ${r.oracle.grading.pass_to_pass.passed}/${r.oracle.grading.pass_to_pass.total}`:"no grading")}</div></td>
+   <td>${r.regression?boolPill(r.regression.no_new_failures,"no new failures","new failures"):'<span class="pill na">not compared</span>'}</td>
+   <td>${boolPill(r.valid,"valid","invalid")}</td><td><button class="btn secondary small" data-log="${esc(s)}" data-a="nop">NOP log</button> <button class="btn secondary small" data-log="${esc(s)}" data-a="oracle">Oracle log</button></td></tr>`).join("");
+  return `<h1>Harbor Validation</h1><div class="sub">Latest result per task · runs ${(v.runs||[v.run_id]).map(x=>`<span class="mono">${esc(x)}</span>`).join(", ")} · ${v.all_valid?'<span class="pill ok">all selected tasks valid</span>':'<span class="pill bad">not all selected tasks valid</span>'}</div>
+  <div class="grid">${card("Harbor version",fmt(sys.harbor?.version))}${card("Docker",dk.available?esc(dk.server_version):'<span class="pill bad">unavailable</span>',dk.available?`compose ${esc(dk.compose_version)}`:esc(dk.error||sys.error||""))}${card("Running containers",fmt(dk.running_containers))}${card("Latest run",`<span class="mono" style="font-size:15px">${esc(v.run_id)}</span>`,esc(v.generated_at))}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="validate">Run lint + NOP + Oracle for the selected tasks</button><span class="muted">≈ 90 s per task; results only change after the run finishes.</span></div>
+  <h2>Results</h2><table><tr><th>Task</th><th>harbor lint</th><th>NOP (expect 0.0)</th><th>Oracle (expect 1.0)</th><th>Regression</th><th>Result</th><th>Logs</th></tr>${rows}</table>
+  <h2>Log</h2><pre id="joblog" style="max-height:420px">Select a log above, or start a validation run.</pre>
+  <h2>Evidence paths</h2><pre>${Object.entries(v.tasks).map(([s,r])=>`${s}\n  nop:    ${r.nop.trial_dir}\n  oracle: ${r.oracle.trial_dir}`).map(esc).join("\n")}</pre>
+  <h2>Commands</h2><pre>${Object.values(v.tasks).flatMap(r=>[r.nop.command,r.oracle.command]).map(esc).join("\n")}</pre>`;
+};
+H.harbor=()=>{
+  document.querySelectorAll("[data-log]").forEach(b=>b.onclick=async()=>{$("#joblog").textContent="Loading…";try{$("#joblog").textContent=await api(`/api/tasks/${b.dataset.log}/evidence/${b.dataset.a}?stream=test`)}catch(e){$("#joblog").textContent=e.message}});
+  api("/api/actions?limit=1").then(js=>{if(js[0]&&js[0].status==="running")poll(js[0].id)});
+};
+
+R.analytics=async()=>{
+  const [o,h,d,jobs]=await Promise.all([api("/api/overview"),api("/api/history"),api("/api/diversity").catch(()=>null),api("/api/actions?limit=100")]);
+  let heat="";
+  if(d){const s=d.candidates;const m={};d.pairs.forEach(p=>{m[p.a+"|"+p.b]=p;m[p.b+"|"+p.a]=p});
+    heat=`<h2>Task similarity (mean of 5 dimensions; threshold ${d.method.mean_threshold})</h2><table class="heat"><tr><th></th>${s.map(x=>`<th>${esc(x.replace("click-","").slice(0,14))}</th>`).join("")}</tr>${s.map(a=>`<tr><th class="mono">${esc(a.replace("click-",""))}</th>${s.map(b=>{if(a===b)return"<td class='na'>—</td>";const p=m[a+"|"+b];const val=p.mean;const c=`rgba(68,147,248,${Math.min(.85,.08+val/d.method.mean_threshold*.7)})`;return `<td style="background:${c}" title="${esc(JSON.stringify(p.dimensions))}">${val.toFixed(2)}</td>`}).join("")}</tr>`).join("")}</table><p class="muted">Darker = more similar; the threshold value would be the darkest step.</p>`}
+  const runs={};h.filter(r=>r.source==="taskforge").forEach(r=>{(runs[r.label]=runs[r.label]||{at:r.at,rows:[]}).rows.push(r)});
+  const runRows=Object.entries(runs).map(([id,r])=>{const tasks=[...new Set(r.rows.map(x=>x.task))];const ok=tasks.filter(t=>{const n=r.rows.find(x=>x.task===t&&x.agent==="nop"),q=r.rows.find(x=>x.task===t&&x.agent==="oracle");return n?.reward===0&&q?.reward===1}).length;return {id,at:r.at,tasks:tasks.length,ok}});
+  const legacy=h.filter(r=>r.source==="legacy");
+  const outcomeCounts={};h.forEach(r=>{const k=`${r.source} · ${r.outcome}`;outcomeCounts[k]=(outcomeCounts[k]||0)+1});
+  const jobDur=jobs.filter(j=>j.finished_at).slice(0,15).reverse().map(j=>({label:`${j.action} ${j.id.slice(0,4)}`,value:(new Date(j.finished_at)-new Date(j.started_at))/1000,title:`${j.action} (${j.status})`}));
+  const sc=o.discovery.status_counts||{};const tot=Object.values(sc).reduce((a,b)=>a+b,0);
+  return `<h1>Evaluation Analytics</h1><div class="sub">All figures are read from persisted pipeline, job and validation records; nothing is estimated.</div>
+  <div class="two"><div><h2>Discovery outcomes (${tot} candidates)</h2>${hbars(Object.entries(sc).map(([k,v])=>({label:k,value:v})))}
+  <h2>Acceptance</h2>${hbars([{label:"discovery accepted",value:tot?100*(sc.accepted||0)/tot:0},{label:"quality gate accepted",value:o.tasks.length?100*o.quality_accepted/o.tasks.length:0},{label:"selected tasks valid",value:o.selected.length?100*o.validation.valid_count/o.selected.length:0}],{max:100,suffix:"%"})}</div>
+  <div><h2>Feature tests per task (fail_to_pass)</h2>${hbars(o.tasks.map(t=>({label:t.slug.replace("click-",""),value:t.fail_to_pass})))}
+  <h2>Quality score per task</h2>${hbars(o.tasks.map(t=>({label:t.slug.replace("click-",""),value:t.quality_score})),{max:100,digits:1})}</div></div>
+  <div class="two"><div><h2>Validation runs: tasks with NOP 0.0 and Oracle 1.0</h2>${runRows.length?`<table><tr><th>Run</th><th>At</th><th>Valid / tasks</th></tr>${runRows.map(r=>`<tr><td class="mono">${esc(r.id)}</td><td class="mono">${esc(r.at)}</td><td>${r.ok} / ${r.tasks}</td></tr>`).join("")}</table>`:empty("No TaskForge validation runs.")}
+  <h2>Harbor trial outcomes (all recorded trials)</h2>${hbars(Object.entries(outcomeCounts).map(([k,v])=>({label:k,value:v})))}</div>
+  <div><h2>Pipeline job durations (last 15 finished, seconds)</h2>${hbars(jobDur,{suffix:" s"})}
+  <h2>Rewards by task (latest)</h2><table><tr><th>Task</th><th>NOP</th><th>Oracle</th><th>Run</th></tr>${o.tasks.filter(t=>t.selected).map(t=>`<tr><td class="mono">${esc(t.slug)}</td><td>${pill(t.nop,x=>x===0)}</td><td>${pill(t.oracle,x=>x===1)}</td><td class="mono">${esc(t.validation_run||"")}</td></tr>`).join("")}</table></div></div>
+  ${heat}
+  <h2>Validation history (${h.length} trials: ${legacy.length} pre-audit, ${h.length-legacy.length} TaskForge)</h2>
+  <div class="row" style="margin-bottom:8px"><select id="hsrc"><option value="">all sources</option><option>legacy</option><option>taskforge</option></select><select id="htask"><option value="">all tasks</option>${[...new Set(h.map(r=>r.task))].map(t=>`<option>${esc(t)}</option>`).join("")}</select></div>
+  <table><tr><th>Source</th><th>Run</th><th>Task</th><th>Agent</th><th>Reward</th><th>Outcome</th></tr>${h.map(r=>`<tr data-h data-src="${esc(r.source)}" data-task="${esc(r.task)}"><td>${esc(r.source)}</td><td class="mono">${esc(r.label)}</td><td>${esc(r.task)}</td><td>${esc(r.agent)}</td><td>${pill(r.reward,x=>r.agent==="nop"?x===0:x===1)}</td><td>${sPill(r.outcome)}</td></tr>`).join("")}</table>`;
+};
+H.analytics=()=>{const f=()=>{const s=$("#hsrc").value,t=$("#htask").value;document.querySelectorAll("[data-h]").forEach(r=>r.style.display=(!s||r.dataset.src===s)&&(!t||r.dataset.task===t)?"":"none")};$("#hsrc").onchange=f;$("#htask").onchange=f};
+
+R.export=async()=>{
+  let m=null,files=[];try{[m,files]=await Promise.all([api("/api/export/manifest"),api("/api/export/files")])}catch(e){}
+  return `<h1>Export Center</h1><div class="sub">Assembles <span class="mono">submission/</span> and <span class="mono">submission.zip</span>: source, the selected Harbor packages, validation evidence, reports, documentation, demo. Every file gets a SHA-256 checksum; the export aborts if a credential-like string or a forbidden file (.env, virtual environment, cache) is found.</div>
+  <div class="row"><button class="btn" data-act="export">Export submission</button>${m?.zip?.available?`<button class="btn secondary" data-dl="/api/export/download" data-name="submission.zip">Download submission.zip</button>`:""}</div>
+  ${m?`<div class="grid" style="margin-top:12px">${card("Files",m.file_count)}${card("Generated",`<span style="font-size:15px">${esc(m.generated_at)}</span>`)}${card("All tasks valid",boolPill(m.all_valid,"yes","no"))}${card("Credential scan",m.credential_scan?`<span class="pill ok">${m.credential_scan.findings} findings</span>`:fmt(null),m.credential_scan?`${m.credential_scan.patterns} patterns`:"")}${card("submission.zip",m.zip.available?(m.zip.bytes/1048576).toFixed(1)+" MB":fmt(null),m.zip.sha256?`<span class="mono">sha256 ${esc(m.zip.sha256.slice(0,16))}…</span>`:"")}</div>
+  <h2>Tasks in this export</h2><table><tr><th>Folder</th><th>Lint</th><th>NOP</th><th>Oracle</th><th>Regression</th><th>Validation run</th></tr>${m.selected_tasks.map(t=>`<tr><td class="mono">${esc(t.folder)}</td><td>${boolPill(t.harbor_lint_passed)}</td><td>${pill(t.nop_reward,x=>x===0)}</td><td>${pill(t.oracle_reward,x=>x===1)}</td><td>${t.regression_no_new_failures==null?'<span class="pill na">—</span>':boolPill(t.regression_no_new_failures,"no new failures","new failures")}</td><td class="mono">${esc(t.validation_run)}</td></tr>`).join("")}</table>
+  <h2>Files (${files.length})</h2><input id="fq" placeholder="Filter by path or task…" style="width:100%;margin-bottom:8px"><table id="ftable"><tr><th>Path</th><th>SHA-256</th><th>Task / run</th></tr>${files.map(f=>`<tr data-f="${esc((f.path+" "+(f.task||"")).toLowerCase())}"><td class="mono" style="font-size:11.5px">${esc(f.path)}</td><td class="mono muted" style="font-size:11px">${esc(f.sha256.slice(0,16))}…</td><td class="mono" style="font-size:11px">${esc(f.task||"")}${f.validation_run?" · "+esc(f.validation_run):""}</td></tr>`).join("")}</table>`:`<div style="margin-top:12px">${empty("No export yet.")}</div>`}
+  <h2>Log</h2><pre id="joblog">Export log appears here.</pre>`;
+};
+const _hexp=H.export;H.export=()=>{_hexp();const q=$("#fq");if(q){const rows=[...document.querySelectorAll("[data-f]")];const f=()=>{const v=q.value.toLowerCase().trim();let n=0;rows.forEach(r=>{const s=(!v||r.dataset.f.includes(v))&&(v||n<200);r.style.display=s?"":"none";if(s)n++})};q.oninput=f;f()}};
+
 R.docs=async()=>{
-  const list=await api("/api/docs");const sel=sessionStorage.doc||"README.md";
+  const list=await api("/api/docs");const avail=list.filter(d=>d.available);const sel=avail.some(d=>d.name===sessionStorage.doc)?sessionStorage.doc:"README.md";
   let text="";try{text=await api("/api/docs/"+sel)}catch(e){text="Not available: "+e.message}
-  return `<h1>Documentation</h1><div class="row">${list.map(d=>`<button class="btn secondary" ${d.available?"":"disabled"} data-doc="${esc(d.name)}">${esc(d.name)}</button>`).join("")}</div><pre style="max-height:none;margin-top:12px">${esc(text)}</pre>`;
+  return `<h1>Documentation</h1><div class="row">${list.map(d=>`<button class="btn ${d.name===sel?"":"secondary"} small" ${d.available?"":"disabled title='not written yet'"} data-doc="${esc(d.name)}">${esc(d.name)}</button>`).join("")}</div><pre style="max-height:none;margin-top:12px">${esc(text)}</pre>`;
 };
 H.docs=()=>document.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{sessionStorage.doc=b.dataset.doc;show("docs")});
 
+renderAccess();
 show(location.hash.slice(1)||"overview");
 </script>
 </body>

@@ -2,6 +2,7 @@
   "image": "taskforge/click-custom-help-sections:254ec09c5aaa",
   "run_dir": "/home/user/innodata-taskforge/click-task-factory/.work/classification/click-custom-help-sections",
   "environment_errors": [],
+  "baseline_collection_errors": [],
   "ok": true,
   "fail_to_pass": [],
   "pass_to_pass": 2410,

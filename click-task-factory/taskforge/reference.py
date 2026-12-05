@@ -80,7 +80,7 @@ def check_reference(patch: Path, settings: Settings, slug: str) -> dict:
             ruff = shutil.which("ruff")
             if ruff:
                 py_files = [f for f in files if f.endswith(".py")]
-                r = subprocess.run([ruff, "check", "--quiet", *py_files], cwd=wt, capture_output=True, text=True)
+                r = subprocess.run([ruff, "check", "--no-fix", "--quiet", *py_files], cwd=wt, capture_output=True, text=True)
                 checks["ruff_check"] = {
                     "passed": r.returncode == 0,
                     "blocking": False,

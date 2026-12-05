@@ -21,6 +21,16 @@ def _read(path: Path):
         return None
 
 
+def _legacy_task(settings: Settings, group: str) -> str | None:
+    """Map a legacy evidence folder (e.g. ``async-oracle``) to its task slug."""
+    key = group.split("-")[0]
+    for spec in sorted(settings.task_sources.glob("*/spec.json")):
+        slug = spec.parent.name
+        if key in slug.split("-"):
+            return slug
+    return None
+
+
 def legacy_history(settings: Settings) -> list[dict]:
     """Parse pre-existing Harbor job folders (kept untouched as evidence)."""
     rows = []
@@ -34,7 +44,7 @@ def legacy_history(settings: Settings) -> list[dict]:
             jobs = [p for p in group.iterdir() if p.is_dir() and (p / "result.json").exists()]
             for job in sorted(jobs):
                 parsed = harbor.parse_job_dir(job, "oracle" if "oracle" in group.name else "nop")
-                task = "click-async-command-support" if "async" in group.name else "click-manpage-generation"
+                task = _legacy_task(settings, group.name)
                 rows.append(
                     {
                         "source": "legacy",
@@ -138,7 +148,9 @@ def overview(settings: Settings) -> dict:
                 "oracle": v["oracle"]["reward"] if v else None,
                 "oracle_outcome": v["oracle"]["outcome"] if v else None,
                 "valid": v["valid"] if v else None,
-                "evidence": f"validation/runs/{validation['run_id']}/{slug}" if v else None,
+                "validation_run": (v.get("run_id") or validation.get("run_id")) if v else None,
+                "evidence": f"validation/runs/{v.get('run_id') or validation['run_id']}/{slug}" if v else None,
+                "regression_no_new_failures": (v.get("regression") or {}).get("no_new_failures") if v else None,
             }
         )
 
@@ -159,6 +171,8 @@ def overview(settings: Settings) -> dict:
             "candidates": (disc or {}).get("candidate_count"),
             "status_counts": status_counts,
             "sources": (disc or {}).get("sources"),
+            "mode": (disc or {}).get("mode"),
+            "live_llm_used": (disc or {}).get("live_llm_used"),
         },
         "generated_tasks": sum(1 for t in tasks if t["built"]),
         "quality_accepted": sum(1 for t in tasks if t["quality_accepted"]),
@@ -168,6 +182,7 @@ def overview(settings: Settings) -> dict:
             "run_id": (validation or {}).get("run_id"),
             "harbor_version": (validation or {}).get("harbor_version"),
             "all_valid": (validation or {}).get("all_valid"),
+            "runs": (validation or {}).get("runs") or ([validation["run_id"]] if validation else []),
             "valid_count": sum(1 for t in tasks if t["valid"]),
         },
         "tasks": tasks,

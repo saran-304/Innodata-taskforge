@@ -1,0 +1,5 @@
+# Only needed for the pre-audit backend scripts (backend/app/ai_provider.py, test_gemini.py, test_groq.py).
+# The TaskForge pipeline's own LLM adapter (taskforge/llm.py) uses the standard library.
+google-genai
+groq
+python-dotenv

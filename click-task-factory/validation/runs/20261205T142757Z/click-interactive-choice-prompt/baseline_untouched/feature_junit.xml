@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="14" time="0.162" timestamp="2026-12-05T14:26:34.918121+00:00" hostname="b42ff976fa54"><testcase classname="test_outputs" name="test_menu_is_numbered_and_number_selects" time="0.001"><failure message="AssertionError: &#10;assert 1 == 0&#10; +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code">def test_menu_is_numbered_and_number_selects():
+        result = run(make_cli(), "2\n")
+    
+&gt;       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code
+
+test_outputs.py:27: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_first_and_last_numbers" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = &lt;built-in method endswith of str object at 0x7f4cdd47c290&gt;('picked=apple\n')&#10; +    where &lt;built-in method endswith of str object at 0x7f4cdd47c290&gt; = ''.endswith&#10; +      where '' = &lt;Result AttributeError('prompt_choice')&gt;.output&#10; +        where &lt;Result AttributeError('prompt_choice')&gt; = run(&lt;Command cli&gt;, '1\n')&#10; +          where &lt;Command cli&gt; = make_cli()">def test_first_and_last_numbers():
+&gt;       assert run(make_cli(), "1\n").output.endswith("picked=apple\n")
+E       AssertionError: assert False
+E        +  where False = &lt;built-in method endswith of str object at 0x7f4cdd47c290&gt;('picked=apple\n')
+E        +    where &lt;built-in method endswith of str object at 0x7f4cdd47c290&gt; = ''.endswith
+E        +      where '' = &lt;Result AttributeError('prompt_choice')&gt;.output
+E        +        where &lt;Result AttributeError('prompt_choice')&gt; = run(&lt;Command cli&gt;, '1\n')
+E        +          where &lt;Command cli&gt; = make_cli()
+
+test_outputs.py:34: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_exact_choice_text_is_accepted" time="0.001"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code">def test_exact_choice_text_is_accepted():
+        result = run(make_cli(), "cherry\n")
+    
+&gt;       assert result.exit_code == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code
+
+test_outputs.py:41: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_out_of_range_number_reprompts" time="0.001"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code">def test_out_of_range_number_reprompts():
+        result = run(make_cli(), "7\n0\n1\n")
+    
+&gt;       assert result.exit_code == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code
+
+test_outputs.py:48: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_unknown_text_reprompts" time="0.001"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code">def test_unknown_text_reprompts():
+        result = run(make_cli(), "mango\n2\n")
+    
+&gt;       assert result.exit_code == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code
+
+test_outputs.py:57: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_default_is_shown_and_used_on_empty_input" time="0.001"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code">def test_default_is_shown_and_used_on_empty_input():
+        result = run(make_cli(default="cherry"), "\n")
+    
+&gt;       assert result.exit_code == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code
+
+test_outputs.py:66: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_empty_input_without_default_reprompts" time="0.001"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code">def test_empty_input_without_default_reprompts():
+        result = run(make_cli(), "\n\n2\n")
+    
+&gt;       assert result.exit_code == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code
+
+test_outputs.py:74: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_end_of_input_aborts" time="0.001"><failure message="AssertionError: assert 'Aborted!' in ''&#10; +  where '' = &lt;Result AttributeError('prompt_choice')&gt;.output">def test_end_of_input_aborts():
+        result = run(make_cli(), "")
+    
+        assert result.exit_code == 1
+&gt;       assert "Aborted!" in result.output
+E       AssertionError: assert 'Aborted!' in ''
+E        +  where '' = &lt;Result AttributeError('prompt_choice')&gt;.output
+
+test_outputs.py:83: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_menu_can_go_to_stderr" time="0.001"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code">def test_menu_can_go_to_stderr():
+        @click.command()
+        def cli():
+            click.echo(click.prompt_choice("Pick", ["x", "y"], err=True))
+    
+        result = CliRunner().invoke(cli, [], input="2\n")
+    
+&gt;       assert result.exit_code == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = &lt;Result AttributeError('prompt_choice')&gt;.exit_code
+
+test_outputs.py:94: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_invalid_arguments_are_rejected[choices0-kwargs0-ValueError]" time="0.000"><failure message="AttributeError: prompt_choice">choices = [], kwargs = {}, error = &lt;class 'ValueError'&gt;
+
+    @pytest.mark.parametrize(
+        ("choices", "kwargs", "error"),
+        [
+            ([], {}, ValueError),
+            (["a", "a"], {}, ValueError),
+            (["a", "b"], {"default": "c"}, ValueError),
+            ("ab", {}, TypeError),
+            (["a", 1], {}, TypeError),
+        ],
+    )
+    def test_invalid_arguments_are_rejected(choices, kwargs, error):
+        with pytest.raises(error):
+&gt;           click.prompt_choice("Pick", choices, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'prompt_choice'
+
+    def __getattr__(name: str) -&gt; object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+&gt;       raise AttributeError(name)
+E       AttributeError: prompt_choice
+
+/app/src/click/__init__.py:144: AttributeError</failure></testcase><testcase classname="test_outputs" name="test_invalid_arguments_are_rejected[choices1-kwargs1-ValueError]" time="0.000"><failure message="AttributeError: prompt_choice">choices = ['a', 'a'], kwargs = {}, error = &lt;class 'ValueError'&gt;
+
+    @pytest.mark.parametrize(
+        ("choices", "kwargs", "error"),
+        [
+            ([], {}, ValueError),
+            (["a", "a"], {}, ValueError),
+            (["a", "b"], {"default": "c"}, ValueError),
+            ("ab", {}, TypeError),
+            (["a", 1], {}, TypeError),
+        ],
+    )
+    def test_invalid_arguments_are_rejected(choices, kwargs, error):
+        with pytest.raises(error):
+&gt;           click.prompt_choice("Pick", choices, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'prompt_choice'
+
+    def __getattr__(name: str) -&gt; object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+&gt;       raise AttributeError(name)
+E       AttributeError: prompt_choice
+
+/app/src/click/__init__.py:144: AttributeError</failure></testcase><testcase classname="test_outputs" name="test_invalid_arguments_are_rejected[choices2-kwargs2-ValueError]" time="0.000"><failure message="AttributeError: prompt_choice">choices = ['a', 'b'], kwargs = {'default': 'c'}, error = &lt;class 'ValueError'&gt;
+
+    @pytest.mark.parametrize(
+        ("choices", "kwargs", "error"),
+        [
+            ([], {}, ValueError),
+            (["a", "a"], {}, ValueError),
+            (["a", "b"], {"default": "c"}, ValueError),
+            ("ab", {}, TypeError),
+            (["a", 1], {}, TypeError),
+        ],
+    )
+    def test_invalid_arguments_are_rejected(choices, kwargs, error):
+        with pytest.raises(error):
+&gt;           click.prompt_choice("Pick", choices, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'prompt_choice'
+
+    def __getattr__(name: str) -&gt; object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+&gt;       raise AttributeError(name)
+E       AttributeError: prompt_choice
+
+/app/src/click/__init__.py:144: AttributeError</failure></testcase><testcase classname="test_outputs" name="test_invalid_arguments_are_rejected[ab-kwargs3-TypeError]" time="0.000"><failure message="AttributeError: prompt_choice">choices = 'ab', kwargs = {}, error = &lt;class 'TypeError'&gt;
+
+    @pytest.mark.parametrize(
+        ("choices", "kwargs", "error"),
+        [
+            ([], {}, ValueError),
+            (["a", "a"], {}, ValueError),
+            (["a", "b"], {"default": "c"}, ValueError),
+            ("ab", {}, TypeError),
+            (["a", 1], {}, TypeError),
+        ],
+    )
+    def test_invalid_arguments_are_rejected(choices, kwargs, error):
+        with pytest.raises(error):
+&gt;           click.prompt_choice("Pick", choices, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'prompt_choice'
+
+    def __getattr__(name: str) -&gt; object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+&gt;       raise AttributeError(name)
+E       AttributeError: prompt_choice
+
+/app/src/click/__init__.py:144: AttributeError</failure></testcase><testcase classname="test_outputs" name="test_invalid_arguments_are_rejected[choices4-kwargs4-TypeError]" time="0.000"><failure message="AttributeError: prompt_choice">choices = ['a', 1], kwargs = {}, error = &lt;class 'TypeError'&gt;
+
+    @pytest.mark.parametrize(
+        ("choices", "kwargs", "error"),
+        [
+            ([], {}, ValueError),
+            (["a", "a"], {}, ValueError),
+            (["a", "b"], {"default": "c"}, ValueError),
+            ("ab", {}, TypeError),
+            (["a", 1], {}, TypeError),
+        ],
+    )
+    def test_invalid_arguments_are_rejected(choices, kwargs, error):
+        with pytest.raises(error):
+&gt;           click.prompt_choice("Pick", choices, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'prompt_choice'
+
+    def __getattr__(name: str) -&gt; object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+&gt;       raise AttributeError(name)
+E       AttributeError: prompt_choice
+
+/app/src/click/__init__.py:144: AttributeError</failure></testcase></testsuite></testsuites>
