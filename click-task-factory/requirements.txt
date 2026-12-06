@@ -14,3 +14,4 @@ pytest>=8
 # optional: formatting/lint checks of reference patches (non-blocking if absent)
 ruff>=0.6
 google-genai>=1.21,<4    # official Google Gen AI SDK (Gemini); 1.21 is the first with HttpRetryOptions
+# Ollama (autonomous agent) - httpx is already listed above

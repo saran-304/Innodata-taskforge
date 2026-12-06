@@ -9,6 +9,7 @@ import * as work from "./pages/work.js";
 import * as factory from "./pages/factory.js";
 import * as ai from "./pages/ai.js";
 import * as agent from "./pages/agent.js";
+import * as autonomous from "./pages/autonomous.js";
 import * as reports from "./pages/reports.js";
 import * as settings from "./pages/settings.js";
 
@@ -27,6 +28,7 @@ const ROUTES = [
   ["exports", factory.exportsPage, "Evidence & Exports", "Task factory"],
   ["agents", agent.list, "AI Engineer", "Tools"],
   ["agent", agent.session, null],
+  ["autonomous", (ctx) => (ctx.params[0] ? autonomous.session(ctx) : autonomous.list(ctx)), "Autonomous Agent", "Tools"],
   ["settings", settings.settings, "Settings", "Tools"],
   // reachable from other pages
   ["tasks", work.tasks, null],
@@ -36,7 +38,7 @@ const ROUTES = [
   ["reports", reports.reports, null],
 ];
 const ALIASES = { dashboard: "overview", factory: "library" };
-const ACTIVE = { repo: "repos", ftask: "library", agent: "agents", task: "agents", tasks: "agents", pulls: "agents", ai: "agents", reports: "exports" };
+const ACTIVE = { repo: "repos", ftask: "library", agent: "agents", autonomous: "autonomous", task: "agents", tasks: "agents", pulls: "agents", ai: "agents", reports: "exports" };
 const PUBLIC = { login: auth.login, signup: auth.signup, forgot: auth.forgot, reset: auth.reset };
 
 function parseHash() {

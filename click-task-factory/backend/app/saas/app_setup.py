@@ -17,14 +17,15 @@ STATE: dict = {"settings": None, "worker": None}
 
 def install(app: FastAPI, settings) -> None:
     STATE["settings"] = settings
-    from app.saas import (routes_agent, routes_ai, routes_approvals, routes_auth, routes_devtasks, routes_factory,
-                           routes_github, routes_github_app, routes_repos, routes_tasks, routes_workspaces)
+    from app.saas import (routes_agent, routes_ai, routes_approvals, routes_auth, routes_autonomous,
+                           routes_devtasks, routes_factory, routes_github, routes_github_app, routes_repos,
+                           routes_tasks, routes_workspaces)
 
     for module in (routes_auth, routes_workspaces, routes_repos, routes_github, routes_github_app, routes_tasks,
-                   routes_ai, routes_devtasks, routes_approvals, routes_agent, routes_factory):
+                   routes_ai, routes_devtasks, routes_approvals, routes_agent, routes_factory, routes_autonomous):
         app.include_router(module.router)
     # job handlers register themselves on import
-    from app.saas import agent, factory_gen, repo_jobs  # noqa: F401
+    from app.saas import agent, autonomous_agent, factory_gen, repo_jobs  # noqa: F401
 
     previous = app.router.lifespan_context
 
@@ -57,8 +58,10 @@ def _shutdown() -> None:
     worker = STATE.get("worker")
     if worker:
         worker.stop()
-    from app.saas import gemini
+    from app.saas import gemini, ollama
 
     # Gemini clients still open here belong to a job that did not finish within the worker's stop timeout or to
     # a connection test in flight: close their connection pools; such a request then fails as "client_closed".
     gemini.close_all()
+    # Close any open Ollama sessions
+    # (Ollama sessions are simpler and don't have a central registry like Gemini)
