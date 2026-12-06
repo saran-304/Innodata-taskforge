@@ -17,9 +17,11 @@ STATE: dict = {"settings": None, "worker": None}
 
 def install(app: FastAPI, settings) -> None:
     STATE["settings"] = settings
-    from app.saas import routes_ai, routes_auth, routes_github, routes_repos, routes_tasks, routes_workspaces
+    from app.saas import (routes_ai, routes_approvals, routes_auth, routes_devtasks, routes_github, routes_github_app,
+                           routes_repos, routes_tasks, routes_workspaces)
 
-    for module in (routes_auth, routes_workspaces, routes_repos, routes_github, routes_tasks, routes_ai):
+    for module in (routes_auth, routes_workspaces, routes_repos, routes_github, routes_github_app, routes_tasks,
+                   routes_ai, routes_devtasks, routes_approvals):
         app.include_router(module.router)
     # job handlers register themselves on import
     from app.saas import repo_jobs  # noqa: F401

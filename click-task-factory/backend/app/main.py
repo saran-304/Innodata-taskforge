@@ -233,7 +233,7 @@ def factory_dashboard():
     return FileResponse(FACTORY_ROOT / "frontend" / "index.html")
 
 
-app.mount("/assets", StaticFiles(directory=FACTORY_ROOT / "frontend" / "site" / "assets"), name="assets")
+app.mount("/assets", StaticFiles(directory=FACTORY_ROOT / "frontend" / "site" / "assets", check_dir=False), name="assets")
 
 
 @app.get("/api/health")

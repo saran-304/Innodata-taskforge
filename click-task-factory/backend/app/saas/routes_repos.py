@@ -37,6 +37,7 @@ class ImportIn(BaseModel):
     ref: str = Field(default="", max_length=200)
     source: str = Field(default="url")  # url | github
     private: bool = False
+    installation_id: int | None = None  # a GitHub App installation linked to this workspace
 
 
 class RefIn(BaseModel):
@@ -51,6 +52,7 @@ def repo_payload(r: ConnectedRepository) -> dict:
         "last_fetched_at": r.last_fetched_at.isoformat() if r.last_fetched_at else None,
         "created_at": r.created_at.isoformat() if r.created_at else None,
         "browsable": bool(r.storage_path),
+        "installation_id": r.installation_id,
     }
 
 
@@ -110,8 +112,21 @@ def import_repository(workspace_id: int, body: ImportIn, request: Request, user:
         raise HTTPException(status_code=422, detail=str(exc))
     if body.ref and not (gitsafe.SHA_RE.match(body.ref) or gitsafe.REF_RE.match(body.ref)):
         raise HTTPException(status_code=422, detail="invalid branch or commit")
-    source = "github" if body.source == "github" else "url"
-    if body.private:
+    source = "github" if body.source == "github" or body.installation_id else "url"
+    installation, private = None, body.private
+    if body.installation_id is not None:
+        from app.saas import github_app
+        from app.saas.models import GithubInstallation
+
+        installation = db.get(GithubInstallation, body.installation_id)
+        if installation is None or installation.workspace_id != workspace_id:
+            raise HTTPException(status_code=404, detail="GitHub installation not found in this workspace")
+        try:  # GitHub confirms the installation can read this repository before anything is cloned
+            meta = github_app.repository(db, installation, ref.owner, ref.name)
+        except github_app.GithubAppError as exc:
+            raise HTTPException(status_code=exc.status, detail=str(exc))
+        private = bool(meta.get("private"))
+    elif body.private:
         if source != "github" or db.scalar(select(GithubConnection.id).where(GithubConnection.user_id == user.id)) is None:
             raise HTTPException(status_code=409, detail="connect GitHub (with private-repository access) to import a private repository")
     count = db.scalar(select(func.count()).select_from(ConnectedRepository).where(ConnectedRepository.workspace_id == workspace_id))
@@ -121,7 +136,8 @@ def import_repository(workspace_id: int, body: ImportIn, request: Request, user:
         raise HTTPException(status_code=409, detail=f"{ref.full_name} is already in this workspace")
     repo = ConnectedRepository(
         workspace_id=workspace_id, owner=ref.owner, name=ref.name, full_name=ref.full_name, clone_url=ref.clone_url,
-        visibility="private" if body.private else "public", source=source, status="pending", added_by=user.id)
+        visibility="private" if private else "public", source=source, status="pending", added_by=user.id,
+        installation_id=installation.id if installation else None)
     db.add(repo)
     db.flush()
     job = enqueue(db, "repo.import", {"repository_id": repo.id, "ref": body.ref}, workspace_id=workspace_id, user_id=user.id)
@@ -317,3 +333,20 @@ def symbols(repo_id: int, q: str = "", commit: str = "", user: User = Depends(re
                     if len(out) >= 300:
                         return {"commit": c.sha, "results": out, "truncated": True}
     return {"commit": c.sha, "results": out, "truncated": False}
+
+
+@router.get("/repositories/{repo_id}/compare")
+def compare(repo_id: int, head: str, base: str = "", user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """Diff of one commit (base omitted: against its first parent) or between two commits."""
+    repo = _repo(db, user, repo_id)
+    git_dir = _git_dir(repo)
+    try:
+        head_sha = gitsafe.resolve_commit(git_dir, head)
+        base_sha = gitsafe.resolve_commit(git_dir, base) if base else gitsafe.first_parent(git_dir, head_sha)
+        out = gitsafe.diff(git_dir, base_sha, head_sha)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except gitsafe.GitError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {"base": base_sha, "head": head_sha, "head_info": gitsafe.commit_info(git_dir, head_sha), **out,
+            "untrusted": True}

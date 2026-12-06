@@ -23,6 +23,21 @@ def _int(name: str, default: int) -> int:
         return default
 
 
+def _str(name: str) -> str | None:
+    return (os.environ.get(name) or "").strip() or None
+
+
+def _private_key() -> str | None:
+    """The GitHub App private key is read from a file outside the repository, never from source."""
+    path = _str("GITHUB_APP_PRIVATE_KEY_FILE")
+    if not path:
+        return None
+    try:
+        return Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+
 @dataclass
 class SaasConfig:
     environment: str
@@ -41,6 +56,17 @@ class SaasConfig:
     clone_timeout_s: int
     max_index_file_kb: int
     run_worker_in_process: bool
+    github_app_id: str | None = None
+    github_app_slug: str | None = None
+    github_app_client_id: str | None = None
+    github_app_client_secret: str | None = None
+    github_app_private_key: str | None = None  # PEM text, read from GITHUB_APP_PRIVATE_KEY_FILE
+    github_app_webhook_secret: str | None = None
+
+    @property
+    def github_app_configured(self) -> bool:
+        return bool(self.github_app_id and self.github_app_slug and self.github_app_client_id
+                    and self.github_app_client_secret and self.github_app_private_key)
 
     @property
     def repos_dir(self) -> Path:
@@ -72,6 +98,12 @@ class SaasConfig:
             clone_timeout_s=_int("TASKFORGE_CLONE_TIMEOUT", 600),
             max_index_file_kb=_int("TASKFORGE_MAX_INDEX_FILE_KB", 512),
             run_worker_in_process=_bool("TASKFORGE_INPROCESS_WORKER", True),
+            github_app_id=_str("GITHUB_APP_ID"),
+            github_app_slug=_str("GITHUB_APP_SLUG"),
+            github_app_client_id=_str("GITHUB_APP_CLIENT_ID"),
+            github_app_client_secret=_str("GITHUB_APP_CLIENT_SECRET"),
+            github_app_private_key=_private_key(),
+            github_app_webhook_secret=_str("GITHUB_APP_WEBHOOK_SECRET"),
         )
 
 

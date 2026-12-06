@@ -25,6 +25,23 @@ def upgrade(url: str | None = None, revision: str = "head") -> None:
         if db_path and db_path != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     command.upgrade(alembic_config(url), revision)
+    _check_foreign_keys(url or cfg.CONFIG.database_url)
+
+
+def _check_foreign_keys(url: str) -> None:
+    """After a SQLite migration, fail loudly if any row lost its parent."""
+    if not url.startswith("sqlite"):
+        return
+    from sqlalchemy import create_engine
+
+    eng = create_engine(url)
+    try:
+        with eng.connect() as conn:
+            bad = conn.exec_driver_sql("PRAGMA foreign_key_check").fetchall()
+    finally:
+        eng.dispose()
+    if bad:
+        raise RuntimeError(f"foreign key check failed after migration: {bad[:5]}")
 
 
 def current(url: str | None = None) -> None:

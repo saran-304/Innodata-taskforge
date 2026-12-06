@@ -275,3 +275,31 @@ def grep(git_dir: Path, sha: str, pattern: str, *, regex: bool = False, path_pre
         if len(results) >= max_results:
             break
     return results
+
+
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+def first_parent(git_dir: Path, sha: str) -> str:
+    proc = run_git(["rev-parse", "--verify", "--quiet", "--end-of-options", f"{sha}^1"], git_dir=git_dir, check=False)
+    out = proc.stdout.decode().strip()
+    return out if proc.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", out) else EMPTY_TREE
+
+
+def diff(git_dir: Path, base: str, head: str, max_bytes: int = 1024 * 1024) -> dict:
+    """Changed files and the unified patch between two resolved commits (or the empty tree).
+    External diff drivers and textconv filters are disabled: repository attributes cannot run commands."""
+    for v in (base, head):
+        if not re.fullmatch(r"[0-9a-f]{40}", v):
+            raise ValueError("diff needs resolved commit SHAs")
+    common = ["diff", "--no-ext-diff", "--no-textconv", "--no-color", "-M"]
+    stats = []
+    for line in run_git(common + ["--numstat", "-z", base, head], git_dir=git_dir, timeout=120).stdout.decode(
+            "utf-8", "replace").split("\0"):
+        parts = line.split("\t")
+        if len(parts) >= 3 and parts[2]:
+            stats.append({"path": parts[2], "added": None if parts[0] == "-" else int(parts[0]),
+                          "removed": None if parts[1] == "-" else int(parts[1]), "binary": parts[0] == "-"})
+    patch = run_git(common + [base, head], git_dir=git_dir, timeout=120).stdout
+    return {"files": stats, "patch": patch[:max_bytes].decode("utf-8", "replace"), "truncated": len(patch) > max_bytes,
+            "patch_bytes": len(patch)}

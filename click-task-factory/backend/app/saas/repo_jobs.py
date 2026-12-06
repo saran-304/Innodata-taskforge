@@ -28,8 +28,19 @@ MAX_FILES = int(os.environ.get("TASKFORGE_MAX_INDEX_FILES", "20000"))
 
 
 def repo_token(db, repo: ConnectedRepository) -> str | None:
-    """The importing user's GitHub token, for private repositories only."""
-    if repo.source != "github" or repo.visibility != "private" or not repo.added_by:
+    """Credentials for private repositories only: a GitHub App installation token when the
+    repository came through an installation, otherwise the importing user's OAuth token."""
+    if repo.source != "github" or repo.visibility != "private":
+        return None
+    if repo.installation_id:
+        from app.saas import github_app
+        from app.saas.models import GithubInstallation
+
+        inst = db.get(GithubInstallation, repo.installation_id)
+        if inst is None:
+            raise RuntimeError("the GitHub installation for this repository was unlinked")
+        return github_app.installation_token(db, inst)
+    if not repo.added_by:
         return None
     conn = db.scalar(select(GithubConnection).where(GithubConnection.user_id == repo.added_by))
     return security.decrypt(conn.token_encrypted) if conn else None

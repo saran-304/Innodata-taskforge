@@ -11,6 +11,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from sqlalchemy import (
+    BigInteger,
     JSON,
     Boolean,
     DateTime,
@@ -187,6 +188,8 @@ class ConnectedRepository(Timestamped, Base):
     size_kb: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     added_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     last_fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # set when the repository was imported through a GitHub App installation (0002)
+    installation_id: Mapped[int | None] = mapped_column(ForeignKey("github_installations.id", ondelete="SET NULL"))
 
 
 class RepositoryCommit(Base):
@@ -326,3 +329,92 @@ class ValidationResult(Base):
     valid: Mapped[bool | None] = mapped_column(Boolean)
     regression_no_new_failures: Mapped[bool | None] = mapped_column(Boolean)
     details: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+
+
+# ------------------------------------------------------------------ 0002: GitHub App, development tasks, approvals
+
+
+class GithubInstallation(Timestamped, Base):
+    """A GitHub App installation linked to a workspace by a user who can access it on GitHub."""
+
+    __tablename__ = "github_installations"
+    __table_args__ = (UniqueConstraint("workspace_id", "github_installation_id", name="uq_ws_installation"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False, index=True)
+    github_installation_id: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
+    account_login: Mapped[str] = mapped_column(String(100), nullable=False)
+    account_type: Mapped[str] = mapped_column(String(32), default="User", nullable=False)
+    repository_selection: Mapped[str] = mapped_column(String(16), default="selected", nullable=False)
+    permissions: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="active", nullable=False)  # active | suspended | removed
+    linked_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    token_encrypted: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+DEV_STATUSES = ("backlog", "planned", "ready", "in_progress", "ai_running", "needs_approval", "testing", "review",
+                "completed", "failed", "cancelled")
+DEV_PRIORITIES = ("low", "medium", "high", "urgent")
+
+
+class DevTask(Timestamped, Base):
+    """A development task in the Developer Workspace (distinct from factory benchmark tasks)."""
+
+    __tablename__ = "dev_tasks"
+    __table_args__ = (UniqueConstraint("workspace_id", "number", name="uq_ws_dev_task_number"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False, index=True)
+    repository_id: Mapped[int] = mapped_column(
+        ForeignKey("connected_repositories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    number: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    starting_commit: Mapped[str] = mapped_column(String(40), default="", nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="backlog", nullable=False, index=True)
+    priority: Mapped[str] = mapped_column(String(8), default="medium", nullable=False)
+    labels: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    acceptance_criteria: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    related_files: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    assignee_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    assignee_agent: Mapped[str] = mapped_column(String(40), default="", nullable=False)
+    test_status: Mapped[str] = mapped_column(String(16), default="not_run", nullable=False)
+    source: Mapped[str] = mapped_column(String(16), default="manual", nullable=False)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class DevTaskEvent(Base):
+    __tablename__ = "dev_task_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    task_id: Mapped[int] = mapped_column(ForeignKey("dev_tasks.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    details: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+APPROVAL_ACTIONS = {"create_branch": 3, "push": 3, "open_pr": 4, "update_pr": 4, "merge": 5}
+
+
+class Approval(Base):
+    """A user's approval for one remote write action, bound to a repository, branch and change hash."""
+
+    __tablename__ = "approvals"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False, index=True)
+    repository_id: Mapped[int] = mapped_column(
+        ForeignKey("connected_repositories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    dev_task_id: Mapped[int | None] = mapped_column(ForeignKey("dev_tasks.id", ondelete="CASCADE"))
+    action: Mapped[str] = mapped_column(String(32), nullable=False)
+    level: Mapped[int] = mapped_column(Integer, nullable=False)
+    target_branch: Mapped[str] = mapped_column(String(200), nullable=False)
+    subject_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    scope: Mapped[str] = mapped_column(String(8), default="once", nullable=False)  # once | task
+    status: Mapped[str] = mapped_column(String(12), default="granted", nullable=False)  # granted | used | revoked
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
