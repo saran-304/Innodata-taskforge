@@ -95,6 +95,7 @@ DEVFACTORY browser test (server running with `TASKFORGE_ALLOW_LOCAL_REPOS=1` for
 | [FINAL_REPORT.md](FINAL_REPORT.md) | Hackathon submission report: problem, solution, results, limitations, AI disclosure |
 | [PROJECT_AUDIT.md](PROJECT_AUDIT.md) | Audit of the completed branch before the web-app repair |
 | [AUDIT_REPORT.md](AUDIT_REPORT.md) | Audit of the original project before the first repair |
+| [DEVFACTORY_HANDOVER.md](DEVFACTORY_HANDOVER.md) | Current status of every DEVFACTORY feature, test results, required external actions |
 | [DEVFACTORY_AUDIT_AND_PLAN.md](DEVFACTORY_AUDIT_AND_PLAN.md) | DEVFACTORY Phase 0 audit, gaps and plan |
 | [SECURITY.md](SECURITY.md) | Security controls and where each is tested |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components, Harbor package design, web application, DEVFACTORY platform |
