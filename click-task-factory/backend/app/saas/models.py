@@ -418,3 +418,54 @@ class Approval(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# ------------------------------------------------------------------ AI Software Engineer
+
+AGENT_STAGES = ("new", "analysed", "discovered", "planned", "plan_approved", "implemented", "change_approved",
+                "change_rejected", "committed", "pushed", "pr_opened", "closed")
+
+
+class AgentSession(Timestamped, Base):
+    """One AI Engineer session on one repository at a pinned commit; holds each stage's validated result."""
+
+    __tablename__ = "agent_sessions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False, index=True)
+    repository_id: Mapped[int] = mapped_column(
+        ForeignKey("connected_repositories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    title: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    base_commit: Mapped[str] = mapped_column(String(40), nullable=False)
+    stage: Mapped[str] = mapped_column(String(20), default="new", nullable=False)
+    provider: Mapped[str] = mapped_column(String(32), default="gemini", nullable=False)
+    model: Mapped[str] = mapped_column(String(120), default="", nullable=False)
+    analysis: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    suggestions: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    selected: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    plan: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    dev_task_id: Mapped[int | None] = mapped_column(ForeignKey("dev_tasks.id", ondelete="SET NULL"))
+    branch: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    work_dir: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    change: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)  # diff stat, head commit, summary
+    tests: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)  # the server's own test run
+    review: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)  # advisory AI review
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    tokens_out: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    cancel_requested: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class AgentStep(Base):
+    """Activity history: messages, tool calls and results, test runs, approvals, errors."""
+
+    __tablename__ = "agent_steps"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("agent_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
+    job_id: Mapped[str] = mapped_column(String(32), default="", nullable=False)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)  # message | tool_call | test | approval | error | stage
+    role: Mapped[str] = mapped_column(String(12), default="system", nullable=False)  # user | assistant | tool | system
+    content: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    data: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

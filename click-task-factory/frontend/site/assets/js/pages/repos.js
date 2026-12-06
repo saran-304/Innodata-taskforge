@@ -18,7 +18,7 @@ export function watchJob(jobId, onDone) {
       status.replaceChildren(pill(j.status));
       log.textContent = j.log || "Waiting for a worker…";
       log.scrollTop = log.scrollHeight;
-      if (["succeeded", "failed", "interrupted"].includes(j.status)) { onDone && onDone(j); return; }
+      if (["succeeded", "failed", "interrupted", "cancelled"].includes(j.status)) { onDone && onDone(j); return; }
       await new Promise((r) => setTimeout(r, 1500));
     }
   })();

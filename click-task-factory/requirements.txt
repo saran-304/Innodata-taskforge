@@ -13,3 +13,4 @@ harbor==0.25.*
 pytest>=8
 # optional: formatting/lint checks of reference patches (non-blocking if absent)
 ruff>=0.6
+google-genai>=1.20,<4    # official Google Gen AI SDK (Gemini)

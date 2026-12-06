@@ -89,7 +89,7 @@ def cmd_reset_link(args) -> None:
 
 
 def cmd_worker(args) -> None:
-    from app.saas import jobs, repo_jobs  # noqa: F401  (handlers)
+    from app.saas import agent, jobs, repo_jobs  # noqa: F401  (handlers)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     jobs.recover_stale()

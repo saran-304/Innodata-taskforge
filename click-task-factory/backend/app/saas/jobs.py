@@ -27,6 +27,10 @@ MAX_LOG_CHARS = 200_000
 STALE_AFTER = timedelta(hours=int(os.environ.get("TASKFORGE_JOB_STALE_HOURS", "3")))
 
 Handler = Callable[[Job, Callable[[str], None]], dict]
+
+
+class JobCancelled(Exception):
+    """Raised by a handler that noticed a cancellation request; the job ends as 'cancelled'."""
 HANDLERS: dict[str, Handler] = {}
 
 
@@ -99,6 +103,9 @@ def run_one(job: Job) -> None:
         if fn is None:
             raise RuntimeError(f"no handler for job kind {job.kind}")
         result = fn(job, log) or {}
+    except JobCancelled as exc:
+        status, error = "cancelled", str(exc)[:1000] or "cancelled by user"
+        log(f"cancelled: {error}")
     except Exception as exc:  # recorded on the job, never swallowed
         status, error = "failed", f"{type(exc).__name__}: {exc}"[:1000]
         LOGGER.error("job %s (%s) failed\n%s", job.id, job.kind, traceback.format_exc())
@@ -195,3 +202,15 @@ def drain(max_jobs: int = 50, timeout_s: float = 600) -> int:
         run_one(job)
         done += 1
     return done
+
+
+def cancel_queued(job_id: str) -> bool:
+    """Cancel a job that no worker has claimed yet (atomic with claim())."""
+    db = new_session()
+    try:
+        res = db.execute(update(Job).where(Job.id == job_id, Job.status == "queued")
+                         .values(status="cancelled", error="cancelled by user", finished_at=utcnow()))
+        db.commit()
+        return res.rowcount == 1
+    finally:
+        db.close()

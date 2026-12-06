@@ -125,6 +125,10 @@ Runtime data is in the `devfactory-data` volume (`/data`): the SQLite database (
 
 **First administrator.** Sign up in the browser (`TASKFORGE_ALLOW_SIGNUP=1`, default), or `docker compose exec web python -m app.saas.cli create-admin you@example.com`. Then set `TASKFORGE_ALLOW_SIGNUP=0` if the instance is private. Without SMTP, `python -m app.saas.cli reset-link <email>` prints a password-reset link.
 
+**AI Engineer (Gemini).** Either save a Gemini key per workspace in Settings → AI providers, or set `GEMINI_API_KEY` in `.env` (server key, used when a workspace has none). Then run the connection test there: the AI Engineer starts only after a real request succeeded. Model choice is limited to `GEMINI_ALLOWED_MODELS`. Migration `0003_ai_engineer` adds two tables (`agent_sessions`, `agent_steps`) and changes nothing else; back up the database first, as for every upgrade.
+
+**AI Engineer test sandbox.** Tests of imported repositories run in Docker containers started by the *worker*. The compose `worker` does not mount the Docker socket and has no Docker CLI, so in that setup test steps are reported as **not run** (never as passed). To run tests, run the worker on a host with Docker (`python -m app.saas.cli worker`, see §4), with `DEVFACTORY_SANDBOX_*` settings as needed. Mounting `/var/run/docker.sock` into a container would give it root-equivalent access to the host; do that only on a dedicated machine. Each session's clone is kept under `<data>/agent/<id>/` until the session is closed.
+
 ## 7. GitHub App (private and organisation repositories)
 
 Create the App under *GitHub → Settings → Developer settings → GitHub Apps → New GitHub App* (or under an organisation). Replace `https://devfactory.example.com` with `TASKFORGE_PUBLIC_URL`.

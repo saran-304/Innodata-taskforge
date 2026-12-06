@@ -101,7 +101,8 @@ async function ai(ctx) {
   const stored = Object.fromEntries(p.workspace.map((x) => [x.provider, x]));
   const providerCard = (name) => {
     const row = stored[name];
-    const test = h("button", { class: "btn sm", type: "button", disabled: !row || !admin }, "Run connection test");
+    const gem = name === "gemini" ? p.gemini_server || {} : null;
+    const test = h("button", { class: "btn sm", type: "button", disabled: !(row || gem?.key_present) || !admin }, "Run connection test");
     test.addEventListener("click", () => busy(test, async () => {
       const r = await post(`/workspaces/${ws}/ai/providers/${name}/test`);
       toast(r.connected ? `${name}: connection test passed.` : `${name}: test failed — ${r.last_error || r.result.error_kind || "unknown error"}`, r.connected ? "good" : "bad"); refresh();
@@ -118,8 +119,13 @@ async function ai(ctx) {
         row.last_error ? h("div", { class: "small", style: { color: "var(--bad)" } }, row.last_error) : null) : null,
       admin ? form([
         field(row ? "Replace API key" : "API key", h("input", { type: "password", name: "api_key", required: true, minlength: 10, autocomplete: "off", spellcheck: "false" }), "Stored encrypted on the server; never sent back to the browser."),
-        field("Model (optional)", h("input", { name: "model", value: row?.model || "", placeholder: "provider default" })),
+        gem ? field("Model", h("select", { name: "model" }, (gem.allowed_models || []).map((m) => h("option", { value: m, selected: m === (row?.model || gem.default_model) }, m))),
+          "Only models on the server's allowed list (GEMINI_ALLOWED_MODELS); DEVFACTORY never switches to another model.")
+          : field("Model (optional)", h("input", { name: "model", value: row?.model || "", placeholder: "provider default" })),
       ], "Save key", async (d, f) => { await put(`/workspaces/${ws}/ai/providers/${name}`, d); f.reset(); toast("Key saved. Run the connection test.", "good"); refresh(); }) : null,
+      gem ? h("div", { class: "small faint", style: { margin: "6px 0" } }, "Used by the AI Engineer (AI Agents). ",
+        gem.key_present ? "A server key (GEMINI_API_KEY) is present: you can test without saving a workspace key. " : "No server key is set. ",
+        "Free-tier use depends on the Google Cloud project of the key.") : null,
       h("div", { class: "row", style: { "margin-top": "10px" } }, test, remove));
   };
   return h("div", { class: "stack" },

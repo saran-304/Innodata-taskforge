@@ -47,7 +47,17 @@ Please report a vulnerability privately to the repository owner rather than in a
 ## AI providers
 
 * Keys are stored encrypted per workspace, only admins can set, test or delete them, and only a masked hint is ever returned. A provider is shown as connected only after a real request succeeded.
-* *Planned:* agents will run with typed tools whose permissions are checked on the server; model output can never grant permissions or approve its own work.
+* Gemini keys (workspace key, else the server's `GEMINI_API_KEY`) are passed only to the official SDK in the `x-goog-api-key` header and redacted from every stored message; they are never sent to the browser, written to logs, or passed into sandbox containers. Only models on `GEMINI_ALLOWED_MODELS` are called; there is no fallback to another model, and 429 errors are not retried except a bounded wait for per-minute limits.
+
+## AI Engineer
+
+* The model has no shell. It can call only the typed tools in `app/saas/agent_tools.py`; each checks its own arguments. Automatic function calling is disabled: every call is executed and recorded by the server.
+* Repository content is treated as untrusted data (system instruction plus server-side enforcement); nothing the model reads or writes can change a stage, an approval or a permission. Likely secret files (`.env`, keys, credentials) are never read or sent to Gemini.
+* Writes happen only in the session's own clone (`<data>/agent/<id>/work`) on a `devfactory/ai-…` branch; `.git/`, `.github/workflows/`, symbolic links, secret-looking paths, binary and oversized content are refused. The bare mirror and the default branch are never written.
+* Findings, suggestions and plans are validated: evidence must point to files that exist at the pinned commit, otherwise it is dropped and counted.
+* Tests run in Docker only (`app/saas/sandbox.py`): wheels-only dependency install, then `--network none`, user nobody, read-only root, dropped capabilities, `no-new-privileges`, CPU/memory/pid limits and a timeout. The command is fixed (`python -m pytest` with validated selectors). Results shown are the server's own runs, before and after the change.
+* People decide: plan approval, change approval (bound to the patch SHA-256), local commit, and push / pull request, which also need an approval record bound to repository, branch and commit and the GitHub App's write permission, checked again when the job runs. The AI review is advisory. Nothing is ever merged.
+* One running step per session; cancellation is checked between model turns; per-job turn, tool-call and token limits.
 
 ## Task factory and validation
 
@@ -66,3 +76,5 @@ Please report a vulnerability privately to the repository owner rather than in a
 * No multi-factor authentication or SSO yet.
 * E-mail invitations are not implemented (members must sign up first).
 * Windows and public-host deployments have not been verified.
+* The AI Engineer has been tested end to end only against a simulated Gemini endpoint (real SDK, scripted responses); no real Gemini request was made during development because no key was available there.
+* The test sandbox needs the worker to reach a Docker daemon. Mounting the Docker socket into a container gives it root-equivalent access to the host; prefer running the worker on a dedicated host.

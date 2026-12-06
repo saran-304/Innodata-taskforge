@@ -27,14 +27,14 @@ Statuses: **COMPLETED AND TESTED** · **IMPLEMENTED BUT NOT TESTED** · **PARTIA
 | 9 | Import by URL (public) | COMPLETED AND TESTED | including a real clone of a public GitHub repository (opt-in network test) |
 | 10 | Private import through an installation | COMPLETED AND TESTED (simulated GitHub) | real run needs the App |
 | 11 | Branches, commit pinning, history, diff and compare | COMPLETED AND TESTED | `test_commit_compare`, browser test (History tab) |
-| 12 | GitHub write operations (branch, push, PR, merge) | PLANNED | approval gate exists; write endpoints not built; need App write permissions and your approval |
+| 12 | GitHub write operations (branch, push, PR, merge) | Push of the AI Engineer's branch and pull request creation: IMPLEMENTED AND TESTED (local remote, simulated GitHub API), behind `require_approval`; merge: PLANNED | a real run needs the GitHub App with contents and pull_requests write |
 | 13 | Permission levels 1–5 and approval records (user, workspace, repo, action, branch, hash, scope, expiry; re-checked at execution; never the default branch; never above App permissions) | COMPLETED AND TESTED | `test_approval_gate`, `test_approval_respects_installed_permissions_and_roles` |
 | 14 | Repository intelligence (facts with file:line vs heuristics) | COMPLETED AND TESTED | Overview/Dependencies/Tests/Risks tabs |
 | 15 | Explorer, code search, symbol search | COMPLETED AND TESTED | API tests + browser test |
 | 16 | Task Manager (statuses backlog … cancelled, AC-n criteria, related files checked against the index, comments, activity) | COMPLETED AND TESTED | `test_dev_task_lifecycle_and_rules`, browser test |
-| 17 | AI provider management with real connection test | IMPLEMENTED (Groq, Anthropic); **BLOCKED BY EXTERNAL CONFIGURATION** (no key) | OpenAI, Gemini, OpenRouter: PLANNED |
-| 18 | Repo-aware AI chat with citations, AI agents with typed tools, 20-step implementation workflow | PLANNED | UI shows "non-AI mode" honestly |
-| 19 | Coding Workspace and code review UI for AI changes | PLANNED | diff viewer exists for commits |
+| 17 | AI provider management with real connection test | IMPLEMENTED (Groq, Anthropic, Gemini via `google-genai`); **BLOCKED BY EXTERNAL CONFIGURATION** (no key) | OpenAI, OpenRouter: PLANNED. Gemini errors (quota, rate limit, bad key, unknown model, timeout) tested against a simulated endpoint |
+| 18 | AI Engineer: repo-aware chat, analysis, feature discovery, planning, isolated implementation, sandboxed tests, advisory review, approvals | IMPLEMENTED AND TESTED with a simulated Gemini endpoint; **BLOCKED BY EXTERNAL CONFIGURATION** for real model output (needs a Gemini key) | `test_ai_engineer.py`, `test_gemini_provider.py`, `tests_frontend/ai_engineer_ui.js`; see AI_ENGINEER_PLAN.md §5 |
+| 19 | Code review UI for AI changes | IMPLEMENTED AND TESTED in the AI Engineer session page (diff, static checks, server test runs, advisory review, approve/reject) | the separate "Coding Workspace" page is still PLANNED |
 | 20 | Task Factory on pallets/click (spec, reference, tagged tests, quality gate, diversity, export) | COMPLETED AND TESTED (earlier validated submission) | registered into workspaces read-only |
 | 21 | Task Factory for imported repositories (12–15 candidates, feasibility, novelty, fingerprinting) | PLANNED | needs an AI provider |
 | 22 | Harbor validation | COMPLETED AND TESTED for the 5 Click tasks (NOP 0.0 / Oracle 1.0, run `20261205T142757Z`) | Validation Center shows recorded runs |
@@ -49,8 +49,9 @@ Statuses: **COMPLETED AND TESTED** · **IMPLEMENTED BUT NOT TESTED** · **PARTIA
 
 | Suite | Result |
 |---|---|
-| `pytest tests_pipeline` on SQLite | 129 passed, 1 skipped (Harbor-dependent) |
-| `pytest tests_pipeline` on PostgreSQL 16 (`TASKFORGE_TEST_DATABASE_URL`) | 129 passed, 1 skipped (twice in a row) |
+| `pytest tests_pipeline` on SQLite (after the AI Engineer) | 145 passed, 1 skipped (Harbor-dependent); the AI Engineer workflow test ran real Docker sandboxes |
+| `pytest tests_pipeline` on PostgreSQL 16 (`TASKFORGE_TEST_DATABASE_URL`) | 145 passed, 1 skipped |
+| `tests_frontend/ai_engineer_ui.js` against `tests_frontend/ai_engineer_server.py` (simulated Gemini, everything else real) | 19 checks, 0 failures; server test run shown as passed |
 | `tests_frontend/devfactory_smoke.js` (landing, sign-up, factory registration, `file://` repo import and all repo tabs, dev task, 21 routes × desktop/tablet/phone, sign-out) | 82 checks, 0 failures; no console errors or CSP violations |
 | `tests_frontend/smoke.js` (legacy dashboard at `/factory`) | 32 checks, 0 failures |
 | `ruff --select E9,F` | clean on changed code (2 unused imports remain in untouched pipeline files) |

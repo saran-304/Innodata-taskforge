@@ -14,9 +14,10 @@ DEVFACTORY has two modes:
 | Accounts, sessions, CSRF, workspaces, roles, audit log, jobs (SQLite or PostgreSQL) | Implemented and tested |
 | Public repository import, bare clones, indexing, explorer, search, symbols, history, compare, intelligence | Implemented and tested (including a real clone of a public GitHub repository) |
 | GitHub App: install/link (verified against the user's GitHub access), repository browser, private import, webhook, sync, unlink | Implemented and tested against a simulated GitHub API; **needs a real GitHub App** (DEPLOYMENT.md §7) |
-| Task Manager, approval records and the approval gate (permission levels 1–5) | Implemented and tested; GitHub write operations themselves are **not implemented** |
-| AI provider keys (Groq, Anthropic) with a real connection test | Implemented; **no key was available**, so no real test has passed |
-| AI chat, agents, coding workspace, TaskProof gates, Benchmark Center, invitations, billing | **Not implemented** (shown as planned in the app) |
+| Task Manager, approval records and the approval gate (permission levels 1–5) | Implemented and tested |
+| AI provider keys (Groq, Anthropic, Gemini) with a real connection test | Implemented; **no key was available**, so no real test has passed |
+| **AI Engineer** (AI Agents): Gemini tool-calling agent that analyses a repository, discovers features, plans, implements in an isolated branch, runs the tests in a Docker sandbox, reviews; people approve the plan and the diff, commit, and (approval-gated) push and open a pull request | Implemented and tested end to end against a **simulated Gemini endpoint** (real SDK) with real git, indexing and Docker test runs; needs your Gemini key for real use ([AI_ENGINEER_PLAN.md](AI_ENGINEER_PLAN.md)) |
+| Coding Workspace page, TaskProof gates, Benchmark Center, invitations, billing, merging pull requests | **Not implemented** (shown as planned in the app) |
 | Factory pipeline, Harbor validation, legacy dashboard (`/factory`) | Implemented and validated (results below) |
 
 Open `http://127.0.0.1:8000/` (landing), `/app` (DEVFACTORY) or `/factory` (legacy factory dashboard) after starting the server. Security controls are listed in [SECURITY.md](SECURITY.md).

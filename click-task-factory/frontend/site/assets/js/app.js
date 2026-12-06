@@ -7,6 +7,7 @@ import * as repos from "./pages/repos.js";
 import * as work from "./pages/work.js";
 import * as factory from "./pages/factory.js";
 import * as ai from "./pages/ai.js";
+import * as agent from "./pages/agent.js";
 import * as reports from "./pages/reports.js";
 import * as settings from "./pages/settings.js";
 
@@ -20,8 +21,9 @@ const ROUTES = [
   ["repo", repos.workspace, null],
   ["tasks", work.tasks, "Task Manager", "Workspace"],
   ["task", work.task, null],
-  ["ai", ai.workspace, "AI Workspace", "AI", "needs key"],
-  ["agents", ai.agents, "AI Agents", "AI", "planned"],
+  ["ai", ai.workspace, "AI Workspace", "AI"],
+  ["agents", agent.list, "AI Agents", "AI", "Gemini"],
+  ["agent", agent.session, null],
   ["coding", work.coding, "Coding Workspace", "AI", "planned"],
   ["pulls", work.pulls, "Pull Requests", "AI", "approvals"],
   ["factory", factory.factory, "Task Factory", "Coding Task Factory"],
@@ -99,7 +101,7 @@ async function render() {
   const entry = ROUTES.find((r) => r[0] === route.name) || ROUTES[0];
   const page = h("main", { class: "page", id: "main" }, loading());
   const menu = h("button", { class: "btn sm", type: "button", "aria-controls": "side" }, "Menu");
-  const side = sidebar(entry[0] === "repo" ? "repos" : entry[0] === "task" ? "tasks" : entry[0] === "ftask" ? "factory" : entry[0]);
+  const side = sidebar(entry[0] === "repo" ? "repos" : entry[0] === "task" ? "tasks" : entry[0] === "ftask" ? "factory" : entry[0] === "agent" ? "agents" : entry[0]);
   menu.addEventListener("click", () => side.classList.toggle("open"));
   mount(root, h("div", { class: "shell" }, side, h("div", { class: "main" },
     h("div", { class: "topbar" }, menu, h("b", null, "DEVFACTORY")), page)));

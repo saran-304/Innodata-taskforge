@@ -312,7 +312,7 @@ def test_ai_provider_key_encrypted_and_never_returned(account, monkeypatch):
 
     monkeypatch.setattr(llm, "check_provider", fake_check)
     listed = u.get(f"{V1}/workspaces/{u.ws}/ai/providers").json()
-    assert listed["mode"].startswith("non-ai") and listed["supported"] == ["groq", "anthropic"]
+    assert listed["mode"].startswith("non-ai") and listed["supported"] == ["groq", "anthropic", "gemini"]
     saved = u.put(f"{V1}/workspaces/{u.ws}/ai/providers/groq", json={"api_key": key})
     assert saved.status_code == 200 and key not in saved.text
     assert saved.json()["key_hint"].endswith(key[-4:]) and saved.json()["connected"] is False
