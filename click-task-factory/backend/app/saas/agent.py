@@ -358,7 +358,7 @@ def _task_event(db, s: AgentSession, kind: str, details: dict, user_id: int | No
 @handler("agent.analyse")
 def analyse(job: Job, log) -> dict:
     ctx = Ctx(job, log)
-    ctx.require_stage("new", "analysed", "discovered")
+    ctx.require_stage("new", "environment", "analysed", "discovered")  # "environment": task-factory sessions
     with session_scope() as db:
         base = ctx.base_view(db)
         box = Toolbox(base, base, ctx.summary, log=log)
@@ -554,7 +554,7 @@ def baseline_tests(ctx: Ctx, work: Path, scratch: Path) -> dict:
 
 def _test_summary(r: dict) -> dict:
     return {k: r.get(k) for k in ("status", "exit_code", "counts", "command", "reason", "duration_s", "network",
-                                  "image", "limits", "install", "truncated")} | {"output": (r.get("output") or "")[-20000:]}
+                                  "image", "limits", "install", "truncated", "tests")} | {"output": (r.get("output") or "")[-20000:]}
 
 
 @handler("agent.implement")

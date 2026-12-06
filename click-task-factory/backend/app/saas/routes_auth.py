@@ -14,7 +14,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.saas import config as cfg
-from app.saas import ratelimit, security
+from app.saas import demo, ratelimit, security
 from app.saas.db import get_db
 from app.saas.deps import audit, end_session, optional_user, require_user, start_session
 from app.saas.models import (
@@ -117,14 +117,39 @@ def user_payload(db: Session, user: User) -> dict:
 
 
 @router.get("/config")
-def auth_config():
+def auth_config(request: Request):
     """What the sign-in page needs to know; no secrets."""
     c = cfg.CONFIG
     return {
         "signup_enabled": c.allow_signup,
         "password_reset_email": bool(c.smtp_host),
         "github_oauth_configured": c.github_oauth_configured,
+        "demo_mode": demo.trusted(request)[0],
     }
+
+
+@router.post("/demo", dependencies=[Depends(ratelimit.limit("demo", 30, 300))])
+def demo_login(request: Request, response: Response, db: Session = Depends(get_db)):
+    """Local-only demo sign-in (see app/saas/demo.py). Every other route keeps its normal checks."""
+    if request.headers.get("x-devfactory-demo") != "1":
+        raise HTTPException(status_code=400, detail="missing X-DevFactory-Demo header")
+    ok, why = demo.trusted(request)
+    if not ok:
+        raise HTTPException(status_code=403, detail=why)
+    user = db.scalar(select(User).where(func.lower(User.email) == demo.DEMO_EMAIL))
+    if user is None:
+        # the password is a random secret nobody knows: the demo account cannot sign in with a password
+        user = User(email=demo.DEMO_EMAIL, password_hash=security.hash_password(security.new_token()),
+                    display_name=demo.DEMO_NAME)
+        db.add(user)
+        db.flush()
+        create_workspace(db, user, demo.DEMO_WORKSPACE)
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="the demo account is disabled")
+    start_session(db, user, request, response)
+    audit(db, request, "user.demo_login", user=user, target_type="user", target_id=user.id)
+    db.commit()
+    return user_payload(db, user)
 
 
 @router.post("/signup", dependencies=[Depends(ratelimit.limit("signup", 5, 600))])

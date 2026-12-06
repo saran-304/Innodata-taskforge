@@ -25,7 +25,8 @@ V1 = "/api/v1"
 
 def test_auth_config_reports_unconfigured_features():
     c = TestClient(app).get(f"{V1}/auth/config").json()
-    assert c == {"signup_enabled": True, "password_reset_email": False, "github_oauth_configured": False}
+    assert c == {"signup_enabled": True, "password_reset_email": False, "github_oauth_configured": False,
+                 "demo_mode": False}
 
 
 def test_signup_sets_httponly_session_and_readable_csrf_cookie(account):

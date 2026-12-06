@@ -65,7 +65,7 @@ function makeRepo() {
     await page.fill('input[name=password]', 'Ai-engineer-test-1');
     await page.fill('input[name=workspace_name]', 'AI workspace');
     await page.click('form button[type=submit]');
-    await page.waitForFunction(() => location.hash === '#/dashboard', null, { timeout: 20000 });
+    await page.waitForFunction(() => location.hash === '#/overview', null, { timeout: 20000 });
 
     // AI Agents before Gemini is connected: the page says why nothing can run
     await page.goto(`${base}/app#/agents`);

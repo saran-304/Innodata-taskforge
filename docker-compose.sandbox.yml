@@ -1,0 +1,28 @@
+# OPT-IN: lets the job worker start test-sandbox containers, which generated-task validation needs.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up -d --build
+#
+# What this does: mounts the host's Docker socket into the WORKER container only (the web container,
+# which answers HTTP requests, never gets it; it reads the worker's sandbox status from the shared /data).
+#
+# RISK (read SECURITY.md, "Docker socket"): access to the Docker socket is equivalent to root on the
+# Docker host. Anyone who can run code in the worker container controls the host's Docker daemon.
+# DEVFACTORY never executes imported repository code in the worker itself: tests run only in throw-away
+# sandbox containers (no network, non-root, read-only root filesystem, all capabilities dropped,
+# no-new-privileges, CPU/memory/PID limits, timeout; files go in and out as tar streams, no bind mounts).
+# Use this file only on a machine you control (a developer laptop, a dedicated validation host),
+# never on a shared or internet-facing server.
+#
+# Docker Desktop (Windows / macOS): works as is.
+# Linux: set DOCKER_SOCKET_GID in .env to the socket's group id:  stat -c %g /var/run/docker.sock
+services:
+  worker:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "${DOCKER_SOCKET_GID:-0}"
+    environment:
+      TASKFORGE_ENV: production
+      TASKFORGE_DATA_DIR: /data
+      TASKFORGE_AUTO_MIGRATE: "0"
+      DEVFACTORY_SANDBOX: docker

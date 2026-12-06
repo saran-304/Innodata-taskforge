@@ -161,15 +161,26 @@ def interrupt_own(prefix: str) -> int:
 
 
 class Worker:
-    def __init__(self, name: str = "worker", poll_s: float = 1.0, kinds: set[str] | None = None):
+    def __init__(self, name: str = "worker", poll_s: float = 1.0, kinds: set[str] | None = None,
+                 report_sandbox_s: float | None = None):
         self.id = f"{socket.gethostname()}:{name}:{os.getpid()}:{uuid.uuid4().hex[:6]}"
         self.poll_s = poll_s
         self.kinds = kinds
+        self.report_sandbox_s = report_sandbox_s  # standalone worker: publish its sandbox status this often
+        self._reported = 0.0
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
 
     def loop(self) -> None:
         while not self._stop.is_set():
+            if self.report_sandbox_s and time.monotonic() - self._reported >= self.report_sandbox_s:
+                self._reported = time.monotonic()
+                try:
+                    from app.saas import sandbox
+
+                    sandbox.report_status(self.id)
+                except Exception:  # never stop the worker over a status file
+                    LOGGER.exception("sandbox status report failed")
             try:
                 job = claim(self.id, self.kinds)
             except Exception:  # database briefly unavailable

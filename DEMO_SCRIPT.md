@@ -1,4 +1,22 @@
-# Demo Script (≈ 8 minutes)
+# Demo Script
+
+## Part A: DEVFACTORY web app, judge path (≈ 8 minutes)
+
+Everything shown comes from the server's records: counts from the database, checks from sandbox runs. Nothing is typed in or pre-recorded.
+
+**Before the demo** (5 minutes, once): `.env` with `DEVFACTORY_DEMO_MODE=1`, `DEVFACTORY_DEMO_ALLOW_PRODUCTION=1`, `TASKFORGE_API_TOKEN`, `TASKFORGE_SECRET_KEY`; then `docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up -d --build`. Open http://localhost:8000/app → Settings → AI providers → add the Gemini key → *Test connection*. Optionally import the sample and run the test-environment step once, so the Docker image and the repository's test dependencies are cached.
+
+1. **Product page (30 s).** http://localhost:8000/: what a task contains and how validity is decided. *Open Workspace* signs in as the local demo user (localhost only).
+2. **Overview (30 s).** Real counts, the demo path and readiness: test sandbox (reported by the worker) and Gemini.
+3. **Repositories (1 min).** *Try sample repository* imports pallets/click at a pinned commit: clone and indexing progress; errors are shown as they happen.
+4. **Generate Tasks (3 min).** Start a session at the pinned commit. Step 2 runs the existing suite in the sandbox (no network, non-root, read-only, limits) and becomes the regression set. Step 3 analyses with Gemini (evidence-checked). Step 4 discovers candidates, each citing real files; mention that near-duplicates are dropped and that a person can add their own. Select 2–3 and generate. While it runs, the activity log shows each sandbox run as it happens.
+5. **Task detail (2 min).** Problem, requirements, acceptance criteria mapped to tests, and the 7 checks with evidence: NOP (feature tests fail before), Oracle (pass with the reference), regression, repeat run, wrong-solution probes, duplicate check. Open a sandbox run's log. If a task needed a repair round, show the rejected first attempt in *Validation history*: that is a real failed run, kept as evidence. *Re-run validation* repeats every check from the stored sources on a fresh copy of the commit.
+6. **Task Library and Validation (30 s).** Search and filters; every sandbox run in the workspace with its evidence file.
+7. **Evidence & Exports (30 s).** Download a Harbor package (`.zip`), JSON and Markdown evidence, or everything at once.
+
+If Gemini is not configured or out of quota, the UI says so and nothing is invented: show steps 1–3 and the built-in Click tasks (*Task Library → Register built-in Click tasks*) with their recorded Harbor runs instead.
+
+## Part B: TaskForge pipeline on Click, command line (≈ 8 minutes)
 
 Everything shown is produced live or read from files the pipeline wrote; no number is typed in.
 

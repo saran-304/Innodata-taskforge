@@ -119,7 +119,7 @@ TASKFORGE_API_TOKEN=<token> scripts/start.sh 8001     # worker API on 127.0.0.1:
 | `worker` | `python -m app.saas.cli worker` | Clones and indexes repositories. Starts only after `web` is healthy (migrations done). Several workers may run; jobs are claimed atomically. |
 | `postgres` (profile `postgres`) | PostgreSQL 16 | Optional. Set `POSTGRES_PASSWORD` and `DATABASE_URL=postgresql+psycopg://devfactory:<password>@postgres:5432/devfactory` in `.env`, then `docker compose --profile postgres up -d --build`. |
 
-Runtime data is in the `devfactory-data` volume (`/data`): the SQLite database (when Postgres is not used) and the bare repository clones. Neither container mounts the Docker socket; imported repository code is never run.
+Runtime data is in the `devfactory-data` volume (`/data`): the SQLite database (when Postgres is not used), the bare repository clones, and the task factory's work (`/data/factory/<session>/tasks/<slug>/`: sources, evidence, Harbor package). In the default stack neither container mounts the Docker socket, so imported repository code is never run and task validation is unavailable (the Overview says so). For local validation add the opt-in override (below).
 
 **Migrations.** They are additive and tested on a populated database (rows preserved, foreign-key check empty, downgrade and upgrade). To run them by hand: `docker compose run --rm web python -m app.saas.cli migrate`. **Back up the database before upgrading.**
 
@@ -127,7 +127,14 @@ Runtime data is in the `devfactory-data` volume (`/data`): the SQLite database (
 
 **AI Engineer (Gemini).** Either save a Gemini key per workspace in Settings → AI providers, or set `GEMINI_API_KEY` in `.env` (server key, used when a workspace has none). Then run the connection test there: the AI Engineer starts only after a real request succeeded. Model choice is limited to `GEMINI_ALLOWED_MODELS`. Migration `0003_ai_engineer` adds two tables (`agent_sessions`, `agent_steps`) and changes nothing else; back up the database first, as for every upgrade.
 
-**AI Engineer test sandbox.** Tests of imported repositories run in Docker containers started by the *worker*. The compose `worker` does not mount the Docker socket and has no Docker CLI, so in that setup test steps are reported as **not run** (never as passed). To run tests, run the worker on a host with Docker (`python -m app.saas.cli worker`, see §4), with `DEVFACTORY_SANDBOX_*` settings as needed. Mounting `/var/run/docker.sock` into a container would give it root-equivalent access to the host; do that only on a dedicated machine. Each session's clone is kept under `<data>/agent/<id>/` until the session is closed.
+**Test sandbox (task factory and AI Engineer).** Tests of imported repositories run in Docker containers started by the *worker* (`app/saas/sandbox.py`; files are streamed in and out as tar, so it works from inside a container without bind mounts). The image contains the Docker CLI only. Two ways to give the worker a daemon:
+
+* **Local / judging machine:** `docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up -d --build`. The override mounts `/var/run/docker.sock` into the **worker only** and adds the socket's group (`DOCKER_SOCKET_GID`, Linux). That is root-equivalent access to the Docker host: only on a machine you control (SECURITY.md, "Docker socket").
+* **Server:** run the worker on a dedicated Docker host (`python -m app.saas.cli worker`, see §4), with `DEVFACTORY_SANDBOX_*` settings as needed.
+
+The standalone worker writes its sandbox status to `<data>/worker-sandbox.json` every 30 s; the web process (which has no Docker) uses it for the Overview and to refuse validation requests while no worker with Docker has reported in the last 2 minutes. Without a sandbox, validation is refused or reported as **not run**, never as passed. Each AI Engineer session's clone is kept under `<data>/agent/<id>/` until the session is closed.
+
+**Local demo mode.** `DEVFACTORY_DEMO_MODE=1` plus `DEVFACTORY_DEMO_ALLOW_PRODUCTION=1` (the stack runs in production mode) lets a visitor on the same machine open `/app` as a demo user. It answers only requests addressed to localhost from a local address without proxy headers. **Never set it on a deployment reachable from other machines**, and never put a reverse proxy in front of an instance that has it on (SECURITY.md, "Local demo mode").
 
 ## 7. GitHub App (private and organisation repositories)
 

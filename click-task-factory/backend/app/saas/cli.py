@@ -89,11 +89,11 @@ def cmd_reset_link(args) -> None:
 
 
 def cmd_worker(args) -> None:
-    from app.saas import agent, jobs, repo_jobs  # noqa: F401  (handlers)
+    from app.saas import agent, factory_gen, jobs, repo_jobs  # noqa: F401  (handlers)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     jobs.recover_stale()
-    worker = jobs.Worker(name="cli", poll_s=args.poll)
+    worker = jobs.Worker(name="cli", poll_s=args.poll, report_sandbox_s=30)
     signal.signal(signal.SIGTERM, lambda *_: worker._stop.set())
     print(f"worker {worker.id} polling every {args.poll}s (Ctrl+C to stop)")
     try:

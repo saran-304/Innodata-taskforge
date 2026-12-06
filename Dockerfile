@@ -6,10 +6,13 @@
 # Database migrations run on start (TASKFORGE_AUTO_MIGRATE=1, additive Alembic migrations).
 # Runtime data (SQLite database, bare repository clones) lives in TASKFORGE_DATA_DIR=/data.
 #
-# This image serves the dashboard, the API and the recorded pipeline/Harbor
-# evidence. It does not contain Docker or Harbor, so the build and validate
-# actions report a clear error here; run those on a validation worker host
-# (see DEPLOYMENT.md).
+# The image contains the Docker CLI (client only, no daemon). It can start test
+# sandboxes only when a Docker daemon is reachable, which the default Compose
+# stack does NOT provide: generated-task validation needs the opt-in
+# docker-compose.sandbox.yml (see INSTALLATION_GUIDE.md and SECURITY.md).
+# Harbor is not included; the legacy Harbor actions run on a validation host.
+FROM docker:28-cli@sha256:625d9431a9f54c5a2bc90f24f0e1c3d55b1349fd857dd85035f98c2c9acbdd4d AS dockercli
+
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -18,10 +21,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TASKFORGE_DATA_DIR=/data \
     PORT=8000
 
-# git is needed for bare clones of imported repositories (repository code is never executed).
+# git is needed for bare clones of imported repositories (repository code is never executed here:
+# tests of imported code run only inside sandbox containers started through the Docker CLI).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git \
  && rm -rf /var/lib/apt/lists/*
+COPY --from=dockercli /usr/local/bin/docker /usr/local/bin/docker
 
 WORKDIR /srv/taskforge/click-task-factory
 COPY click-task-factory/requirements-web.txt ./

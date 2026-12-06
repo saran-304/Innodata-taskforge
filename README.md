@@ -1,28 +1,51 @@
-# DEVFACTORY — AI developer platform and coding task factory
+# DEVFACTORY — AI-Powered Coding Task Factory
 
-Innodata AI Hackathon 2026, Track 1 (Problem Statement 1) · Team VISION X. Built on the TaskForge pipeline.
+Innodata AI Hackathon 2026, Track 1 (Problem Statement 1: Coding Task Factory) · Team VISION X. Built on the TaskForge pipeline.
 
-DEVFACTORY has two modes:
+**Turn real software repositories into validated coding challenges for evaluating AI coding systems.**
 
-- **Developer Workspace.** Import repositories (public by URL, or private ones through a GitHub App you install), explore and search them at any commit, read repository intelligence where every fact cites `file:line`, plan development tasks with acceptance criteria, and approve remote writes through a recorded permission gate.
-- **Coding Task Factory.** TaskForge turns a real repository into validated, Harbor-ready feature-development tasks. It works on **pallets/click** at baseline commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (Click 8.5.1). The results are below.
+DEVFACTORY imports a repository, pins a commit, runs its existing test suite in an isolated Docker sandbox, and generates tasks. Each task comes with a requirement-level specification, a reference implementation in the repository's own code, new feature tests, the repository's regression tests, the exact starting commit and the server's validation evidence. An AI model (Gemini) proposes; **the server decides**. A task is valid only when DEVFACTORY's own sandbox runs show that:
 
-### What works today
-
-| Area | State |
+| Check | Rule |
 |---|---|
-| Accounts, sessions, CSRF, workspaces, roles, audit log, jobs (SQLite or PostgreSQL) | Implemented and tested |
-| Public repository import, bare clones, indexing, explorer, search, symbols, history, compare, intelligence | Implemented and tested (including a real clone of a public GitHub repository) |
-| GitHub App: install/link (verified against the user's GitHub access), repository browser, private import, webhook, sync, unlink | Implemented and tested against a simulated GitHub API; **needs a real GitHub App** (DEPLOYMENT.md §7) |
-| Task Manager, approval records and the approval gate (permission levels 1–5) | Implemented and tested |
-| AI provider keys (Groq, Anthropic, Gemini) with a real connection test | Implemented; **no key was available**, so no real test has passed |
-| **AI Engineer** (AI Agents): Gemini tool-calling agent that analyses a repository, discovers features, plans, implements in an isolated branch, runs the tests in a Docker sandbox, reviews; people approve the plan and the diff, commit, and (approval-gated) push and open a pull request | Implemented and tested end to end against a **simulated Gemini endpoint** (real SDK) with real git, indexing and Docker test runs; needs your Gemini key for real use ([AI_ENGINEER_PLAN.md](AI_ENGINEER_PLAN.md)) |
-| Coding Workspace page, TaskProof gates, Benchmark Center, invitations, billing, merging pull requests | **Not implemented** (shown as planned in the app) |
-| Factory pipeline, Harbor validation, legacy dashboard (`/factory`) | Implemented and validated (results below) |
+| Static | files, syntax, complete spec, every acceptance criterion mapped to existing feature tests (≥ 3 tests) |
+| NOP | the feature tests fail on the starting commit |
+| Oracle | the feature tests pass with the reference |
+| Regression | every test that passed at the starting commit still passes |
+| Repeat run | the feature tests pass again (determinism) |
+| Wrong solutions | partial reverts of the reference (file- and region-level) are rejected |
+| Near-duplicate | not too similar to another task in the workspace |
 
-Open `http://127.0.0.1:8000/` (landing), `/app` (DEVFACTORY) or `/factory` (legacy factory dashboard) after starting the server. Security controls are listed in [SECURITY.md](SECURITY.md).
+Failed tasks get one repair round with the server's report; the rejected attempt stays in the evidence. Every task exports as a Harbor package (`task.toml`, `instruction.md`, `environment/Dockerfile`, `tests/test.sh`, `tests/test_outputs.py`, `solution/solve.sh`, `README.md`) plus JSON and Markdown evidence. A generated package was checked with Harbor 0.25: lint passes, NOP 0.0, Oracle 1.0.
 
-## Results
+### Judge path
+
+1. `docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up -d --build`, with `DEVFACTORY_DEMO_MODE=1` and `DEVFACTORY_DEMO_ALLOW_PRODUCTION=1` in `.env` (localhost only; see [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md#hackathon-demo-with-docker-compose-windows-macos-linux) and [SECURITY.md](SECURITY.md)).
+2. http://localhost:8000/ → **Try Sample Repository** (pallets/click, pinned) or **Open Workspace**.
+3. Settings → AI providers: add a Gemini key and test the connection.
+4. **Generate Tasks**: test environment → analyse → discover → select → generate.
+5. **Task Library** / **Validation**: every check, every sandbox run and its log. **Evidence & Exports**: packages, JSON, Markdown.
+
+### Status
+
+| Area | Status |
+|---|---|
+| Repository import (public URL), indexing, explorer, search | Working; tested, including a real public clone |
+| Generate Tasks: baseline, analysis, discovery, generation, validation, repair, re-validation, packages, exports | Working, for **Python repositories with pytest**; tested end to end with real sandbox runs and a **simulated Gemini endpoint** (real SDK). Needs your Gemini key for real output: no real Gemini request was made during development |
+| Docker Compose with the sandbox override | Image, worker Docker access and a sandbox run from the worker verified in a Linux container; **not yet run on Docker Desktop for Windows** |
+| Local demo mode | Working; tested (refused for proxied, non-local and cross-site requests) |
+| Private repositories via GitHub App | Implemented, tested against a simulated GitHub API; needs a real GitHub App |
+| AI Engineer (secondary tool: plan, implement, test, review development changes with approvals) | Working against a simulated Gemini endpoint |
+| Built-in Click factory (5 Harbor tasks, recorded NOP/Oracle runs) | Working; results below |
+| Other languages than Python, Benchmark Center, billing | Not implemented |
+
+Open `http://127.0.0.1:8000/` (product page), `/app` (DEVFACTORY) or `/factory` (legacy Click factory dashboard). Security controls: [SECURITY.md](SECURITY.md). Audit and status of this upgrade: [docs/DEVFACTORY_HACKATHON_AUDIT.md](docs/DEVFACTORY_HACKATHON_AUDIT.md).
+
+## Built-in Click factory
+
+The original TaskForge pipeline turns **pallets/click** at baseline commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (Click 8.5.1) into five Harbor tasks. Its tasks and recorded Harbor runs can be registered read-only in the Task Library.
+
+### Results
 
 The final numbers, run IDs and evidence paths are in [VALIDATION_REPORT.md](VALIDATION_REPORT.md) and [FINAL_REPORT.md](FINAL_REPORT.md). Everything comes from Harbor's own `result.json`, `reward.txt` and `grading.json` files, not from this README.
 
@@ -41,7 +64,7 @@ Each task is a Harbor v0.25 package (`click-task-factory/harbor-tasks/<task>/`) 
 
 A sixth package, `click-custom-help-sections`, is **rejected** by the quality gate and is not part of the submission.
 
-## Pipeline
+### Pipeline
 
 ```
 Analyze ─► Discover ─► Build (reference · package · classify · quality gate) ─► Diversity ─► Validate (Harbor) ─► Export
@@ -59,9 +82,9 @@ Analyze ─► Discover ─► Build (reference · package · classify · qualit
 | H Analytics | dashboard and `/api/*` |
 | I Export | `submission/` and `submission.zip`, with per-file SHA-256 and a credential scan |
 
-## Web application
+### Legacy factory dashboard (`/factory`)
 
-The FastAPI backend and a responsive dashboard (desktop, tablet and phone) provide 10 pages:
+The legacy dashboard (desktop, tablet and phone) runs the Click pipeline stages on 10 pages:
 
 | Page | What it shows or does |
 |---|---|
@@ -84,7 +107,11 @@ scripts/setup.sh && scripts/start.sh          # http://127.0.0.1:8000
 scripts/test.sh                               # factory, API and security tests
 ```
 
-DEVFACTORY browser test (server running with `TASKFORGE_ALLOW_LOCAL_REPOS=1` for the optional `file://` repository): `node tests_frontend/devfactory_smoke.js http://127.0.0.1:8000 [screenshots-dir] [file:///path/to/git/repo]`.
+Browser tests (Node.js + Playwright):
+
+- Judge path, against the test-only server with a simulated Gemini endpoint and real sandbox runs: `DEVFACTORY_DEMO_MODE=1 python tests_frontend/ai_engineer_server.py 8765`, then `node tests_frontend/factory_ui.js http://127.0.0.1:8765`.
+- AI Engineer: `node tests_frontend/ai_engineer_ui.js http://127.0.0.1:8765` (server started without demo mode).
+- Whole app (server running with `TASKFORGE_ALLOW_LOCAL_REPOS=1` for the optional `file://` repository): `node tests_frontend/devfactory_smoke.js http://127.0.0.1:8000 [screenshots-dir] [file:///path/to/git/repo]`.
 
 - **Windows:** use `scripts\setup.ps1`, `scripts\start.ps1` and `scripts\test.ps1`. These have not been verified on Windows; see [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md).
 - **Deployment:** see [DEPLOYMENT.md](DEPLOYMENT.md). It covers the container for the web tier and a Docker host for Harbor validation. The app is not publicly deployed yet.
@@ -111,7 +138,8 @@ DEVFACTORY browser test (server running with `TASKFORGE_ALLOW_LOCAL_REPOS=1` for
 ## Models and tools
 
 - **Groq `openai/gpt-oss-120b`** produced the stored AI discovery batches, before the audit. Live AI discovery is implemented but has not been run successfully, because no key was available.
-- **Claude Code (Anthropic)** did the audit and wrote the pipeline code, the web application and the documentation. It also re-authored the reference implementations and tests for 4 of the 5 tasks.
+- **Claude Code (Anthropic)** did the audit and wrote the pipeline code, the web application (including task generation) and the documentation. It also re-authored the reference implementations and tests for 4 of the 5 Click tasks.
+- **Google Gemini** (your key) writes generated tasks' specifications, references and feature tests at run time; the server validates them. The landing-page screenshot comes from the browser test, where Gemini's replies are simulated and the validation runs are real.
 - **Harbor 0.25.0, Docker and pytest** produced every reward reported here.
 
 The full declaration is in [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md#models-and-tools-declaration).

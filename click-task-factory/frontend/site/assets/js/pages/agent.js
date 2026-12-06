@@ -59,7 +59,7 @@ export async function list({ ws, go }) {
     });
   });
   return h("div", { class: "stack" },
-    h("div", { class: "page-h" }, h("div", null, h("h1", null, "AI Agents · AI Engineer"),
+    h("div", { class: "page-h" }, h("div", null, h("h1", null, "AI Engineer"),
       h("div", { class: "sub" }, "Analyses a repository, proposes features, plans, writes code in an isolated branch and runs the tests. People approve every step that reaches the repository."))),
     providerCard(st),
     card("New AI Engineer session", form),
@@ -89,7 +89,7 @@ export async function session(ctx) {
   const ready = st.provider.ready;
 
   const header = h("div", { class: "page-h" }, h("div", null,
-    h("div", { class: "crumbs small" }, h("a", { href: "#/agents" }, "AI Agents"), " / ", `session #${s.id}`),
+    h("div", { class: "crumbs small" }, h("a", { href: "#/agents" }, "AI Engineer"), " / ", `session #${s.id}`),
     h("h1", null, s.title),
     h("div", { class: "sub" }, s.repository, " @ ", h("span", { class: "mono" }, short(s.base_commit)), " · ", pill(s.stage, stageTone(s.stage)),
       s.branch ? [" · branch ", h("span", { class: "mono" }, s.branch)] : null,

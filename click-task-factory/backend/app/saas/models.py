@@ -437,6 +437,9 @@ class AgentSession(Timestamped, Base):
     )
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     title: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    # "engineer": AI Engineer development session; "factory": task-generation session (0004)
+    purpose: Mapped[str] = mapped_column(String(16), default="engineer", server_default="engineer", nullable=False,
+                                         index=True)
     base_commit: Mapped[str] = mapped_column(String(40), nullable=False)
     stage: Mapped[str] = mapped_column(String(20), default="new", nullable=False)
     provider: Mapped[str] = mapped_column(String(32), default="gemini", nullable=False)

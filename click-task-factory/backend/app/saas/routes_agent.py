@@ -69,7 +69,7 @@ class ChangeApproveIn(BaseModel):
 
 def _session(db: Session, user: User, session_id: int) -> AgentSession:
     s = db.get(AgentSession, session_id)
-    if s is None:
+    if s is None or s.purpose != "engineer":  # task-factory sessions have their own routes (routes_factory)
         raise HTTPException(status_code=404, detail="agent session not found")
     require_role(db, user, s.workspace_id, "member")
     return s
@@ -124,7 +124,7 @@ def _step(db: Session, s: AgentSession, user: User, kind: str, content: str, dat
 @router.get("/workspaces/{workspace_id}/agent/status")
 def status(workspace_id: int, user: User = Depends(require_user), db: Session = Depends(get_db)):
     require_role(db, user, workspace_id)
-    ok, why = sandbox.available()
+    ok, why = sandbox.status()
     return {"provider": agent.provider_status(db, workspace_id),
             "sandbox": {"available": ok, "detail": why, "image": sandbox.image(), "supports": ["python/pytest"]},
             "git_available": shutil.which("git") is not None}
@@ -133,7 +133,8 @@ def status(workspace_id: int, user: User = Depends(require_user), db: Session = 
 @router.get("/workspaces/{workspace_id}/agent/sessions")
 def list_sessions(workspace_id: int, user: User = Depends(require_user), db: Session = Depends(get_db)):
     require_role(db, user, workspace_id)
-    rows = db.scalars(select(AgentSession).where(AgentSession.workspace_id == workspace_id)
+    rows = db.scalars(select(AgentSession).where(AgentSession.workspace_id == workspace_id,
+                                                 AgentSession.purpose == "engineer")
                       .order_by(AgentSession.updated_at.desc()).limit(200)).all()
     return {"sessions": [session_payload(db, s) for s in rows]}
 

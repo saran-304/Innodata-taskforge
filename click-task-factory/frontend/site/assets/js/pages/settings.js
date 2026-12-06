@@ -1,13 +1,13 @@
 import { get, post, patch, put, del } from "../api.js";
 import { h, card, table, pill, ago, fmtDate, notice, pad, busy, toast, field, formData, confirmDialog, empty } from "../ui.js";
 
-const TABS = [["profile", "Profile"], ["security", "Sessions & password"], ["github", "GitHub"], ["ai", "AI providers"], ["workspace", "Workspace & members"], ["plan", "Plan"]];
+const TABS = [["profile", "Profile"], ["security", "Sessions & password"], ["github", "GitHub"], ["ai", "AI providers"], ["workspace", "Workspace & members"]];
 
 export async function settings(ctx) {
   const tab = ctx.params[0] || "profile";
   const nav = h("div", { class: "tabs", role: "tablist" }, TABS.map(([k, label]) =>
     h("a", { href: `#/settings/${k}`, role: "tab", class: k === tab ? "active" : null, "aria-selected": k === tab ? "true" : "false" }, label)));
-  const body = await ({ profile, security, github, ai, workspace, plan }[tab] || profile)(ctx);
+  const body = await ({ profile, security, github, ai, workspace }[tab] || profile)(ctx);
   return h("div", { class: "stack" }, h("div", { class: "page-h" }, h("div", null, h("h1", null, "Settings"))), nav, body);
 }
 
@@ -172,13 +172,4 @@ async function workspace(ctx) {
     h("p", { class: "small faint", style: { "margin-top": "8px" } }, "E-mail invitations are not implemented: the person signs up first, then an admin adds them here."))) : null,
     card("Create another workspace", pad(form([field("Workspace name", h("input", { name: "name", required: true, maxlength: 80 }))], "Create workspace",
       async (d) => { const n = await post("/workspaces", d); localStorage.setItem("df-ws", n.id); await reloadMe(); toast(`Workspace ${n.name} created.`, "good"); location.hash = "#/dashboard"; location.reload(); }))));
-}
-
-async function plan({ ws }) {
-  const u = await get(`/workspaces/${ws}/usage`);
-  return h("div", { class: "stack" },
-    notice("warn", "Billing is not implemented.", "Plans are planned tiers that set usage limits; there is no payment processing and no paid subscription."),
-    card(`Current plan: ${u.plan}`, table([{ label: "Limit", key: "k" }, { label: "Value", num: true, key: "v" }],
-      Object.entries(u.limits).map(([k, v]) => ({ k: k.replace(/_/g, " "), v: String(v) })))),
-    h("p", { class: "small faint" }, "Usage details are in ", h("a", { href: "#/reports/usage" }, "Reports → Usage"), "."));
 }

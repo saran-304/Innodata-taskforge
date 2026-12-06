@@ -28,9 +28,24 @@ export function watchJob(jobId, onDone) {
 
 // ------------------------------------------------------------------ repository list + import
 
-export async function list({ ws, go }) {
+// The sample: a real public repository at a pinned commit (the same commit the built-in Click tasks use).
+export const SAMPLE = { url: "https://github.com/pallets/click", ref: "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1", name: "pallets/click" };
+
+export async function list({ ws, go, query }) {
   const [repos, installs] = await Promise.all([get(`/workspaces/${ws}/repositories`), get(`/workspaces/${ws}/github/installations`)]);
   const progress = h("div");
+  const sampleRepo = repos.find((r) => r.full_name === SAMPLE.name && r.source !== "builtin");
+  const sampleBtn = h("button", { class: `btn ${query.sample ? "primary" : ""}`, type: "button" }, `Import ${SAMPLE.name} at ${SAMPLE.ref.slice(0, 7)}`);
+  sampleBtn.addEventListener("click", () => busy(sampleBtn, async () => {
+    const r = await post(`/workspaces/${ws}/repositories`, { url: SAMPLE.url, ref: SAMPLE.ref });
+    mount(progress, watchJob(r.job.id, (j) => { if (j.status === "succeeded") { toast(`${r.repository.full_name} imported and indexed.`, "good"); go(`generate?repo=${r.repository.id}`); } }));
+  }));
+  const sample = card("Sample repository", pad(h("div", { class: "stack" },
+    h("p", { class: "muted" }, "pallets/click is a real, widely used Python CLI library with a large pytest suite. The sample pins it to commit ",
+      h("span", { class: "mono" }, SAMPLE.ref.slice(0, 12)), " so every run starts from the same code. Importing needs network access to github.com."),
+    sampleRepo ? h("div", { class: "row" }, pill(sampleRepo.status), h("span", null, "Already in this workspace."),
+      h("a", { class: "btn primary", href: `#/generate?repo=${sampleRepo.id}` }, "Generate tasks from it"), h("a", { class: "btn", href: `#/repo/${sampleRepo.id}` }, "Explore"))
+      : h("div", { class: "row" }, sampleBtn))));
   const url = h("input", { name: "url", placeholder: "https://github.com/owner/repository", required: true, class: "grow", "aria-label": "Repository URL" });
   const ref = h("input", { name: "ref", placeholder: "branch or commit (optional)", "aria-label": "Branch or commit" });
   const btn = h("button", { class: "btn primary", type: "submit" }, "Import");
@@ -45,10 +60,12 @@ export async function list({ ws, go }) {
   const active = installs.filter((i) => i.status === "active");
   return h("div", { class: "stack" },
     h("div", { class: "page-h" }, h("div", null, h("h1", null, "Repositories"),
-      h("div", { class: "sub" }, "Repositories are stored as bare clones: no checkout, and no repository code is ever run on the server."))),
+      h("div", { class: "sub" }, "Import and index the repositories tasks are generated from. Stored as bare clones: repository code never runs on the server itself, only in the test sandbox."))),
+    query.sample ? sample : null,
     card("Import a public repository by URL", pad(form,
       h("p", { class: "small faint", style: { "margin-top": "8px" } }, "Read-only. Only https://github.com/<owner>/<repo> URLs are accepted. Private repositories need a GitHub App installation (below)."),
       progress)),
+    query.sample ? null : sample,
     card("Authorised repositories (GitHub App)", active.length
       ? pad(h("div", { class: "stack" }, active.map((i) => installationBrowser(ws, i, go))))
       : pad(empty("No GitHub App installation linked", installs.length ? "Linked installations are suspended or removed; see Settings → GitHub." : "Install or link the DEVFACTORY GitHub App to browse the repositories you authorised, including private and organisation repositories.",
@@ -60,7 +77,7 @@ export async function list({ ws, go }) {
       { label: "Branch", render: (r) => r.default_branch || "—" },
       { label: "Latest index", render: (r) => r.latest_index ? h("span", null, pill(r.latest_index.status), " ", h("span", { class: "mono faint" }, short(r.latest_index.commit))) : "—" },
       { label: "Size", num: true, render: (r) => r.size_kb ? bytes(r.size_kb * 1024) : "—" },
-    ], repos, { onRow: (r) => go(r.source === "builtin" ? "factory" : `repo/${r.id}`), emptyText: "No repositories yet." })));
+    ], repos, { onRow: (r) => go(r.source === "builtin" ? "library" : `repo/${r.id}`), emptyText: "No repositories yet." })));
 }
 
 function installationBrowser(ws, inst, go) {

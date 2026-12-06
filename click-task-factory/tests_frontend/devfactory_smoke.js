@@ -10,9 +10,9 @@ const fs = require('fs');
 const base = process.argv[2] || 'http://127.0.0.1:8000';
 const shots = process.argv[3] || '';
 const repoUrl = process.argv[4] || '';
-const ROUTES = ['dashboard', 'repos', 'tasks', 'ai', 'agents', 'coding', 'pulls', 'factory', 'taskproof', 'validation',
-  'benchmarks', 'reports/jobs', 'reports/audit', 'reports/usage', 'reports/exports', 'settings/profile', 'settings/security',
-  'settings/github', 'settings/ai', 'settings/workspace', 'settings/plan'];
+const ROUTES = ['overview', 'repos', 'generate', 'library', 'validation', 'exports', 'agents', 'tasks', 'ai', 'pulls',
+  'reports/jobs', 'reports/audit', 'reports/usage', 'settings/profile', 'settings/security',
+  'settings/github', 'settings/ai', 'settings/workspace'];
 const VIEWPORTS = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(process.env.SHOT_SCALE || 1) },
   tablet: { ...devices['iPad (gen 7)'] },
@@ -66,7 +66,7 @@ async function inspect(page, label, errs, shot) {
   await page.waitForTimeout(500);
   const landing = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent || '', overflow: document.documentElement.scrollWidth - window.innerWidth }));
   checks++;
-  if (!/validated coding tasks/.test(landing.h1) || landing.overflow > 1 || errs.length) fail(`landing: ${JSON.stringify(landing)} ${errs.join('; ')}`);
+  if (!/AI-Powered Coding Task Factory/.test(landing.h1) || landing.overflow > 1 || errs.length) fail(`landing: ${JSON.stringify(landing)} ${errs.join('; ')}`);
   if (shots) await page.screenshot({ path: `${shots}/landing.png`, fullPage: true });
   errs.length = 0;
 
@@ -77,21 +77,21 @@ async function inspect(page, label, errs, shot) {
   await page.fill('input[name=password]', password);
   await page.fill('input[name=workspace_name]', 'Smoke workspace');
   await page.click('form button[type=submit]');
-  await page.waitForFunction(() => location.hash === '#/dashboard' && document.querySelector('#main h1')?.textContent === 'Dashboard', null, { timeout: 20000 });
+  await page.waitForFunction(() => location.hash === '#/overview' && document.querySelector('#main h1')?.textContent === 'Overview', null, { timeout: 20000 });
   await settle(page);
-  await inspect(page, 'desktop dashboard (after sign-up)', errs, 'desktop-dashboard');
+  await inspect(page, 'desktop overview (after sign-up)', errs, 'desktop-overview');
 
   // ---- register the built-in factory (owner)
-  await page.goto(`${base}/app#/factory`);
+  await page.goto(`${base}/app#/library`);
   await settle(page);
-  const reg = page.locator('button', { hasText: /Register the built-in Click factory|Refresh from factory/ });
+  const reg = page.locator('button', { hasText: 'Register built-in Click tasks' });
   await reg.click();
   await page.waitForFunction(() => document.querySelector('.toast'), null, { timeout: 30000 });
   const toastText = await page.locator('.toast').first().textContent();
   checks++;
-  if (!/Registered \d+ tasks/.test(toastText)) fail(`factory registration: ${toastText}`);
+  if (!/Registered \d+ built-in Click tasks/.test(toastText)) fail(`factory registration: ${toastText}`);
   await settle(page);
-  await inspect(page, 'factory after registration', errs, 'desktop-factory');
+  await inspect(page, 'task library after registration', errs, 'desktop-library');
 
   // ---- repository import + development task
   if (repoUrl) {
@@ -136,10 +136,10 @@ async function inspect(page, label, errs, shot) {
     for (const r of ROUTES) {
       await p.goto(`${base}/app#/${r}`);
       await settle(p);
-      await inspect(p, `${name} ${r}`, e, name === 'desktop' || ['dashboard', 'tasks', 'settings/github'].includes(r) ? `${name}-${r.replace('/', '-')}` : null);
+      await inspect(p, `${name} ${r}`, e, name === 'desktop' || ['overview', 'library', 'settings/github'].includes(r) ? `${name}-${r.replace('/', '-')}` : null);
     }
     if (name === 'phone') {
-      await p.goto(`${base}/app#/dashboard`);
+      await p.goto(`${base}/app#/overview`);
       await settle(p);
       await p.click('.topbar button');
       const open = await p.evaluate(() => document.querySelector('#side').classList.contains('open'));
@@ -149,13 +149,13 @@ async function inspect(page, label, errs, shot) {
     await c.close();
   }
 
-  // ---- sign out returns to the sign-in page
+  // ---- sign out returns to the landing page
   const c2 = await browser.newContext({ ...VIEWPORTS.desktop, storageState: state });
   const p2 = await c2.newPage();
-  await p2.goto(`${base}/app#/dashboard`);
+  await p2.goto(`${base}/app#/overview`);
   await settle(p2);
   await p2.click('button:has-text("Sign out")');
-  await p2.waitForFunction(() => location.hash === '#/login', null, { timeout: 10000 });
+  await p2.waitForFunction(() => location.pathname === '/' && !!document.querySelector('.lp-hero'), null, { timeout: 10000 });
   checks++;
   await c2.close();
 

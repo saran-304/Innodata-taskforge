@@ -61,8 +61,27 @@ Please report a vulnerability privately to the repository owner rather than in a
 
 ## Task factory and validation
 
-* Harbor validation runs tests in Docker containers with the task's own environment. Hidden verifier tests live in `tests/`, outside the agent's working directory.
-* Results are recorded from the actual run; a task is valid only when NOP is 0.0 and Oracle is 1.0 in a recorded run.
+* **Generated tasks (Generate Tasks).** Gemini proposes; the server decides. The model writes the reference and a new feature-test file in an isolated clone (same tool restrictions as the AI Engineer) and submits a structured specification. Validity is decided only by the server's own sandbox runs: feature tests fail on the starting commit (NOP), pass with the reference (Oracle), every test that passed at baseline still passes, a repeat run passes, partial/wrong solutions are rejected, criteria map to existing tests, and the task is not a near-duplicate. The model cannot mark a task valid, and the checks do not change between repair rounds. Rejected attempts are recorded as evidence, not hidden.
+* The model may not change existing tests, dependency files, CI configuration or protected paths; such a submission is refused before any test runs.
+* Sandbox runs (`app/saas/sandbox.py`): files go into the container as a tar stream on stdin and results come back on stdout, so there are no bind mounts of host paths; `--network none`, user nobody, read-only root filesystem, a size-limited `/tmp`, all capabilities dropped, `no-new-privileges`, CPU/memory/PID limits and a timeout. Dependencies are installed from wheels only (no build scripts run during install), from the vendored wheels first. The repository's own project is not installed (that would run its build code): the server writes only a `.dist-info/METADATA` file from the static `name`/`version` in `pyproject.toml`, after checking both against strict patterns, so `importlib.metadata.version()` works. No credential is passed into a sandbox.
+* Built-in Click tasks: Harbor validation runs tests in Docker containers with the task's own environment. Hidden verifier tests live in `tests/`, outside the agent's working directory. A task is valid only when NOP is 0.0 and Oracle is 1.0 in a recorded run.
+* Generated Harbor packages declare `network_mode = "no-network"` and a separate verifier environment.
+
+## Docker socket (opt-in, `docker-compose.sandbox.yml`)
+
+The default Docker Compose stack has **no** Docker access, so it cannot run tests of imported code. `docker-compose.sandbox.yml` mounts the host's Docker socket into the **worker** container only. Access to the Docker socket is equivalent to root on the Docker host: anyone who can execute code in the worker controls the host's Docker daemon. DEVFACTORY never executes imported code in the worker itself (only inside sandbox containers as above), and the web container, which answers HTTP requests, never gets the socket (it reads the worker's sandbox status from the shared data volume). Use the override only on a machine you control, never on a shared or internet-facing server.
+
+## Local demo mode (`DEVFACTORY_DEMO_MODE`, off by default)
+
+For hackathon judging, `/app` can sign a visitor in as a dedicated demo user with its own workspace, without registration. It changes nothing else: every API route still needs a session, CSRF checks, workspace roles, the approval gate for remote writes, and GitHub authorisation for private repositories. `POST /api/v1/auth/demo` is refused unless **all** of these hold (`app/saas/demo.py`, tested in `tests_pipeline/test_demo_mode.py`):
+
+* `DEVFACTORY_DEMO_MODE=1`, and not production, unless `DEVFACTORY_DEMO_ALLOW_PRODUCTION=1` is also set (Docker Compose runs in production mode and publishes the port on `127.0.0.1` only);
+* the `Host` header is `localhost`, `127.0.0.1` or `::1` (or listed in `DEVFACTORY_DEMO_HOSTS`);
+* the client address is loopback or private (Docker's bridge gateway for Compose);
+* no proxy headers (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`, `X-Forwarded-Host`): a reverse proxy means the server is reachable from elsewhere;
+* the request carries the `X-DevFactory-Demo` header (a cross-site page cannot send it without a CORS preflight this server does not answer) and any `Origin` is a trusted host. It is rate-limited and audited (`user.demo_login`).
+
+Never enable demo mode on a server reachable from other machines.
 
 ## Secrets and configuration
 
@@ -77,4 +96,5 @@ Please report a vulnerability privately to the repository owner rather than in a
 * E-mail invitations are not implemented (members must sign up first).
 * Windows and public-host deployments have not been verified.
 * The AI Engineer has been tested end to end only against a simulated Gemini endpoint (real SDK, scripted responses); no real Gemini request was made during development because no key was available there.
-* The test sandbox needs the worker to reach a Docker daemon. Mounting the Docker socket into a container gives it root-equivalent access to the host; prefer running the worker on a dedicated host.
+* The test sandbox needs the worker to reach a Docker daemon. Mounting the Docker socket into a container gives it root-equivalent access to the host (see "Docker socket" above); prefer running the worker on a dedicated host.
+* Task generation has been tested end to end against a simulated Gemini endpoint only; every validation in those tests was a real sandbox run.

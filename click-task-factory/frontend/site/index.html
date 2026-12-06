@@ -3,93 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DEVFACTORY — AI developer platform and coding task factory</title>
-  <meta name="description" content="Repository-aware developer workspace and a factory for validated feature-development coding tasks.">
+  <title>DEVFACTORY — AI-Powered Coding Task Factory</title>
+  <meta name="description" content="Turn real software repositories into validated coding challenges for evaluating AI coding systems.">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/theme.js"></script>
   <script type="module" src="/assets/js/landing.js"></script>
 </head>
 <body>
 <header class="site-nav">
-  <div class="brand"><div class="logo" aria-hidden="true">DF</div><div>DEVFACTORY<small>AI developer platform</small></div></div>
-  <nav aria-label="Sections">
-    <a href="#features">Features</a><a href="#taskproof">TaskProof</a><a href="#how">How it works</a><a href="#docs">Docs</a><a href="#pricing">Pricing</a>
-  </nav>
-  <div class="row right" id="auth-links">
+  <a class="brand" href="/"><div class="logo" aria-hidden="true">DF</div><div>DEVFACTORY<small>Coding task factory</small></div></a>
+  <nav aria-label="Sections"><a href="#how">How it works</a><a href="#output">What a task contains</a><a href="#requirements">Requirements</a></nav>
+  <div class="row right">
     <button class="btn ghost sm" type="button" id="theme">Theme</button>
-    <a class="btn ghost" href="/app#/login">Sign in</a>
-    <a class="btn primary" href="/app#/signup">Create account</a>
+    <a class="btn primary" href="/app#/overview">Open Workspace</a>
   </div>
 </header>
 
 <main id="main">
-  <section class="hero">
-    <span class="tag">Innodata AI Hackathon 2026 · Track 1 · Team VISION X</span>
-    <h1>Understand a repository, plan the work, and turn real features into validated coding tasks.</h1>
-    <p class="lead">DEVFACTORY has two modes. The <b>Developer Workspace</b> indexes repositories you authorise and answers with evidence from the source. The <b>Coding Task Factory</b> turns real feature work into benchmark tasks whose tests are executed in isolated containers before anything is called valid.</p>
-    <div class="row">
-      <a class="btn primary" href="/app#/signup">Get started</a>
-      <a class="btn" href="#features">See what works today</a>
+  <section class="lp-hero">
+    <div>
+      <span class="tag">Innodata AI Hackathon 2026 · Track 1: Coding Task Factory · Team VISION X</span>
+      <h1 class="mt">DEVFACTORY — AI-Powered Coding Task Factory</h1>
+      <p class="lead">Turn real software repositories into validated coding challenges for evaluating AI coding systems.</p>
+      <div class="row">
+        <a class="btn primary lg" href="/app#/overview">Open Workspace</a>
+        <a class="btn lg" href="/app#/repos?sample=1">Try Sample Repository</a>
+      </div>
+      <p class="small faint mt">Each task: a requirement-level specification, a reference implementation in the repository's own code,
+        feature tests, the repository's regression tests, the exact starting commit, and the server's validation evidence.</p>
     </div>
-  </section>
-
-  <section class="section" id="features">
-    <h2>Features</h2>
-    <p class="muted">Each feature is labelled with its real state. Nothing below is a mock-up: “Available” means it runs in this build, “Needs setup” means it works once an operator adds the credential named, and “Planned” means it is not built yet.</p>
-    <div class="features">
-      <div class="card feature"><h3>Repository import <span class="pill good">Available</span></h3><p class="muted">Import public GitHub repositories by URL as bare clones. No repository code is ever run on the server.</p></div>
-      <div class="card feature"><h3>GitHub App connection <span class="pill warn">Needs setup</span></h3><p class="muted">Private and organisation repositories, only the ones you select on GitHub. Read-only or development connections; never repository administration.</p></div>
-      <div class="card feature"><h3>Repository intelligence <span class="pill good">Available</span></h3><p class="muted">Languages, structure, dependencies, tests, risks and symbols, each verified fact linked to file and line; heuristics labelled as such.</p></div>
-      <div class="card feature"><h3>Explorer, search and diffs <span class="pill good">Available</span></h3><p class="muted">Browse any commit, search code, look up symbols, view history and compare branches or commits.</p></div>
-      <div class="card feature"><h3>Task Manager <span class="pill good">Available</span></h3><p class="muted">Development tasks with acceptance criteria, related files checked against the real index, statuses, comments and activity.</p></div>
-      <div class="card feature"><h3>Approval system <span class="pill good">Available</span></h3><p class="muted">Permission levels 1–5. Every remote write needs a recorded, expiring approval, re-checked at execution against the GitHub App's real permissions.</p></div>
-      <div class="card feature"><h3>AI providers <span class="pill warn">Needs setup</span></h3><p class="muted">Groq and Anthropic keys stored encrypted per workspace; shown as connected only after a real test request succeeds.</p></div>
-      <div class="card feature"><h3>Repository-aware AI chat and agents <span class="pill">Planned</span></h3><p class="muted">Agents with typed tools, server-side permission checks and citations. Until then DEVFACTORY runs in non-AI mode.</p></div>
-      <div class="card feature"><h3>Branches, pushes and pull requests <span class="pill">Planned</span></h3><p class="muted">Write operations through the GitHub App, never to the default branch, each linked to an approval record.</p></div>
-      <div class="card feature"><h3>Coding Task Factory <span class="pill good">Available</span></h3><p class="muted">Built-in pipeline on pallets/click: analysis, discovery, spec, reference solution, tagged tests, quality gate, diversity check, export.</p></div>
-      <div class="card feature"><h3>Harbor validation <span class="pill warn">Needs setup</span></h3><p class="muted">NOP must score 0.0 and Oracle 1.0 in Docker before a task is valid. Needs a host with Docker; every result is stored as evidence.</p></div>
-      <div class="card feature"><h3>Benchmark Center <span class="pill">Planned</span></h3><p class="muted">Agent and model runs on validated tasks. No scores are shown until a real run is recorded.</p></div>
-    </div>
-  </section>
-
-  <section class="section" id="taskproof">
-    <h2>TaskProof <span class="pill">Planned</span></h2>
-    <p class="muted">Passing NOP/Oracle proves the tests fail on the old code and pass on the reference solution. It does not prove the tests reject wrong solutions, or accept correct solutions written differently. TaskProof is the two-sided check DEVFACTORY is building towards:</p>
-    <div class="features">
-      <div class="card feature"><h3>Criterion traceability</h3><p class="muted">Every acceptance criterion (AC-n) is covered by at least one fail-to-pass test, and every test maps back to a criterion.</p></div>
-      <div class="card feature"><h3>Wrong-solution probes</h3><p class="muted">Variants that break one clause each, mutation testing and cheat probes must all be rejected by the tests.</p></div>
-      <div class="card feature"><h3>Blind solvers</h3><p class="muted">Independent solvers see only the task statement. Failures are triaged as interface gap, spec ambiguity, test overreach, solver error or environment failure.</p></div>
-      <div class="card feature"><h3>Certificates</h3><p class="muted">JSON and Markdown certificates list each gate with its evidence. A model never approves its own task, and thresholds are never relaxed silently.</p></div>
-    </div>
+    <figure class="lp-shot">
+      <img src="/assets/img/task-validation.png" width="1440" height="900" alt="DEVFACTORY task page: acceptance criteria mapped to tests and the server's validation checks for a generated task">
+      <figcaption>A generated task in DEVFACTORY, captured from the application's browser test on a small sample repository. The model replies in that test are simulated; every check shown is a real sandbox run recorded by the server.</figcaption>
+    </figure>
   </section>
 
   <section class="section" id="how">
     <h2>How it works</h2>
-    <p class="muted">The same evidence chain serves both modes.</p>
-    <div class="steps">
-      <div class="card"><b>Connect</b><p class="muted">Import a public repository, or install the GitHub App on the repositories you choose.</p></div>
-      <div class="card"><b>Index</b><p class="muted">A background worker clones and indexes the repository at a pinned commit.</p></div>
-      <div class="card"><b>Plan</b><p class="muted">Create tasks with acceptance criteria tied to real files and commits.</p></div>
-      <div class="card"><b>Approve</b><p class="muted">People, not agents, approve each write with a scope and an expiry.</p></div>
-      <div class="card"><b>Validate</b><p class="muted">Tests run in isolated containers; results are stored, never assumed.</p></div>
+    <p class="muted">An AI model proposes. The server decides. A task is called valid only when DEVFACTORY's own runs in an isolated sandbox (no network, non-root, read-only, resource limits) say so.</p>
+    <ol class="lp-flow">
+      <li><b>Import a repository</b>A public Python repository with pytest tests, pinned to a commit. Indexed for search and analysis.</li>
+      <li><b>Record the baseline</b>The existing test suite runs at the starting commit. Tests that pass become the regression set.</li>
+      <li><b>Analyse and discover</b>Gemini reads the code through read-only tools and proposes varied task candidates, each citing real files.</li>
+      <li><b>Generate</b>For each selected candidate: a specification, a reference implementation and a new feature-test file, in an isolated clone.</li>
+      <li><b>Validate</b>Feature tests fail on the starting commit (NOP), pass with the reference (Oracle), pass again, break nothing, reject partial solutions, and the task is not a near-duplicate.</li>
+      <li><b>Export</b>Harbor-format packages, JSON and Markdown evidence. Re-run validation at any time from the stored sources.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="output">
+    <h2>What a task contains</h2>
+    <div class="lp-out">
+      <div class="card"><h3>Specification</h3><p class="muted">Problem statement, requirements, acceptance criteria each mapped to the tests that check them, constraints, expected behaviour, public interface, difficulty and tags.</p></div>
+      <div class="card"><h3>Reference and tests</h3><p class="muted"><code>solution/solution.patch</code> against the starting commit, the feature tests (<code>fail_to_pass</code>) and the repository's own passing tests (<code>pass_to_pass</code>).</p></div>
+      <div class="card"><h3>Environment</h3><p class="muted"><code>environment/Dockerfile</code> with the exact commit's files and the dependencies the server validated with, so the package builds without network (when the dependencies fit in 150 MB; otherwise it lists them in requirements.txt).</p></div>
+      <div class="card"><h3>Evidence</h3><p class="muted"><code>evidence/validation.json</code> and <code>validation.md</code>: every check, every sandbox run, exit codes, counts, durations and the wrong-solution probes.</p></div>
     </div>
   </section>
 
-  <section class="section" id="docs">
-    <h2>Docs</h2>
-    <p class="muted">The repository ships with README.md, INSTALLATION_GUIDE.md, ARCHITECTURE.md, DEPLOYMENT.md and SECURITY.md, with commands for Windows PowerShell and Linux. On a development server the HTTP API is described at <a href="/api/openapi">/api/openapi</a>.</p>
-  </section>
-
-  <section class="section" id="pricing">
-    <h2>Pricing</h2>
-    <p class="muted">Billing is not implemented. Plans set usage limits only; no payment is taken.</p>
-    <div class="plans">
-      <div class="card"><h3>Free <span class="pill good">Available</span></h3><b>Self-hosted</b><ul><li>5 repositories per workspace</li><li>20 imports and 50 index jobs per day</li><li>All available features</li></ul></div>
-      <div class="card"><h3>Team <span class="pill">Planned</span></h3><b>Price not set</b><ul><li>50 repositories per workspace</li><li>Higher job limits</li><li>Requires billing, which is not built</li></ul></div>
-    </div>
+  <section class="section" id="requirements">
+    <h2>Requirements and limits</h2>
+    <ul class="muted">
+      <li>Docker, for the validation sandbox. Without it repositories can be imported and explored, but no task is validated.</li>
+      <li>A Gemini API key, kept on the server, for analysis, discovery and generation. Without it the AI steps say so and do nothing.</li>
+      <li>Python repositories tested with pytest. Other ecosystems are not supported yet.</li>
+      <li>The built-in pallets/click tasks and their recorded Harbor NOP/Oracle runs are included for comparison.</li>
+    </ul>
   </section>
 </main>
 
-<footer class="section small faint">DEVFACTORY · built on TaskForge · no usage statistics, testimonials or benchmark scores are shown because none have been measured.</footer>
+<footer class="site">DEVFACTORY · Innodata AI Hackathon 2026, Track 1 · Team VISION X</footer>
 </body>
 </html>

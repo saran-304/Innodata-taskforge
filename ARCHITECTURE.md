@@ -165,4 +165,37 @@ DEVFACTORY is a modular monolith on top of the factory. The factory pipeline (`t
 
 **Frontend** (`frontend/site/`): `index.html` (landing) and `app.html` load only same-origin files; `assets/js/app.js` is a hash router with page modules in `assets/js/pages/`. All DOM text is set with `textContent`; styles go through the CSSOM, so the CSP needs no `'unsafe-inline'`.
 
-**Not built yet:** AI chat and agents with typed tools, GitHub write operations, the coding workspace, TaskProof gates, task generation for imported repositories, Benchmark Center, e-mail invitations, billing.
+**Not built:** the coding workspace, Benchmark Center, e-mail invitations, billing. (The AI Engineer and task generation for imported repositories are described below.)
+
+## Task factory for imported repositories (Generate Tasks)
+
+```
+ import repository ─► factory session (pinned commit)
+   1 environment   factory.baseline   existing suite in the sandbox → regression set (no Gemini)
+   2 analyse       agent.analyse      Gemini, read-only tools, evidence-checked summary
+   3 discover      factory.discover   Gemini proposes candidates (each cites real files); near-duplicates of
+                                      existing tasks are dropped; a person may add their own
+   4 select        (person)           up to 5 per run
+   5 generate      factory.generate   per candidate, isolated clone on devfactory/task-<slug>:
+                                        Gemini (read/write tools) writes the reference in the repo's code and a
+                                        NEW feature-test file, submits a structured spec (requirements,
+                                        acceptance criteria → test names, constraints, interface, difficulty)
+                                        server: split_change → static checks → validate():
+                                          NOP (feature tests on the base: must fail)
+                                          Oracle + regression (reference, full suite)
+                                          repeat run (determinism)
+                                          wrong solutions (file- and region-level reverts must be rejected)
+                                          duplicate (TF-IDF cosine and file overlap vs. other tasks)
+                                        failed → one repair round with the server's report (same checks)
+   6 package       factory_package    Harbor layout + evidence; the patch must reproduce the reference byte
+                                      for byte; deps vendored as a tarball when they fit
+   ↺ re-validate   factory.validate   all checks again from stored sources on a fresh copy of the commit
+```
+
+Code: `app/saas/factory_gen.py` (job handlers, checks, recording), `factory_package.py` (Harbor package, JSON/Markdown evidence, zip), `routes_factory.py` (`/api/v1/workspaces/{id}/factory/*`, `/tasks/{id}/validate|files|export.json|export.md|package.zip`, workspace exports, overview counts), `sandbox.py` (Docker runs, per-test results from pytest's `-rA` summary merged with JUnit timings). Sessions reuse `agent_sessions` (`purpose = "factory"`, migration `0004_task_factory`); tasks are `coding_tasks` rows with `source = "generated"`; every attempt and re-validation is a `validation_runs` + `validation_results` row with its evidence file under `<data>/factory/<session>/tasks/<slug>/evidence/`.
+
+The model's output is never trusted for validity: it cannot set a task's status, and the gates are computed only from the server's sandbox runs.
+
+**Package layout** (checked with Harbor 0.25: lint passes, NOP 0.0, Oracle 1.0): `task.toml` (`network_mode = "no-network"`, separate verifier), `instruction.md` (requirements and criteria, no tests), `environment/Dockerfile` + `repo.tar.gz` (starting commit) + `deps.tar.gz` (or `requirements.txt`) + `BASELINE.json`, `tests/test.sh`, `tests/test_outputs.py` (the feature tests), `tests/grade.py`, `tests/fail_to_pass.json`, `tests/pass_to_pass.json`, `solution/solve.sh` + `solution.patch`, `README.md`, `evidence/validation.{json,md}`.
+
+**Local demo mode** (`app/saas/demo.py`, `POST /api/v1/auth/demo`): see SECURITY.md.

@@ -103,6 +103,9 @@ If Docker Hub rate-limits the base-image pull, add a mirror in `/etc/docker/daem
 | `TASKFORGE_HARBOR` | Path to the `harbor` executable, if it is not next to the Python interpreter. |
 | `TASKFORGE_CLICK_REPO` | Use an existing Click clone instead of `click-task-factory/.work/click`. |
 | `TASKFORGE_PORT` | `docker compose` only: the host port the web container is published on (default 8000). |
+| `DEVFACTORY_DEMO_MODE` / `DEVFACTORY_DEMO_ALLOW_PRODUCTION` | Local demo mode for judging (see below and SECURITY.md). Off by default. |
+| `DEVFACTORY_SANDBOX_*` | Test-sandbox image and limits (see `.env.example`). |
+| `DOCKER_SOCKET_GID` | Linux hosts with `docker-compose.sandbox.yml`: group id of `/var/run/docker.sock`. |
 
 ## DEVFACTORY first run
 
@@ -137,14 +140,52 @@ Optional PostgreSQL: set `DATABASE_URL=postgresql+psycopg://user:password@host:5
 
 GitHub App and AI providers: see [DEPLOYMENT.md §7](DEPLOYMENT.md#7-github-app-private-and-organisation-repositories) and *Settings → AI providers* in the app. All DEVFACTORY settings are listed in [`.env.example`](.env.example).
 
+## Hackathon demo with Docker Compose (Windows, macOS, Linux)
+
+This is the judge path: open the workspace without registering, import a repository, generate tasks, inspect the validation, export. It needs Docker Desktop (or Docker Engine with Compose v2) and, for task generation, a Gemini API key.
+
+1. Create `.env` from `.env.example` (never commit it) and set at least:
+
+   ```text
+   TASKFORGE_API_TOKEN=<random string>
+   TASKFORGE_SECRET_KEY=<random string, back it up>
+   DEVFACTORY_DEMO_MODE=1
+   DEVFACTORY_DEMO_ALLOW_PRODUCTION=1
+   ```
+
+   Generate the random strings with `python -c "import secrets;print(secrets.token_urlsafe(48))"`. On Linux also set `DOCKER_SOCKET_GID` to the output of `stat -c %g /var/run/docker.sock`. Leave `DEVFACTORY_DEMO_*` out on any machine that others can reach (see SECURITY.md, "Local demo mode").
+
+2. Start the stack **with the sandbox override**, which gives the worker container Docker access so it can run tests (read SECURITY.md, "Docker socket", first):
+
+   ```powershell
+   docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up -d --build
+   ```
+
+   Without the override the application still works, but the Overview shows *Test sandbox: unavailable* and no task can be validated. Volumes and the database are kept across restarts; `docker compose down` (without `-v`) does not delete them.
+
+3. Open http://localhost:8000/ and choose **Open Workspace** (you are signed in as the local demo user) or **Try Sample Repository** (pallets/click pinned at `cf19179e`).
+
+4. *Settings → AI providers*: add your Gemini key and run *Test connection*. The key is stored encrypted on the server and never sent to the browser.
+
+5. *Generate Tasks*: pick the imported repository, then run the steps in order: test environment (the existing suite in the sandbox; no Gemini needed), analyse, discover candidates, select up to 5, generate. Each task is valid only if the server's own runs say so; open it in the *Task Library* to see the checks, the runs and their logs, and download the Harbor package, JSON or Markdown.
+
+**If the Overview shows *Test sandbox: unavailable*:** run `docker compose -f docker-compose.yml -f docker-compose.sandbox.yml exec worker docker info`. A *permission denied* error means the worker's user cannot open the socket: on Linux set `DOCKER_SOCKET_GID` (above); on Docker Desktop check the socket's group with `docker compose ... exec worker ls -ln /var/run/docker.sock` and put that number in `DOCKER_SOCKET_GID`. *Cannot connect* means the override file was not included in the command. The web container never needs Docker access; it shows what the worker last reported (refreshed every 30 s).
+
+The first sandbox run pulls `python:3.12-slim` and installs the repository's test dependencies (network needed for that step only; the tests themselves run without network). pytest comes from the wheels shipped in `click-task-factory/vendor/wheels`.
+
+What was verified in the development container (Linux): the image build with the Docker CLI, `web` healthy, the worker reaching Docker through the override as its non-root user, a real sandbox run of an imported repository's suite started from the worker container, the web container showing the worker's sandbox status, and the demo sign-in refused for proxied or non-localhost requests. Not verified there: Docker Desktop on Windows, and a run against the real Gemini API (no key was available).
+
 ## Verify the installation
 
 | Check | Expected |
 |---|---|
 | `python -m pytest -q tests_pipeline` | all tests pass (see VALIDATION_REPORT.md for the count) |
 | `curl http://127.0.0.1:8000/api/health` | `"status": "healthy"`, `"database": "ok"`, `"git_available": true` |
-| http://127.0.0.1:8000/app | Sign-up page; after sign-up the dashboard shows counts from your workspace only |
-| Dashboard → Harbor Validation | Harbor version and Docker status come from the server, not from a fixed value |
-| Dashboard → AI Feature Discovery → *Test connection* | `connected` when a valid key is set; otherwise `missing_credentials` or `invalid_credentials` |
+| http://127.0.0.1:8000/ | Product page with *Open Workspace* and *Try Sample Repository*; no pricing or sign-up prompts |
+| http://127.0.0.1:8000/app | Sign-in page, or the Overview directly in local demo mode; counts come from your workspace only |
+| Overview → Readiness | *Test sandbox* and *Gemini* show the server's real status (with the reason when not ready) |
+| Settings → AI providers → *Test connection* | `connected` when a valid key is set; otherwise the provider's error |
+| `node tests_frontend/factory_ui.js http://127.0.0.1:8765` against `tests_frontend/ai_engineer_server.py` started with `DEVFACTORY_DEMO_MODE=1` | the judge path in a browser with a simulated Gemini endpoint and real sandbox runs: `0 failures` |
+| Legacy dashboard http://127.0.0.1:8000/factory | Harbor version and Docker status come from the server, not from a fixed value |
 
 Deployment to a server is covered in [DEPLOYMENT.md](DEPLOYMENT.md).

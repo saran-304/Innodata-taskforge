@@ -68,7 +68,7 @@ def get_task(task_id: int, user: User = Depends(require_user), db: Session = Dep
         select(ValidationResult, ValidationRun)
         .join(ValidationRun, ValidationRun.id == ValidationResult.run_id)
         .where(ValidationResult.task_id == task.id)
-        .order_by(ValidationRun.generated_at.desc())
+        .order_by(ValidationRun.generated_at.desc(), ValidationRun.id.desc())
     ).all()
     out = task_payload(task, db.get(ConnectedRepository, task.repository_id))
     out["validations"] = [
@@ -87,12 +87,12 @@ def list_runs(workspace_id: int, user: User = Depends(require_user), db: Session
         select(ValidationRun, ConnectedRepository)
         .join(ConnectedRepository, ConnectedRepository.id == ValidationRun.repository_id)
         .where(ValidationRun.workspace_id == workspace_id)
-        .order_by(ValidationRun.generated_at.desc())
+        .order_by(ValidationRun.generated_at.desc(), ValidationRun.id.desc())
     ).all()
     out = []
     for run, repo in runs:
         results = db.execute(
-            select(ValidationResult, CodingTask.slug)
+            select(ValidationResult, CodingTask.slug, CodingTask.id)
             .join(CodingTask, CodingTask.id == ValidationResult.task_id)
             .where(ValidationResult.run_id == run.id)
             .order_by(CodingTask.slug)
@@ -102,9 +102,9 @@ def list_runs(workspace_id: int, user: User = Depends(require_user), db: Session
             "engine_version": run.engine_version, "generated_at": run.generated_at, "all_valid": run.all_valid,
             "evidence_path": run.evidence_path,
             "results": [
-                {"task": slug, "lint_passed": r.lint_passed, "nop_reward": r.nop_reward, "oracle_reward": r.oracle_reward,
+                {"task": slug, "task_id": task_id, "lint_passed": r.lint_passed, "nop_reward": r.nop_reward, "oracle_reward": r.oracle_reward,
                  "valid": r.valid, "regression_no_new_failures": r.regression_no_new_failures, "details": r.details}
-                for r, slug in results
+                for r, slug, task_id in results
             ],
         })
     return out

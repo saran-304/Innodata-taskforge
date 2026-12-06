@@ -2,7 +2,20 @@
 
 Stated plainly so judges can weigh them.
 
-## Factory scope
+## Task generation (Generate Tasks)
+
+* **Python repositories with a pytest suite only.** Other languages or test runners are not supported; the test-environment step reports a clear reason.
+* **Needs a Gemini key.** Without a tested connection, analysis, discovery and generation are refused with the reason. Generation has been tested end to end only against a simulated Gemini endpoint (real SDK, scripted replies; every validation in those tests was a real sandbox run). Real Gemini output quality, free-tier quotas and latency are not verified.
+* **Docker needed for validation.** Under Docker Compose this requires the opt-in `docker-compose.sandbox.yml` (Docker socket in the worker, root-equivalent on the host). Not yet run on Docker Desktop for Windows.
+* **Dependencies:** the sandbox installs wheels only (no source builds) for the repository's test requirements; packages without wheels are skipped and listed, and tests that need them will fail at baseline (they are then not used as regression tests).
+* **The repository is not pip-installed in the sandbox** (that would run its build code). Its source directory and `src/` are on `PYTHONPATH`, and package metadata is written from `pyproject.toml` (a dynamic version appears as `0+devfactory`). Entry-point scripts and compiled extensions of the repository itself are therefore not available; tests that need them fail at baseline and are not used as regression tests.
+* **The sandbox image is `python:3.12-slim`.** Tests that need system programs fail at baseline and are left out of the regression set. Example: on the pallets/click sample, 2410 tests pass and 24 pager tests fail because `less` is not installed.
+* **Wrong-solution probes are mechanical** (revert the reference file by file, or one changed region at a time). They show that the tests depend on the change, not that every conceivable wrong solution fails.
+* **Duplicate check is lexical** (TF-IDF over title, summary and requirements, plus overlap of changed files), within the workspace only.
+* **One repair round** by default (`DEVFACTORY_FACTORY_REPAIRS`); a task that still fails is stored as invalid with its evidence.
+* Packages vendor installed dependencies as a tarball when they are at most 150 MB; larger sets fall back to `requirements.txt`, so building such a package needs network.
+
+## Factory scope (built-in Click pipeline)
 
 1. **Reference implementations and feature tests are authored inputs, not generated
    end-to-end by the pipeline.** The factory automates analysis, candidate
