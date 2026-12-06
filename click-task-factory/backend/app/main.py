@@ -46,6 +46,7 @@ from typing import Literal
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 FACTORY_ROOT = Path(__file__).resolve().parents[2]
@@ -77,6 +78,8 @@ def api_token() -> str | None:
 
 if ENVIRONMENT == "production" and not api_token():
     raise RuntimeError("TASKFORGE_ENV=production requires TASKFORGE_API_TOKEN to be set")
+if ENVIRONMENT == "production" and not os.environ.get("TASKFORGE_SECRET_KEY", "").strip():
+    raise RuntimeError("TASKFORGE_ENV=production requires TASKFORGE_SECRET_KEY (encrypts stored credentials)")
 
 app = FastAPI(
     title="TaskForge AI",
@@ -87,6 +90,13 @@ app = FastAPI(
 )
 
 SETTINGS = Settings.from_env()
+
+# SaaS layer (accounts, workspaces, repositories). Imported after .env is loaded.
+from app.saas import db as saas_db  # noqa: E402
+from app.saas import deps as saas_deps  # noqa: E402
+from app.saas.app_setup import install as install_saas  # noqa: E402
+
+install_saas(app, SETTINGS)
 if os.environ.get("TASKFORGE_HARBOR") is None:
     candidate = Path(sys.executable).with_name("harbor")
     if candidate.exists():
@@ -127,7 +137,7 @@ async def security_headers(request: Request, call_next):
         "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     )
-    if request.url.path == "/" or request.url.path.startswith("/api/"):
+    if request.url.path in ("/", "/app", "/factory") or request.url.path.startswith("/api/"):
         response.headers.setdefault("Cache-Control", "no-store")
     return response
 
@@ -141,7 +151,13 @@ def _check_token(request: Request) -> bool:
 
 
 def require_write(request: Request) -> None:
-    """Gate for endpoints that change state or start work."""
+    """Gate for endpoints that change state or start work.
+
+    Accepted: the deployment's bearer token, a signed-in platform admin of the
+    SaaS (session cookie + CSRF header), or, with no token configured, a
+    loopback client."""
+    if request.cookies.get("tf_session") and saas_deps.request_is_platform_admin(request):
+        return
     if api_token():
         if not _check_token(request):
             raise HTTPException(status_code=401, detail="missing or invalid API token")
@@ -202,8 +218,22 @@ def _now() -> str:
 
 
 @app.get("/", include_in_schema=False)
-def index():
+def landing():
+    return FileResponse(FACTORY_ROOT / "frontend" / "site" / "index.html")
+
+
+@app.get("/app", include_in_schema=False)
+def saas_app():
+    return FileResponse(FACTORY_ROOT / "frontend" / "site" / "app.html")
+
+
+@app.get("/factory", include_in_schema=False)
+def factory_dashboard():
+    """The original factory dashboard (unchanged), for the built-in Click project."""
     return FileResponse(FACTORY_ROOT / "frontend" / "index.html")
+
+
+app.mount("/assets", StaticFiles(directory=FACTORY_ROOT / "frontend" / "site" / "assets"), name="assets")
 
 
 @app.get("/api/health")
@@ -215,7 +245,18 @@ def health():
         "version": VERSION,
         "environment": ENVIRONMENT,
         "output_dir_writable": os.access(SETTINGS.output_dir, os.W_OK),
+        "database": _database_status(),
     }
+
+
+def _database_status() -> str:
+    try:
+        with saas_db.engine().connect() as conn:
+            conn.exec_driver_sql("SELECT 1")
+        return "ok"
+    except Exception as exc:  # reported, not raised: health must answer
+        LOGGER.warning("database check failed: %s", type(exc).__name__)
+        return "unavailable"
 
 
 @app.get("/api/auth/status")

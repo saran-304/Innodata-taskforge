@@ -12,3 +12,6 @@ node_modules/
 # export archive (delivered separately; regenerate with `python -m taskforge export`)
 submission.zip
 submission.zip.sha256
+
+# DEVFACTORY runtime data: database, bare clones, dev secret key (never commit)
+click-task-factory/data/

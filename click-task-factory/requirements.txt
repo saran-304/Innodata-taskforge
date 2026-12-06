@@ -1,9 +1,15 @@
 # TaskForge AI core pipeline + dashboard
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
+# DEVFACTORY platform layer (accounts, workspaces, repositories)
+sqlalchemy>=2.0,<3.0
+alembic>=1.13,<2.0
+cryptography>=42
+httpx>=0.27
+# PostgreSQL driver (only needed when DATABASE_URL points at PostgreSQL)
+psycopg[binary]>=3.1
 harbor==0.25.*
 # tests for the pipeline itself
 pytest>=8
-httpx>=0.27
 # optional: formatting/lint checks of reference patches (non-blocking if absent)
 ruff>=0.6
