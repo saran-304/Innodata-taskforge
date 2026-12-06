@@ -1,4 +1,4 @@
-// Browser smoke test for the TaskForge dashboard.
+// Browser smoke test for the legacy factory dashboard (served at /factory).
 // Usage: node tests_frontend/smoke.js [baseURL] [screenshotDir]
 // Visits all 10 pages at desktop, tablet and phone sizes and fails on:
 // console errors, uncaught page errors, HTTP 5xx responses, an error box
@@ -27,7 +27,7 @@ const VIEWPORTS = {
     page.on('response', r => { if (r.status() >= 500) errs.push(`HTTP ${r.status()} ${r.url()}`); });
     for (const p of PAGES) {
       errs.length = 0;
-      await page.goto(`${base}/#${p}`);
+      await page.goto(`${base}/factory#${p}`);
       await page.waitForFunction(() => !document.querySelector('#view .spinner') || document.querySelector('#view h1'), null, { timeout: 30000 });
       await page.waitForTimeout(800);
       const info = await page.evaluate(() => ({
@@ -44,7 +44,7 @@ const VIEWPORTS = {
       if (shots) await page.screenshot({ path: `${shots}/${name}-${p}.png`, fullPage: false });
     }
     if (name === 'phone') {
-      await page.goto(`${base}/#overview`);
+      await page.goto(`${base}/factory#overview`);
       await page.click('#menu');
       await page.waitForTimeout(300);
       const open = await page.evaluate(() => document.querySelector('#sidenav').classList.contains('open'));

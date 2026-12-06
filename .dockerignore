@@ -14,3 +14,5 @@ submission
 submission.zip
 click-manpage-work
 click-task-factory/click-test
+click-task-factory/data
+**/*.pem

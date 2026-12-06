@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
@@ -18,9 +17,15 @@ OUTPUT = SETTINGS.output_dir
 
 
 def test_health_and_index():
-    assert client.get("/api/health").json()["status"] == "healthy"
+    health = client.get("/api/health").json()
+    assert health["status"] == "healthy" and health["product"] == "DEVFACTORY" and "git_available" in health
     page = client.get("/")
-    assert page.status_code == 200 and "TaskForge AI" in page.text
+    assert page.status_code == 200 and "DEVFACTORY" in page.text
+    csp = page.headers["content-security-policy"]
+    assert "unsafe-inline" not in csp and "script-src 'self';" in csp
+    assert client.get("/app").status_code == 200
+    legacy = client.get("/factory")
+    assert legacy.status_code == 200 and "unsafe-inline" in legacy.headers["content-security-policy"]
 
 
 @pytest.mark.skipif(not (OUTPUT / "repository_analysis.json").exists(), reason="pipeline not run")

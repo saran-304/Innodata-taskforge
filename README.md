@@ -1,8 +1,25 @@
-# TaskForge AI — Automated Software Engineering Benchmark Factory
+# DEVFACTORY — AI developer platform and coding task factory
 
-Innodata AI Hackathon, Problem Statement 1.
+Innodata AI Hackathon 2026, Track 1 (Problem Statement 1) · Team VISION X. Built on the TaskForge pipeline.
 
-TaskForge turns a real repository into validated, Harbor-ready software-engineering benchmark tasks, and includes a web application for running and inspecting the factory. It works on **pallets/click** at baseline commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (Click 8.5.1).
+DEVFACTORY has two modes:
+
+- **Developer Workspace.** Import repositories (public by URL, or private ones through a GitHub App you install), explore and search them at any commit, read repository intelligence where every fact cites `file:line`, plan development tasks with acceptance criteria, and approve remote writes through a recorded permission gate.
+- **Coding Task Factory.** TaskForge turns a real repository into validated, Harbor-ready feature-development tasks. It works on **pallets/click** at baseline commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (Click 8.5.1). The results are below.
+
+### What works today
+
+| Area | State |
+|---|---|
+| Accounts, sessions, CSRF, workspaces, roles, audit log, jobs (SQLite or PostgreSQL) | Implemented and tested |
+| Public repository import, bare clones, indexing, explorer, search, symbols, history, compare, intelligence | Implemented and tested (including a real clone of a public GitHub repository) |
+| GitHub App: install/link (verified against the user's GitHub access), repository browser, private import, webhook, sync, unlink | Implemented and tested against a simulated GitHub API; **needs a real GitHub App** (DEPLOYMENT.md §7) |
+| Task Manager, approval records and the approval gate (permission levels 1–5) | Implemented and tested; GitHub write operations themselves are **not implemented** |
+| AI provider keys (Groq, Anthropic) with a real connection test | Implemented; **no key was available**, so no real test has passed |
+| AI chat, agents, coding workspace, TaskProof gates, Benchmark Center, invitations, billing | **Not implemented** (shown as planned in the app) |
+| Factory pipeline, Harbor validation, legacy dashboard (`/factory`) | Implemented and validated (results below) |
+
+Open `http://127.0.0.1:8000/` (landing), `/app` (DEVFACTORY) or `/factory` (legacy factory dashboard) after starting the server. Security controls are listed in [SECURITY.md](SECURITY.md).
 
 ## Results
 
@@ -66,6 +83,8 @@ scripts/setup.sh && scripts/start.sh          # http://127.0.0.1:8000
 scripts/test.sh                               # factory, API and security tests
 ```
 
+DEVFACTORY browser test (server running with `TASKFORGE_ALLOW_LOCAL_REPOS=1` for the optional `file://` repository): `node tests_frontend/devfactory_smoke.js http://127.0.0.1:8000 [screenshots-dir] [file:///path/to/git/repo]`.
+
 - **Windows:** use `scripts\setup.ps1`, `scripts\start.ps1` and `scripts\test.ps1`. These have not been verified on Windows; see [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md).
 - **Deployment:** see [DEPLOYMENT.md](DEPLOYMENT.md). It covers the container for the web tier and a Docker host for Harbor validation. The app is not publicly deployed yet.
 
@@ -76,7 +95,9 @@ scripts/test.sh                               # factory, API and security tests
 | [FINAL_REPORT.md](FINAL_REPORT.md) | Hackathon submission report: problem, solution, results, limitations, AI disclosure |
 | [PROJECT_AUDIT.md](PROJECT_AUDIT.md) | Audit of the completed branch before the web-app repair |
 | [AUDIT_REPORT.md](AUDIT_REPORT.md) | Audit of the original project before the first repair |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Components, Harbor package design, web application |
+| [DEVFACTORY_AUDIT_AND_PLAN.md](DEVFACTORY_AUDIT_AND_PLAN.md) | DEVFACTORY Phase 0 audit, gaps and plan |
+| [SECURITY.md](SECURITY.md) | Security controls and where each is tested |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Components, Harbor package design, web application, DEVFACTORY platform |
 | [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md) | CLI, file formats, REST API, verifier contract, models and tools used |
 | [TASK_GENERATION_METHODOLOGY.md](TASK_GENERATION_METHODOLOGY.md) | How candidates, tests and selections are produced |
 | [VALIDATION_REPORT.md](VALIDATION_REPORT.md) | Harbor evidence and regression comparison |

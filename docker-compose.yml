@@ -1,21 +1,59 @@
-# Dashboard + API container (viewer of the recorded pipeline and Harbor results).
-#   cp .env.example .env   # set TASKFORGE_API_TOKEN
+# DEVFACTORY: web (API + UI) and a background worker (repository clone and index jobs).
+#   cp .env.example .env      # set TASKFORGE_API_TOKEN and TASKFORGE_SECRET_KEY at least
 #   docker compose up -d --build
+#   docker compose --profile postgres up -d --build   # optional PostgreSQL instead of SQLite
+#                                                      # (also set DATABASE_URL in .env, see .env.example)
 # Harbor validation needs Docker + Harbor on the host; see DEPLOYMENT.md ("validation worker").
+# Neither container mounts the Docker socket: imported repository code is never run here.
+x-app: &app
+  build: .
+  image: devfactory-web
+  env_file: .env
+  environment:
+    TASKFORGE_ENV: production
+    TASKFORGE_DATA_DIR: /data
+  volumes:
+    - devfactory-data:/data
+    - taskforge-output:/srv/taskforge/click-task-factory/output
+    - taskforge-runs:/srv/taskforge/click-task-factory/validation/runs
+  restart: unless-stopped
+
 services:
   web:
-    build: .
-    image: taskforge-web
-    env_file: .env
+    <<: *app
     environment:
       TASKFORGE_ENV: production
+      TASKFORGE_DATA_DIR: /data
+      TASKFORGE_INPROCESS_WORKER: "0"   # jobs run in the worker service
     ports:
       - "127.0.0.1:${TASKFORGE_PORT:-8000}:8000"   # host port; put a TLS reverse proxy in front for public access
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.saas.cli", "worker"]
+    environment:
+      TASKFORGE_ENV: production
+      TASKFORGE_DATA_DIR: /data
+      TASKFORGE_AUTO_MIGRATE: "0"         # the web service migrates
+    depends_on:
+      web:
+        condition: service_healthy   # web runs the migrations; the worker starts after them
+    healthcheck:
+      disable: true
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: devfactory
+      POSTGRES_USER: devfactory
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}          # required by the image; set it in .env
     volumes:
-      - taskforge-output:/srv/taskforge/click-task-factory/output
-      - taskforge-runs:/srv/taskforge/click-task-factory/validation/runs
+      - devfactory-pg:/var/lib/postgresql/data
     restart: unless-stopped
 
 volumes:
+  devfactory-data:
+  devfactory-pg:
   taskforge-output:
   taskforge-runs:

@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** the deployment artefacts exist, and the container was built and checked locally (§5, with the exact output in [VALIDATION_REPORT.md §8](VALIDATION_REPORT.md#8-deployment-check)). **The app has not been deployed to any public host**, because no hosting account or credentials were available in the build session. There is no public URL.
+**Status:** the deployment artefacts exist, and the container was built and checked locally (§5, with the exact output in [VALIDATION_REPORT.md §8](VALIDATION_REPORT.md#8-deployment-check)). **DEVFACTORY has not been deployed to any public host**, because no hosting account or credentials were available in the build session. There is no public URL.
 
 ## 1. What has to run where
 
@@ -28,8 +28,19 @@ The worker starts Docker containers, so it needs a Docker daemon and permission 
 ```bash
 cp .env.example .env
 python -c "import secrets;print(secrets.token_urlsafe(32))"   # put it in TASKFORGE_API_TOKEN
-docker compose up -d --build                                  # TASKFORGE_PORT=8001 in .env to use another host port
-curl -fsS http://127.0.0.1:8000/api/health
+python -c "import secrets;print(secrets.token_urlsafe(48))"   # put it in TASKFORGE_SECRET_KEY (back it up)
+docker compose up -d --build                                  # web + worker; TASKFORGE_PORT=8001 in .env for another port
+curl -fsS http://127.0.0.1:8000/api/health                    # "database": "ok", "git_available": true
+```
+
+Windows PowerShell (Docker Desktop):
+
+```powershell
+Copy-Item .env.example .env
+python -c "import secrets;print(secrets.token_urlsafe(32))"   # TASKFORGE_API_TOKEN
+python -c "import secrets;print(secrets.token_urlsafe(48))"   # TASKFORGE_SECRET_KEY
+docker compose up -d --build
+Invoke-RestMethod http://127.0.0.1:8000/api/health
 ```
 
 **Behind a TLS-intercepting proxy** (corporate networks): if `pip install` in the build fails with `CERTIFICATE_VERIFY_FAILED`, pass the proxy's CA as a build secret. It is mounted only during `pip install` and is not stored in the image.
@@ -97,3 +108,61 @@ TASKFORGE_API_TOKEN=<token> scripts/start.sh 8001     # worker API on 127.0.0.1:
 | `docker compose up` and persistence of the job history across container re-creation | Checked (named volume `taskforge-output`) |
 | Non-root process, Docker `HEALTHCHECK` | `uid=10001`; `healthy` |
 | Public hosting (any provider) | **Not done.** No account or credentials. The remaining action for the owner is in [FINAL_REPORT.md](FINAL_REPORT.md) §Remaining actions |
+
+## 6. DEVFACTORY platform services
+
+`docker compose up -d --build` starts:
+
+| Service | Command | Notes |
+|---|---|---|
+| `web` | uvicorn (API, `/` landing, `/app`, legacy `/factory`) | Runs the Alembic migrations at start (`TASKFORGE_AUTO_MIGRATE=1`). `TASKFORGE_INPROCESS_WORKER=0`: jobs go to the worker. |
+| `worker` | `python -m app.saas.cli worker` | Clones and indexes repositories. Starts only after `web` is healthy (migrations done). Several workers may run; jobs are claimed atomically. |
+| `postgres` (profile `postgres`) | PostgreSQL 16 | Optional. Set `POSTGRES_PASSWORD` and `DATABASE_URL=postgresql+psycopg://devfactory:<password>@postgres:5432/devfactory` in `.env`, then `docker compose --profile postgres up -d --build`. |
+
+Runtime data is in the `devfactory-data` volume (`/data`): the SQLite database (when Postgres is not used) and the bare repository clones. Neither container mounts the Docker socket; imported repository code is never run.
+
+**Migrations.** They are additive and tested on a populated database (rows preserved, foreign-key check empty, downgrade and upgrade). To run them by hand: `docker compose run --rm web python -m app.saas.cli migrate`. **Back up the database before upgrading.**
+
+**First administrator.** Sign up in the browser (`TASKFORGE_ALLOW_SIGNUP=1`, default), or `docker compose exec web python -m app.saas.cli create-admin you@example.com`. Then set `TASKFORGE_ALLOW_SIGNUP=0` if the instance is private. Without SMTP, `python -m app.saas.cli reset-link <email>` prints a password-reset link.
+
+## 7. GitHub App (private and organisation repositories)
+
+Create the App under *GitHub → Settings → Developer settings → GitHub Apps → New GitHub App* (or under an organisation). Replace `https://devfactory.example.com` with `TASKFORGE_PUBLIC_URL`.
+
+| Field | Value |
+|---|---|
+| Callback URL | `https://devfactory.example.com/api/v1/github/app/callback` |
+| Request user authorization (OAuth) during installation | on |
+| Setup URL | `https://devfactory.example.com/api/v1/github/app/setup` (redirect on update: on) |
+| Webhook URL | `https://devfactory.example.com/api/v1/github/webhook` |
+| Webhook secret | a random value, also put in `GITHUB_APP_WEBHOOK_SECRET` |
+| Repository permissions — read-only connection | Contents: **Read**, Metadata: Read |
+| Repository permissions — development connection | Contents: **Read and write**, Pull requests: **Read and write**, Metadata: Read |
+| Never | Administration (DEVFACTORY does not request it) |
+| Subscribe to events | Installation and installation repositories are delivered to every App; no extra events are needed |
+
+Then generate a private key, store it **outside the repository** (for example `/run/secrets/devfactory-github-app.pem`, mode 0400, mounted read-only into `web` and `worker`), and set `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_PRIVATE_KEY_FILE` and `GITHUB_APP_WEBHOOK_SECRET`. Settings → GitHub shows "not configured" until all are present. The webhook must be reachable from GitHub over HTTPS.
+
+Linking is verified against GitHub: after installation the user authorises the App, and DEVFACTORY links only installations that `GET /user/installations` returns for that user. This flow has been tested against a simulated GitHub API only (§8); it has not yet been run against a real App.
+
+## 8. Backups
+
+| What | How |
+|---|---|
+| `TASKFORGE_SECRET_KEY` | Keep a copy in a password manager. Without it stored tokens and AI keys cannot be decrypted (users would have to re-link and re-enter them). |
+| Database | SQLite: `docker compose exec web python -c "import sqlite3;s=sqlite3.connect('/data/taskforge.db');d=sqlite3.connect('/data/backup.db');s.backup(d)"`, then copy `/data/backup.db` off the host. Postgres: `docker compose exec postgres pg_dump -U devfactory devfactory > devfactory.sql`. |
+| Factory evidence | Volumes `taskforge-output` and `taskforge-runs` (`docker run --rm -v <volume>:/v -v $PWD:/b alpine tar czf /b/<volume>.tgz -C /v .`). |
+| Repository clones | Not needed: they can be fetched again from GitHub. |
+
+Restore by stopping the stack, putting the files back into the volumes, and starting it again; migrations bring an older database up to date.
+
+## 9. DEVFACTORY deployment checks (2026-12-06, Linux build container)
+
+| Check | Result |
+|---|---|
+| `docker compose config` (default and `postgres` profile) | Valid |
+| Image build | The `apt-get install git` layer could **not** be built here: this session's network policy blocks `deb.debian.org`. The rest of the image was built from a copy of the Dockerfile without that one step. **Building the real Dockerfile on a normal host has not been verified yet.** |
+| `docker compose up` (web + worker, production mode, empty volume) | `web` healthy, migrations applied, worker started after `web` was healthy and polled for jobs |
+| Production behaviour in the container | Sign-up, `Secure` cookies off only because the check ran on plain HTTP (`TASKFORGE_COOKIE_SECURE=0`); CSRF enforced (403 without the header); factory registration; strict CSP on `/app` |
+| Worker job processing | Job claimed and recorded; it failed with "No such file or directory: 'git'" because that test image had no git, which is why the Dockerfile installs it. `/api/health` now reports `git_available`. |
+| Public host | **Not done** (no hosting account). |

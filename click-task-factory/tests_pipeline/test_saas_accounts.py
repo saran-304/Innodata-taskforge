@@ -355,3 +355,13 @@ def test_secret_encryption_round_trip_and_tamper_detection():
     assert "top-secret-value" not in blob and security.decrypt(blob) == "top-secret-value"
     with pytest.raises(ValueError):
         security.decrypt(blob[:-4] + "AAAA")
+
+
+def test_session_endpoint_answers_without_401(account):
+    anon = TestClient(app).get("/api/v1/auth/session")
+    assert anon.status_code == 200 and anon.json() == {"signed_in": False, "user": None}
+    c = account()
+    r = c.get("/api/v1/auth/session").json()
+    assert r["signed_in"] is True and r["user"]["email"] == c.email
+    c.post("/api/v1/auth/logout")
+    assert c.get("/api/v1/auth/session").json()["signed_in"] is False

@@ -1,4 +1,4 @@
-"""TaskForge AI backend.
+"""DEVFACTORY backend (TaskForge pipeline).
 
 Serves the dashboard (frontend/index.html) and a JSON API over the real
 pipeline outputs in ``click-task-factory/output``. Actions start actual
@@ -82,8 +82,8 @@ if ENVIRONMENT == "production" and not os.environ.get("TASKFORGE_SECRET_KEY", ""
     raise RuntimeError("TASKFORGE_ENV=production requires TASKFORGE_SECRET_KEY (encrypts stored credentials)")
 
 app = FastAPI(
-    title="TaskForge AI",
-    description="Automated Software Engineering Benchmark Factory (pallets/click)",
+    title="DEVFACTORY",
+    description="AI developer platform and coding task factory (built on the TaskForge pipeline)",
     version=VERSION,
     docs_url=None if ENVIRONMENT == "production" else "/api/openapi",
     redoc_url=None,
@@ -132,9 +132,12 @@ async def security_headers(request: Request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
+    # The DEVFACTORY pages (/ and /app) load only same-origin files and set styles through the CSSOM,
+    # so they get a policy without 'unsafe-inline'. The legacy /factory dashboard still uses inline code.
+    inline = "'self' 'unsafe-inline'" if request.url.path == "/factory" else "'self'"
     response.headers.setdefault(
         "Content-Security-Policy",
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        f"default-src 'self'; script-src {inline}; style-src {inline}; "
         "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     )
     if request.url.path in ("/", "/app", "/factory") or request.url.path.startswith("/api/"):
@@ -241,11 +244,12 @@ def health():
     """Liveness plus the facts a deployment check needs; no secrets."""
     return {
         "status": "healthy",
-        "product": "TaskForge AI",
+        "product": "DEVFACTORY",
         "version": VERSION,
         "environment": ENVIRONMENT,
         "output_dir_writable": os.access(SETTINGS.output_dir, os.W_OK),
         "database": _database_status(),
+        "git_available": shutil.which("git") is not None,  # needed to import repositories
     }
 
 

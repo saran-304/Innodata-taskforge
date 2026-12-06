@@ -13,7 +13,8 @@ os.environ.setdefault("TASKFORGE_JOBS_FILE", str(Path(tempfile.mkdtemp(prefix="t
 
 # SaaS layer: a throw-away data directory and database for every test run.
 # A real DATABASE_URL from the shell or .env is never used by the tests; set
-# TASKFORGE_TEST_DATABASE_URL to run the suite against a scratch PostgreSQL.
+# TASKFORGE_TEST_DATABASE_URL to run the suite against a scratch PostgreSQL (its public schema is
+# dropped and recreated at the start of each run: never point it at a database with real data).
 _SAAS_DATA = Path(tempfile.mkdtemp(prefix="tf-saas-"))
 os.environ["TASKFORGE_DATA_DIR"] = str(_SAAS_DATA)
 os.environ["DATABASE_URL"] = os.environ.get("TASKFORGE_TEST_DATABASE_URL") or f"sqlite:///{(_SAAS_DATA / 'test.db').as_posix()}"
@@ -28,6 +29,17 @@ from app.saas import config as _saas_config  # noqa: E402
 _saas_config.reload_config()
 
 from app.saas.migrate import upgrade as _upgrade  # noqa: E402
+
+if os.environ.get("TASKFORGE_TEST_DATABASE_URL"):
+    # A scratch PostgreSQL database dedicated to tests: start every run from an empty schema, so data
+    # left by an earlier run (e.g. content-addressed blob analyses) cannot change the results.
+    from sqlalchemy import create_engine as _create_engine
+
+    _eng = _create_engine(os.environ["TASKFORGE_TEST_DATABASE_URL"])
+    with _eng.begin() as _conn:
+        _conn.exec_driver_sql("DROP SCHEMA public CASCADE")
+        _conn.exec_driver_sql("CREATE SCHEMA public")
+    _eng.dispose()
 
 _upgrade()
 

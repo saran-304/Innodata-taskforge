@@ -35,13 +35,13 @@ Create `.venv`, install requirements (including Harbor) and create `.env` from `
 powershell -ExecutionPolicy Bypass -File click-task-factory\scripts\setup.ps1
 ```
 
-Start the dashboard and API:
+Start DEVFACTORY (API, `/app` and the legacy `/factory` dashboard):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File click-task-factory\scripts\start.ps1
 ```
 
-Then open http://127.0.0.1:8000.
+Then open http://127.0.0.1:8000/ (landing page) or http://127.0.0.1:8000/app (sign up there). The database is created and migrated on first start.
 
 Run the tests, in a second PowerShell window:
 
@@ -104,12 +104,46 @@ If Docker Hub rate-limits the base-image pull, add a mirror in `/etc/docker/daem
 | `TASKFORGE_CLICK_REPO` | Use an existing Click clone instead of `click-task-factory/.work/click`. |
 | `TASKFORGE_PORT` | `docker compose` only: the host port the web container is published on (default 8000). |
 
+## DEVFACTORY first run
+
+The database (SQLite in `click-task-factory/data/` by default) is created and migrated automatically when the server starts. In development a random encryption key is generated in `click-task-factory/data/` if `TASKFORGE_SECRET_KEY` is not set; set it explicitly for any shared or production instance.
+
+Linux / macOS:
+
+```bash
+cd click-task-factory
+scripts/start.sh                                                         # open http://127.0.0.1:8000/app and sign up
+```
+
+Windows PowerShell:
+
+```powershell
+cd click-task-factory
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1
+# open http://127.0.0.1:8000/app and sign up
+```
+
+Operator commands (both systems; run from `click-task-factory/backend` with the venv's Python):
+
+| Command | Purpose |
+|---|---|
+| `python -m app.saas.cli migrate` | Apply database migrations (back up the database first) |
+| `python -m app.saas.cli create-admin you@example.com` | Create or promote a platform administrator (asks for a password) |
+| `python -m app.saas.cli import-factory you@example.com` | Register the built-in Click factory tasks and Harbor runs in the first workspace that user administers (or `--workspace ID`) |
+| `python -m app.saas.cli reset-link you@example.com` | Print a password-reset link when SMTP is not configured |
+| `python -m app.saas.cli worker` | Run background jobs in a separate process (set `TASKFORGE_INPROCESS_WORKER=0` for the API) |
+
+Optional PostgreSQL: set `DATABASE_URL=postgresql+psycopg://user:password@host:5432/devfactory` in `.env` (the `psycopg` driver is in the requirements). The test suite runs against PostgreSQL when `TASKFORGE_TEST_DATABASE_URL` is set.
+
+GitHub App and AI providers: see [DEPLOYMENT.md §7](DEPLOYMENT.md#7-github-app-private-and-organisation-repositories) and *Settings → AI providers* in the app. All DEVFACTORY settings are listed in [`.env.example`](.env.example).
+
 ## Verify the installation
 
 | Check | Expected |
 |---|---|
 | `python -m pytest -q tests_pipeline` | all tests pass (see VALIDATION_REPORT.md for the count) |
-| `curl http://127.0.0.1:8000/api/health` | `"status": "healthy"` |
+| `curl http://127.0.0.1:8000/api/health` | `"status": "healthy"`, `"database": "ok"`, `"git_available": true` |
+| http://127.0.0.1:8000/app | Sign-up page; after sign-up the dashboard shows counts from your workspace only |
 | Dashboard → Harbor Validation | Harbor version and Docker status come from the server, not from a fixed value |
 | Dashboard → AI Feature Discovery → *Test connection* | `connected` when a valid key is set; otherwise `missing_credentials` or `invalid_credentials` |
 

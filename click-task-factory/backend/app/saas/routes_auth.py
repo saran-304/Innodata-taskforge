@@ -175,6 +175,12 @@ def logout(request: Request, response: Response, user: User | None = Depends(opt
     return {"signed_out": True}
 
 
+@router.get("/session")
+def session_state(user: User | None = Depends(optional_user), db: Session = Depends(get_db)):
+    """Signed-in state without a 401, so a signed-out page load logs no error."""
+    return {"signed_in": user is not None, "user": user_payload(db, user) if user else None}
+
+
 @router.get("/me")
 def me(user: User = Depends(require_user), db: Session = Depends(get_db)):
     return user_payload(db, user)
@@ -244,7 +250,7 @@ def send_reset_email(to: str, link: str) -> None:
     import os
 
     msg = EmailMessage()
-    msg["Subject"] = "TaskForge AI password reset"
+    msg["Subject"] = "DEVFACTORY password reset"
     msg["From"] = os.environ.get("TASKFORGE_SMTP_FROM", "no-reply@localhost")
     msg["To"] = to
     msg.set_content(f"Use this link within 30 minutes to choose a new password:\n\n{link}\n\nIgnore this e-mail if you did not ask for it.")

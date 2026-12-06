@@ -1,7 +1,10 @@
-# TaskForge AI web application (FastAPI backend + static dashboard).
+# DEVFACTORY web application (FastAPI backend, DEVFACTORY app, legacy factory dashboard).
 #
-#   docker build -t taskforge-web .
-#   docker run -p 127.0.0.1:8000:8000 -e TASKFORGE_API_TOKEN=... taskforge-web
+#   docker build -t devfactory-web .
+#   docker compose up -d --build      # web + background worker (see docker-compose.yml)
+#
+# Database migrations run on start (TASKFORGE_AUTO_MIGRATE=1, additive Alembic migrations).
+# Runtime data (SQLite database, bare repository clones) lives in TASKFORGE_DATA_DIR=/data.
 #
 # This image serves the dashboard, the API and the recorded pipeline/Harbor
 # evidence. It does not contain Docker or Harbor, so the build and validate
@@ -12,7 +15,13 @@ FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     TASKFORGE_ENV=production \
+    TASKFORGE_DATA_DIR=/data \
     PORT=8000
+
+# git is needed for bare clones of imported repositories (repository code is never executed).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git \
+ && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /srv/taskforge/click-task-factory
 COPY click-task-factory/requirements-web.txt ./
@@ -28,7 +37,8 @@ COPY *.md /srv/taskforge/
 COPY click-task-factory/ /srv/taskforge/click-task-factory/
 
 RUN useradd --create-home --uid 10001 taskforge \
- && chown -R taskforge /srv/taskforge/click-task-factory/output /srv/taskforge/click-task-factory/validation
+ && mkdir -p /data \
+ && chown -R taskforge /data /srv/taskforge/click-task-factory/output /srv/taskforge/click-task-factory/validation
 USER taskforge
 
 EXPOSE 8000

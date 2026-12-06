@@ -1,4 +1,4 @@
-# TaskForge AI — Architecture
+# DEVFACTORY (TaskForge) — Architecture
 
 ## Problem
 
@@ -107,7 +107,7 @@ Anthropic or Groq through `taskforge/llm.py` (keys only from environment variabl
                                          └─ output/jobs.json, candidate_reviews.json, ai_provider_tests.jsonl
 ```
 
-* **Storage**: no database. Every result is a JSON/JSONL file written by the pipeline
+* **Storage** (legacy factory dashboard): no database. Every result is a JSON/JSONL file written by the pipeline
   (`output/`) or by Harbor (`validation/runs/`); writes of the backend's own state use
   write-to-temp + atomic rename. All of it survives restarts; jobs that were running
   when the server stopped are marked `interrupted` and can be retried.
@@ -130,3 +130,39 @@ Anthropic or Groq through `taskforge/llm.py` (keys only from environment variabl
 
 Deployment topology (web tier vs. validation worker) is described in
 [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## DEVFACTORY platform
+
+DEVFACTORY is a modular monolith on top of the factory. The factory pipeline (`taskforge/`), its dashboard (`/factory`) and its JSON evidence are unchanged; the platform adds accounts, workspaces, repositories, development tasks and approvals under `/api/v1`, with a database.
+
+```
+ browser ── / (landing)   /app (SPA, ES modules, strict CSP)   /factory (legacy dashboard)
+    │  session cookie (HttpOnly) + CSRF header
+    ▼
+ FastAPI  backend/app/main.py ── app/saas/app_setup.py registers the /api/v1 routers
+    │  routes_auth        accounts, sessions, password reset
+    │  routes_workspaces  workspaces, members, roles, dashboard, audit, jobs, usage
+    │  routes_repos       import, snapshot, tree, file, search, symbols, log, compare, intelligence
+    │  routes_github      GitHub OAuth (optional, public repositories)
+    │  routes_github_app  GitHub App install/link/sync/unlink, installation repo browser, webhook
+    │  routes_devtasks    Task Manager (DF-n tasks, AC-n criteria, comments, events)
+    │  routes_approvals   approval records and require_approval() gate for remote writes
+    │  routes_tasks       factory tasks and Harbor runs registered into a workspace (read-only)
+    │  routes_ai          per-workspace AI keys (encrypted) and real connection tests
+    ▼
+ SQLAlchemy 2 ── SQLite (default, data/taskforge.db) or PostgreSQL (DATABASE_URL); Alembic migrations
+    │
+ jobs table ◄── worker (in the API process, or `python -m app.saas.cli worker`)
+                  └─ repo_jobs: gitsafe (hardened bare clone/fetch) ─► indexer (reads blobs, never runs code)
+ GitHub ◄── github_app.py: RS256 App JWT → installation tokens (encrypted cache, 1 h); user-to-server tokens
+```
+
+**Data model** (`app/saas/models.py`): `User`, `AuthSession`, `PasswordResetToken`, `Workspace`, `WorkspaceMember` (owner/admin/member/viewer), `AuditLog`, `Job`, `UsageRecord`, `GithubConnection`, `OAuthState`, `GithubInstallation`, `ConnectedRepository` (+ `installation_id`), `RepositoryCommit`, `RepositoryIndex`, `RepositoryFile`, `BlobAnalysis` (per blob and analyser version, so unchanged files are reused across commits; symbols are stored in it), `CodingTask` (factory tasks), `ValidationRun`, `ValidationResult`, `AIProviderConnection`, `DevTask`, `DevTaskEvent`, `Approval`. Migrations: `0001_initial`, `0002_devfactory` (additive).
+
+**Repository intelligence** separates facts from heuristics: languages, files, symbols, imports, dependency manifests, test files and entry points are extracted from blobs at a pinned commit and cite `file:line`; risk findings are rule-based and labelled as such; nothing is attributed to AI.
+
+**Permission levels** (shown in Pull Requests): 1 read, 2 local workspace, 3 branches and pushes (never the default branch), 4 pull requests, 5 merge (owner/admin). Each remote write needs an `Approval` row that matches repository, action, target branch and subject hash, is unexpired and unrevoked, and is consumed if single-use; `require_approval()` also re-checks the installation's real GitHub permissions at execution time. Write endpoints themselves are not implemented yet.
+
+**Frontend** (`frontend/site/`): `index.html` (landing) and `app.html` load only same-origin files; `assets/js/app.js` is a hash router with page modules in `assets/js/pages/`. All DOM text is set with `textContent`; styles go through the CSSOM, so the CSP needs no `'unsafe-inline'`.
+
+**Not built yet:** AI chat and agents with typed tools, GitHub write operations, the coding workspace, TaskProof gates, task generation for imported repositories, Benchmark Center, e-mail invitations, billing.
