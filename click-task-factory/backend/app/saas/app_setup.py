@@ -57,3 +57,8 @@ def _shutdown() -> None:
     worker = STATE.get("worker")
     if worker:
         worker.stop()
+    from app.saas import gemini
+
+    # Gemini clients still open here belong to a job that did not finish within the worker's stop timeout or to
+    # a connection test in flight: close their connection pools; such a request then fails as "client_closed".
+    gemini.close_all()

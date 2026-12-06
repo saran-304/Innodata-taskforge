@@ -1,10 +1,11 @@
 """TEST-ONLY server for the browser tests (tests_frontend/ai_engineer_ui.js, tests_frontend/factory_ui.js).
 
 Starts the real DEVFACTORY app (in-process worker, throw-away SQLite database and data directory)
-with the Gemini SDK's HTTP client replaced by a simulated Gemini endpoint. The real google-genai SDK
-still builds and parses every request; only the network hop to Google is replaced, by a responder
-that chooses a function call from the tools each request declares. Everything else is real: git,
-indexing, tool execution, the Docker test sandbox, approvals.
+with the Gemini SDK pointed at a simulated Gemini endpoint on 127.0.0.1 (GOOGLE_GEMINI_BASE_URL). The
+real google-genai SDK, with the HTTP client it creates and owns, sends every request over a socket and
+parses every response; only Google is replaced, by a responder that chooses a function call from the
+tools each request declares. Everything else is real: git, indexing, tool execution, the Docker test
+sandbox, approvals.
 
 For the task factory the simulated model writes three different tasks for the small calc repository the
 browser test creates; one of them first submits tests that already pass on the starting commit, so the
@@ -17,7 +18,6 @@ Usage: python tests_frontend/ai_engineer_server.py [port]   (DEVFACTORY_DEMO_MOD
 
 from __future__ import annotations
 
-import json
 import os
 import sys
 import tempfile
@@ -38,9 +38,7 @@ os.environ.setdefault("DEVFACTORY_SANDBOX_TIMEOUT_S", "300")
 for name in ("GEMINI_API_KEY", "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "TASKFORGE_SECRET_KEY"):
     os.environ.pop(name, None)
 
-import httpx  # noqa: E402
-
-from app.saas import gemini  # noqa: E402
+from tests_pipeline.fake_gemini import Endpoint, use_endpoint  # noqa: E402
 
 NEW_CALC = '"""Tiny calculator."""\n\n\ndef add(a, b):\n    return a + b\n\n\ndef subtract(a, b):\n    return a - b\n'
 NEW_TEST = ("from calc import add, subtract\n\n\ndef test_add():\n    assert add(2, 3) == 5\n\n\n"
@@ -184,11 +182,8 @@ def respond(body: dict) -> dict:
     return _reply([{"text": f"calc.py has {read.get('total_lines')} lines in this checkout."}])
 
 
-def handler(request: httpx.Request) -> httpx.Response:
-    return httpx.Response(200, json=respond(json.loads(request.content or b"{}")))
-
-
-gemini.HTTPX_CLIENT = httpx.Client(transport=httpx.MockTransport(handler))
+ENDPOINT = Endpoint(lambda request: respond(request["json"]))
+use_endpoint(ENDPOINT.url)  # read by the SDK whenever the app creates a Gemini client
 
 if __name__ == "__main__":
     import uvicorn

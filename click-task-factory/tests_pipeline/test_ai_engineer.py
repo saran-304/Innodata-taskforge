@@ -13,7 +13,7 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from app.saas import agent, github_app, jobs, sandbox, security
+from app.saas import agent, gemini, github_app, jobs, sandbox, security
 from app.saas.db import session_scope
 from app.saas.models import AgentSession, AgentStep, Approval, ConnectedRepository, DevTask, GithubInstallation, Job, utcnow
 from tests_pipeline.fake_gemini import QUOTA_DAILY, FakeGemini, call, calls, error, text
@@ -97,6 +97,15 @@ def test_requires_a_tested_gemini_connection(account, fake, py_repo):
     assert other.get(f"{V1}/agent/sessions/{s['id']}").status_code == 404
 
 
+def test_model_calls_need_a_job_to_own_the_client(fake):
+    from types import SimpleNamespace
+
+    run = agent.Run(SimpleNamespace(id="no-job"), print, gemini.GeminiConfig(KEY, "gemini-2.5-flash", "server"), 0, 0)
+    with pytest.raises(agent.AgentError, match="inside a job"):
+        run._client()  # nothing would close the client: refused, and the client it opened is closed again
+    assert gemini.open_sessions() == 0 and fake.requests == []
+
+
 def test_full_workflow(account, fake, py_repo, monkeypatch):
     u, repo_id, s = _setup(account, fake, py_repo)
     sid = s["id"]
@@ -116,6 +125,8 @@ def test_full_workflow(account, fake, py_repo, monkeypatch):
                               "detail": "cites a file that does not exist", "evidence": [{"path": "ghost.py"}]}]))
     job, s = _run(u, sid, "analyse")
     assert job["status"] == "succeeded", job
+    # one Gemini client served all three model calls of the job (one pooled connection), and was closed at its end
+    assert len({r["client_port"] for r in fake.requests[-3:]}) == 1 and gemini.open_sessions() == 0
     assert s["stage"] == "analysed" and [f["title"] for f in s["analysis"]["findings"]] == ["No input validation"]
     assert s["analysis"]["validation"]["dropped_findings"] == 1
     assert s["analysis"]["facts"]["languages"][0]["language"] == "Python"

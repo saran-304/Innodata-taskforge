@@ -5,26 +5,42 @@
 * The model is exactly the configured one and must be on ``GEMINI_ALLOWED_MODELS``; there is
   no automatic fallback to another model.
 * Errors are classified so the UI can say what happened (quota, rate limit, bad key, ...).
+
+Client lifecycle (see ``Session``): a ``genai.Client`` closes the HTTP connection pool it created as soon as
+the ``Client`` object itself is garbage-collected (``Client.__del__``). Code must therefore keep the
+``Client`` referenced for as long as it is used: never ``genai.Client(...).models.generate_content(...)``
+on a temporary, which closes the pool before the request is sent ("Cannot send a request, as the client
+has been closed"). Each ``Session`` owns one client, keeps it for its whole use (one connection test, or
+every model call of one job) and closes it once; ``close_all()`` closes what is still open at shutdown.
 """
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import threading
 import time
+import traceback
+import weakref
 from dataclasses import dataclass
 
 import httpx
+
+try:  # google-genai >= 3 sends requests through httpx2 (a fork of httpx with its own exception classes)
+    import httpx2
+except ImportError:  # pragma: no cover - older SDKs use httpx only
+    httpx2 = None
+
+LOGGER = logging.getLogger("devfactory.gemini")
+_TIMEOUT_ERRORS = tuple(m.TimeoutException for m in (httpx, httpx2) if m is not None) + (TimeoutError,)
+_TRANSPORT_ERRORS = tuple(m.HTTPError for m in (httpx, httpx2) if m is not None) + (OSError,)
 
 PROVIDER = "gemini"
 DEFAULT_MODEL = "gemini-2.5-flash"
 # Models Google offers on the Gemini API free tier (operators can change the list; Google decides
 # eligibility and limits, and whether a key is billed depends on its Google Cloud project).
 DEFAULT_ALLOWED = ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite")
-
-# Tests (and only tests) set this to an ``httpx.Client`` with a mock transport.
-HTTPX_CLIENT: httpx.Client | None = None
 
 _lock = threading.Lock()
 _last_call = 0.0
@@ -78,16 +94,98 @@ def redact(text: str, key: str | None) -> str:
     return re.sub(r"AIza[0-9A-Za-z_\-]{30,}", "[redacted]", text)
 
 
-def client(api_key: str, timeout_s: float = 120.0):
+def _new_client(api_key: str, timeout_s: float):
+    """A new SDK client. The SDK creates (and owns) its HTTP connection pool: whoever holds the returned
+    object must keep it referenced while using it and close it (``Session`` does both)."""
     from google import genai
     from google.genai import types
 
     opts = types.HttpOptions(
         timeout=int(timeout_s * 1000),
         retry_options=types.HttpRetryOptions(attempts=3, http_status_codes=[500, 502, 503, 504]),
-        **({"httpx_client": HTTPX_CLIENT} if HTTPX_CLIENT is not None else {}),
     )
     return genai.Client(api_key=api_key, http_options=opts)
+
+
+_open_sessions: weakref.WeakSet = weakref.WeakSet()
+_open_lock = threading.Lock()
+
+
+class Session:
+    """One Gemini client with a clear owner and lifetime.
+
+    The session keeps a strong reference to its ``genai.Client`` from creation to ``close()``, so the SDK's
+    connection pool stays open for every request made through it (consecutive calls reuse one pool), and
+    closes it exactly once. After ``close()`` a request is refused with ``GeminiError("client_closed")``;
+    nothing is re-created behind the caller's back. Use it as a context manager, or call ``close()``.
+    """
+
+    def __init__(self, api_key: str, timeout_s: float = 120.0):
+        self._key = api_key
+        self._client = _new_client(api_key, timeout_s)
+        self._closed = False
+        self._state_lock = threading.Lock()
+        with _open_lock:
+            _open_sessions.add(self)
+
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    def generate(self, model: str, contents, config):
+        """One ``generate_content`` call; raises GeminiError. Never retries 429 or changes the model."""
+        if self._closed:
+            raise GeminiError("client_closed", "the Gemini client of this session is already closed (the server may be "
+                                               "shutting down); the request was not sent")
+        _throttle()
+        try:
+            response = self._client.models.generate_content(model=model, contents=contents, config=config)
+        except Exception as exc:  # classified, logged without the key
+            raise _failed(exc, self._key, model, closed=self._closed) from None
+        candidates = getattr(response, "candidates", None) or []
+        if not candidates:
+            reason = getattr(getattr(response, "prompt_feedback", None), "block_reason", None)
+            raise GeminiError("blocked" if reason else "empty_response",
+                              f"Gemini returned no candidate{f' (blocked: {reason})' if reason else ''}")
+        return response
+
+    def close(self) -> None:
+        with self._state_lock:
+            if self._closed:
+                return
+            self._closed = True
+        try:
+            close = getattr(self._client, "close", None)  # closes the SDK-owned connection pool
+            if close is None:  # google-genai releases before Client.close(): close the HTTP client it created
+                close = getattr(getattr(getattr(self._client, "_api_client", None), "_httpx_client", None), "close", None)
+            if close is not None:
+                close()
+        except Exception as exc:  # noqa: BLE001 - closing must not mask the caller's own outcome
+            LOGGER.warning("closing a Gemini client failed: %s", type(exc).__name__)
+        with _open_lock:
+            _open_sessions.discard(self)
+
+    def __enter__(self) -> Session:
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
+
+def open_sessions() -> int:
+    with _open_lock:
+        return sum(1 for s in _open_sessions if not s.closed)
+
+
+def close_all() -> int:
+    """Close every session still open (API and worker shutdown). Returns how many were closed."""
+    with _open_lock:
+        sessions = [s for s in _open_sessions if not s.closed]
+    for s in sessions:
+        s.close()
+    if sessions:
+        LOGGER.info("closed %d open Gemini client(s) at shutdown", len(sessions))
+    return len(sessions)
 
 
 def _retry_delay(details) -> float | None:
@@ -133,11 +231,32 @@ def classify(exc: Exception, key: str | None) -> GeminiError:
         if code and code >= 500:
             return GeminiError("server_error", message, http_status=code)
         return GeminiError("api_error", message, http_status=code)
-    if isinstance(exc, httpx.TimeoutException | TimeoutError):
+    if isinstance(exc, _TIMEOUT_ERRORS):
         return GeminiError("timeout", "Gemini did not answer before the timeout")
-    if isinstance(exc, httpx.HTTPError | OSError):
+    if isinstance(exc, _TRANSPORT_ERRORS):
         return GeminiError("connection_error", redact(f"{type(exc).__name__}: {exc}", key)[:300])
     return GeminiError("unexpected_error", redact(f"{type(exc).__name__}: {exc}", key)[:300])
+
+
+# kinds that point at the server or its connection (logged with the traceback) rather than at Google's answer
+_DIAGNOSE = {"unexpected_error", "connection_error", "timeout", "server_error", "client_closed"}
+
+
+def _failed(exc: Exception, key: str | None, model: str, *, closed: bool = False) -> GeminiError:
+    """Classify a failed request and log it for the operator. The log holds the exception type, the
+    classification and (for server-side problems) the traceback, all passed through ``redact``; never the
+    key, request headers or the prompt."""
+    err = classify(exc, key)
+    if closed and err.kind in ("unexpected_error", "connection_error"):
+        err = GeminiError("client_closed", "the request was interrupted because its Gemini client was closed "
+                                           "(the server is shutting down)")
+    if err.kind in _DIAGNOSE:
+        tb = redact("".join(traceback.format_exception(type(exc), exc, exc.__traceback__)), key)
+        LOGGER.error("Gemini request failed: kind=%s exception=%s model=%s\n%s", err.kind, type(exc).__name__, model, tb)
+    else:
+        LOGGER.warning("Gemini request failed: kind=%s exception=%s model=%s http_status=%s",
+                       err.kind, type(exc).__name__, model, err.http_status)
+    return err
 
 
 def _throttle() -> None:
@@ -148,21 +267,6 @@ def _throttle() -> None:
         if wait > 0:
             time.sleep(wait)
         _last_call = time.monotonic()
-
-
-def generate(conf: GeminiConfig, contents, config, timeout_s: float = 120.0):
-    """One ``generate_content`` call; raises GeminiError. Never retries 429 or changes the model."""
-    _throttle()
-    try:
-        response = client(conf.api_key, timeout_s).models.generate_content(model=conf.model, contents=contents, config=config)
-    except Exception as exc:  # classified, key redacted
-        raise classify(exc, conf.api_key) from None
-    candidates = getattr(response, "candidates", None) or []
-    if not candidates:
-        reason = getattr(getattr(response, "prompt_feedback", None), "block_reason", None)
-        raise GeminiError("blocked" if reason else "empty_response",
-                          f"Gemini returned no candidate{f' (blocked: {reason})' if reason else ''}")
-    return response
 
 
 def usage(response) -> dict:
@@ -182,11 +286,14 @@ def check(api_key: str | None, model: str, timeout_s: float = 30.0) -> dict:
     t0 = time.time()
     try:
         model = check_model(model)
-        response = generate(GeminiConfig(api_key, model, ""), "Reply with the single word: ok",
-                            types.GenerateContentConfig(max_output_tokens=16, temperature=0), timeout_s)
+        with Session(api_key, timeout_s) as session:  # one client, owned by this test, closed when it ends
+            response = session.generate(model, "Reply with the single word: ok",
+                                        types.GenerateContentConfig(max_output_tokens=16, temperature=0))
         result["ok"] = True
         result["reply_excerpt"] = redact((response.text or "").strip(), api_key)[:40]
     except GeminiError as exc:
         result.update(exc.payload())
+    except Exception as exc:  # noqa: BLE001 - e.g. the SDK refusing its configuration: reported, never hidden
+        result.update(_failed(exc, api_key, model).payload())
     result["latency_ms"] = round((time.time() - t0) * 1000)
     return result

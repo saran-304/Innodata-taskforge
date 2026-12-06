@@ -8,7 +8,8 @@ Workflow (each step is a job or a person's API action; the stage is checked on t
         -> (person commits locally) -> committed -> (approval-gated push) -> pushed
         -> (approval-gated pull request) -> pr_opened
 
-* Gemini is called through ``gemini.generate`` (official SDK, configured model only, no fallback).
+* Gemini is called through one ``gemini.Session`` per job (official SDK, configured model only, no fallback);
+  the session is opened on the job's first model call and closed when the job ends (``jobs.on_job_end``).
   Automatic function calling is off: every call the model asks for is executed here, by
   ``agent_tools.Toolbox``, and recorded as an AgentStep.
 * Code is written only in the session's own clone under ``<data>/agent/<id>/work`` on a
@@ -33,7 +34,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from app.saas import agent_tools, gemini, gitsafe, sandbox, security
+from app.saas import agent_tools, gemini, gitsafe, jobs, sandbox, security
 from app.saas import config as cfg
 from app.saas.agent_tools import CommitView, Toolbox, ToolError, WorkView
 from app.saas.db import session_scope
@@ -136,13 +137,31 @@ def _clip(value, limit: int = 4000):
 
 
 class Run:
-    """State for one job: who, which session, which model; cancellation and token accounting."""
+    """State for one job: who, which session, which model; cancellation and token accounting.
+
+    The job's Gemini client (``gemini.Session``) belongs to the Run: opened on the first model call, used for
+    every call of the job, and closed when the job ends (registered with ``jobs.on_job_end``)."""
 
     def __init__(self, job: Job, log, conf: gemini.GeminiConfig, session_id: int, workspace_id: int):
         self.job, self.log, self.conf = job, log, conf
         self.session_id, self.workspace_id = session_id, workspace_id
         self.tokens_in = self.tokens_out = 0
         self.budget = int(os.environ.get("DEVFACTORY_AGENT_MAX_INPUT_TOKENS", "1500000"))
+        self._gemini: gemini.Session | None = None
+
+    def _client(self) -> gemini.Session:
+        if self._gemini is None:
+            session = gemini.Session(self.conf.api_key, timeout_s=120)
+            if not jobs.on_job_end(self.close):
+                session.close()
+                raise AgentError("internal error: model calls are only made inside a job (nothing would close the "
+                                 "Gemini client)")
+            self._gemini = session
+        return self._gemini  # once closed it stays closed: a later call fails with client_closed
+
+    def close(self) -> None:
+        if self._gemini is not None:
+            self._gemini.close()
 
     def step(self, kind: str, role: str, content: str = "", data: dict | None = None) -> None:
         record(self.session_id, kind, role, gemini.redact(content, self.conf.api_key), data, job_id=self.job.id)
@@ -174,7 +193,7 @@ class Run:
         for attempt in range(3):
             self.check_cancel()
             try:
-                response = gemini.generate(self.conf, contents, config, timeout_s=120)
+                response = self._client().generate(self.conf.model, contents, config)
             except gemini.GeminiError as exc:
                 if exc.kind == "rate_limited" and attempt < 2:
                     wait = min(exc.retry_after_s or 30.0, max_wait)

@@ -92,6 +92,30 @@ def claim(worker_id: str, kinds: set[str] | None = None) -> Job | None:
         db.close()
 
 
+_job_scope = threading.local()
+
+
+def on_job_end(closer: Callable[[], None]) -> bool:
+    """Register ``closer`` to run when the job running on this thread ends (succeeded, failed or cancelled).
+
+    Resources a handler opens for the duration of one job (a Gemini client, for example) are closed here,
+    once, after the handler returns or raises. Returns False when no job is running on this thread, in which
+    case nothing was registered and the caller remains responsible for closing."""
+    closers = getattr(_job_scope, "closers", None)
+    if closers is None:
+        return False
+    closers.append(closer)
+    return True
+
+
+def _close_job_resources(job: Job, closers: list[Callable[[], None]]) -> None:
+    for closer in reversed(closers):
+        try:
+            closer()
+        except Exception:  # a failed close is logged; it does not change the job's recorded outcome
+            LOGGER.error("job %s (%s): closing a resource failed\n%s", job.id, job.kind, traceback.format_exc())
+
+
 def run_one(job: Job) -> None:
     fn = HANDLERS.get(job.kind)
 
@@ -99,6 +123,9 @@ def run_one(job: Job) -> None:
         _append_log(job.id, msg)
 
     status, result, error = "succeeded", {}, ""
+    closers: list[Callable[[], None]] = []
+    outer = getattr(_job_scope, "closers", None)
+    _job_scope.closers = closers
     try:
         if fn is None:
             raise RuntimeError(f"no handler for job kind {job.kind}")
@@ -110,6 +137,9 @@ def run_one(job: Job) -> None:
         status, error = "failed", f"{type(exc).__name__}: {exc}"[:1000]
         LOGGER.error("job %s (%s) failed\n%s", job.id, job.kind, traceback.format_exc())
         log(f"error: {error}")
+    finally:
+        _job_scope.closers = outer
+        _close_job_resources(job, closers)
     db = new_session()
     try:
         row = db.get(Job, job.id)

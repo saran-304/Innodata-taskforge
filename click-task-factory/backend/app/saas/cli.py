@@ -100,6 +100,10 @@ def cmd_worker(args) -> None:
         worker.loop()
     except KeyboardInterrupt:
         pass
+    finally:
+        from app.saas import gemini
+
+        gemini.close_all()  # each job closes its own client; this covers a job interrupted by Ctrl+C
 
 
 def main(argv: list[str] | None = None) -> None:

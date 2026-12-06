@@ -47,7 +47,7 @@ Please report a vulnerability privately to the repository owner rather than in a
 ## AI providers
 
 * Keys are stored encrypted per workspace, only admins can set, test or delete them, and only a masked hint is ever returned. A provider is shown as connected only after a real request succeeded.
-* Gemini keys (workspace key, else the server's `GEMINI_API_KEY`) are passed only to the official SDK in the `x-goog-api-key` header and redacted from every stored message; they are never sent to the browser, written to logs, or passed into sandbox containers. Only models on `GEMINI_ALLOWED_MODELS` are called; there is no fallback to another model, and 429 errors are not retried except a bounded wait for per-minute limits.
+* Gemini keys (workspace key, else the server's `GEMINI_API_KEY`) are passed only to the official SDK in the `x-goog-api-key` header and redacted from every stored message; they are never sent to the browser, written to logs, or passed into sandbox containers. Only models on `GEMINI_ALLOWED_MODELS` are called; there is no fallback to another model, and 429 errors are not retried except a bounded wait for per-minute limits. Failed Gemini requests are logged on the server (logger `devfactory.gemini`) with the error kind, the exception type and the model; connection, timeout, server and unexpected errors also log the traceback. That text goes through the same key redaction, and the key, request headers and prompts are never logged.
 
 ## AI Engineer
 
