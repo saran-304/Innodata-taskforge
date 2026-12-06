@@ -40,7 +40,7 @@ from sqlalchemy import select
 
 from app.saas import agent, agent_tools, gitsafe, sandbox
 from app.saas import config as cfg
-from app.saas.agent import AgentError, Ctx
+from app.saas.agent import AgentError, Ctx, resolve_provider
 from app.saas.agent_tools import Toolbox, ToolError, WorkView
 from app.saas.db import session_scope
 from app.saas.jobs import JobCancelled, handler
@@ -90,6 +90,113 @@ def slugify(text: str) -> str:
 
 def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _register_generated_task(db, session_id: int, task_slug: str, validation_run_id: int, spec: dict) -> int | None:
+    """Auto-register a validated generated task to the CodingTask table for visibility in Task Library."""
+    from app.saas.models import CodingTask
+
+    session = db.get(AgentSession, session_id)
+    if not session or session.purpose != "factory":
+        return None
+
+    # Check if already registered
+    existing = db.scalar(select(CodingTask).where(
+        CodingTask.workspace_id == session.workspace_id,
+        CodingTask.slug == task_slug,
+        CodingTask.source == "generated"
+    ))
+    if existing:
+        return existing.id
+
+    # Create CodingTask record
+    task = CodingTask(
+        workspace_id=session.workspace_id,
+        repository_id=session.repository_id,
+        base_commit=session.base_commit,
+        slug=task_slug,
+        title=spec.get("title", task_slug.replace("-", " ").title()),
+        source="generated",
+        validation_run_id=validation_run_id,
+        status="valid",
+        spec=spec,
+        created_at=_now(),
+        updated_at=_now()
+    )
+    db.add(task)
+    db.flush()
+    return task.id
+
+
+def migrate_legacy_tasks(db, workspace_id: int, legacy_output_dir: Path, log) -> dict:
+    """Migrate legacy Click factory tasks to the database."""
+    from app.saas.models import CodingTask, ValidationRun
+
+    validation_report = legacy_output_dir / "validation_report.json"
+    if not validation_report.exists():
+        log("No legacy validation report found")
+        return {"migrated": 0, "reason": "no_validation_report"}
+
+    try:
+        report = json.loads(validation_report.read_text())
+    except (json.JSONDecodeError, OSError) as exc:
+        log(f"Failed to read legacy validation report: {exc}")
+        return {"migrated": 0, "reason": "invalid_report"}
+
+    migrated = 0
+    click_baseline = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+
+    for slug, task_data in report.get("tasks", {}).items():
+        # Check if already migrated
+        existing = db.scalar(select(CodingTask).where(
+            CodingTask.workspace_id == workspace_id,
+            CodingTask.slug == slug,
+            CodingTask.source == "legacy_click"
+        ))
+        if existing:
+            continue
+
+        # Create CodingTask
+        task = CodingTask(
+            workspace_id=workspace_id,
+            repository_id=None,  # Legacy tasks don't have repo tracking
+            base_commit=click_baseline,
+            slug=slug,
+            title=slug.replace("-", " ").title(),
+            source="legacy_click",
+            status="valid",
+            metadata={
+                "nop_score": task_data.get("nop", {}).get("reward", 0),
+                "oracle_score": task_data.get("oracle", {}).get("reward", 0),
+                "run_id": task_data.get("run_id"),
+                "legacy": True
+            },
+            created_at=_now(),
+            updated_at=_now()
+        )
+        db.add(task)
+        db.flush()  # Get task.id
+
+        # Create ValidationRun if evidence exists
+        run_id = task_data.get("run_id")
+        if run_id:
+            vrun = ValidationRun(
+                workspace_id=workspace_id,
+                task_id=task.id,
+                run_id=run_id,
+                status="completed",
+                started_at=_now(),
+                completed_at=_now(),
+                evidence_path=f"legacy/evidence/{run_id}/{slug}",
+                metadata={"legacy": True, "source": "click_factory"}
+            )
+            db.add(vrun)
+
+        migrated += 1
+
+    db.commit()
+    log(f"Migrated {migrated} legacy tasks")
+    return {"migrated": migrated}
 
 
 # ------------------------------------------------------------------ tool schemas
@@ -818,8 +925,15 @@ def generate_one(ctx: Ctx, candidate: dict, baseline_run: dict, base_tree: Path,
         t.title, t.category, t.status, t.spec = spec["title"][:200] or t.title, spec["category"], status, full_spec
         passed = sum(report["gates"][g]["status"] in ("passed", "not_applicable") for g in GATES)
         t.quality_score, t.quality_accepted = round(passed / len(GATES), 3), report["valid"]
-    record_validation(ctx.workspace_id, ctx.repository_id, task_id, slug, tdir, report, full_spec, base_tree,
-                      baseline_run, kind="generated")
+    validation_run_id = record_validation(ctx.workspace_id, ctx.repository_id, task_id, slug, tdir, report, full_spec, base_tree,
+                                           baseline_run, kind="generated")
+    # Auto-register validated tasks to Task Library
+    if status == "valid":
+        with session_scope() as db:
+            registered_id = _register_generated_task(db, ctx.session_id, slug, validation_run_id, full_spec)
+            if registered_id:
+                ctx.run.step("library", "system", f"[{slug}] auto-registered to Task Library",
+                           {"task_id": task_id, "library_id": registered_id})
     shutil.rmtree(work, ignore_errors=True)  # the reference and the tests are kept under source/
     ctx.run.step("stage", "system", f"[{slug}] task is {status.upper()} ({passed}/{len(GATES)} gates)",
                  {"task_id": task_id, "status": status})

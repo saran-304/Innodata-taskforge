@@ -34,6 +34,7 @@ from app.saas.agent_tools import Toolbox, ToolError, WorkView
 from app.saas.db import session_scope
 from app.saas.jobs import JobCancelled, handler
 from app.saas.models import (
+    AIProviderConnection,
     AgentSession,
     AgentStep,
     ConnectedRepository,
@@ -115,6 +116,71 @@ def provider_status(db, workspace_id: int) -> dict:
     }
 
 
+def resolve_provider(db, workspace_id: int, purpose: str = "autonomous") -> tuple[str, str]:
+    """
+    Resolve which AI provider to use based on workspace preference.
+    Returns (provider_name, api_key_or_url).
+    For autonomous agent, we prefer Ollama if available.
+    """
+    from app.saas import gemini
+
+    # Get workspace preference
+    pref_row = db.scalar(select(AIProviderConnection).where(
+        AIProviderConnection.workspace_id == workspace_id,
+        AIProviderConnection.provider == "preference"
+    ))
+    primary = pref_row.model if pref_row else "ollama"  # Default to Ollama for autonomous agent
+
+    if primary == "ollama":
+        # Try Ollama first
+        ollama_url = ollama.server_url()
+        if ollama_url:
+            return "ollama", ollama_url
+        # Fallback to Gemini
+        row = db.scalar(select(AIProviderConnection).where(
+            AIProviderConnection.workspace_id == workspace_id,
+            AIProviderConnection.provider == "gemini"
+        ))
+        key = None
+        if row and row.key_encrypted:
+            from app.saas import security
+            try:
+                key = security.decrypt(row.key_encrypted)
+            except ValueError:
+                key = None
+        if not key:
+            key = gemini.server_key()
+        if key:
+            return "gemini", key
+        raise RuntimeError("No AI provider configured: configure Ollama or add a Gemini API key")
+
+    elif primary == "gemini":
+        # Try Gemini first
+        row = db.scalar(select(AIProviderConnection).where(
+            AIProviderConnection.workspace_id == workspace_id,
+            AIProviderConnection.provider == "gemini"
+        ))
+        key = None
+        if row and row.key_encrypted:
+            from app.saas import security
+            try:
+                key = security.decrypt(row.key_encrypted)
+            except ValueError:
+                key = None
+        if not key:
+            key = gemini.server_key()
+        if key:
+            return "gemini", key
+        # Fallback to Ollama
+        ollama_url = ollama.server_url()
+        if ollama_url:
+            return "ollama", ollama_url
+        raise RuntimeError("No AI provider configured: add a Gemini API key or configure Ollama")
+
+    else:
+        raise RuntimeError(f"Unknown provider preference: {primary}")
+
+
 class AutonomousAgent:
     """Autonomous task automation agent using Ollama."""
 
@@ -127,6 +193,8 @@ class AutonomousAgent:
         self.log = log
         self.tokens_used = 0
         self._ollama_session: ollama.Session | None = None
+        self._ai_provider: str = "ollama"  # Will be resolved on first use
+        self._ai_config: str = ""  # API key or URL
         self._stage = AgentStage.NEW
         self._plan: ExecutionPlan | None = None
 
@@ -134,10 +202,22 @@ class AutonomousAgent:
     def stage(self) -> AgentStage:
         return self._stage
 
+    def _resolve_ai_provider(self) -> tuple[str, str]:
+        """Resolve the AI provider to use (lazy resolution)."""
+        if not self._ai_config:
+            with session_scope() as db:
+                provider, config = resolve_provider(db, self.workspace_id, "autonomous")
+                self._ai_provider = provider
+                self._ai_config = config
+                self.log(f"Using AI provider: {provider}")
+        return self._ai_provider, self._ai_config
+
     def _get_ollama_session(self) -> ollama.Session:
         if self._ollama_session is None:
-            url = ollama.server_url()
-            self._ollama_session = ollama.Session(url, timeout_s=120)
+            provider, config = self._resolve_ai_provider()
+            if provider != "ollama":
+                raise AutonomousAgentError(f"Provider is {provider}, not Ollama")
+            self._ollama_session = ollama.Session(config, timeout_s=120)
         return self._ollama_session
 
     def _close_session(self) -> None:
@@ -382,3 +462,481 @@ def _get_context(job: Job, log):
         if s is None:
             raise AutonomousAgentError("agent session not found")
         return Context(s.id, s.workspace_id, s.repository_id, s.base_commit)
+
+
+def _validate_subtask(job: Job, session_id: int, subtask_id: str, work_tree: Path, log):
+    """Run validation after a subtask completes."""
+    from app.saas import sandbox
+
+    info = sandbox.detect(work_tree)
+    if info["runner"] != "pytest":
+        log(f"Subtask {subtask_id}: validation skipped (not pytest)")
+        return {"status": "skipped", "reason": "not_pytest"}
+
+    result = sandbox.run_tests(
+        work=work_tree,
+        scratch=Path(cfg.CONFIG.data_dir) / "sandbox-scratch",
+        selectors=None,
+        log=log
+    )
+
+    # Record in AgentStep
+    record(
+        session_id=session_id,
+        kind="validation",
+        role="system",
+        content=f"Subtask {subtask_id} validation result",
+        data={"subtask_id": subtask_id, "validation": result},
+        job_id=job.id
+    )
+
+    return result
+
+
+@handler("autonomous.execute")
+def execute_subtasks(job: Job, log) -> dict:
+    """Execute all subtasks in the plan."""
+    from app.saas import agent_tools, gitsafe, repo_jobs
+    from app.saas.agent_tools import Toolbox, WorkView
+
+    ctx = _get_context(job, log)
+    agent = AutonomousAgent(ctx.session_id, ctx.workspace_id, ctx.repository_id,
+                           ctx.base_commit, log)
+    agent._stage = AgentStage.EXECUTING
+
+    with session_scope() as db:
+        session = db.get(AgentSession, ctx.session_id)
+        if not session or not session.plan:
+            raise AutonomousAgentError("No plan found")
+
+        plan = session.plan
+        subtasks = plan.get("subtasks", [])
+
+        # Get work tree
+        git_dir = repo_jobs.git_dir_of(ctx.repository_id)
+        work_tree = _get_agent_work_tree(git_dir, ctx.base_commit, ctx.session_id)
+
+        # Create a feature branch for this execution
+        branch_name = f"autonomous-agent-{ctx.session_id}"
+        try:
+            _create_branch(git_dir, ctx.base_commit, branch_name, log)
+            agent._record_step("branch_created", "system",
+                             f"Created branch: {branch_name}",
+                             {"branch": branch_name})
+        except Exception as exc:
+            log(f"Failed to create branch: {exc}")
+            # Continue without branch (non-fatal)
+
+        # Create work view for tools
+        work_view = WorkView(work_tree)
+
+        # Create toolbox
+        toolbox = Toolbox(
+            view=work_view,
+            base=None,  # No base view for autonomous agent (uses work tree)
+            summary=None,
+            scratch=Path(cfg.CONFIG.data_dir) / "agent-scratch",
+            log=log
+        )
+
+        results = []
+        for i, st in enumerate(subtasks):
+            subtask_id = st.get("id", f"ST{i+1}")
+            title = st.get("title", "")
+
+            agent._record_step("subtask_start", "system",
+                             f"Starting subtask: {title}",
+                             {"subtask_id": subtask_id})
+
+            try:
+                # Execute subtask with AI-driven tool calling
+                result = _execute_single_subtask(
+                    agent, subtask_id, st, work_tree, toolbox, log
+                )
+
+                # Commit changes if any were made
+                if result.get("status") == "completed" and result.get("changes"):
+                    commit_msg = f"Autonomous agent: {title}\n\nSubtask {subtask_id}"
+                    try:
+                        _commit_changes(work_tree, commit_msg, log)
+                        agent._record_step("commit", "system",
+                                         f"Committed changes for {title}",
+                                         {"subtask_id": subtask_id, "files": len(result.get("changes", []))})
+                    except Exception as exc:
+                        log(f"Failed to commit: {exc}")
+
+                # Validate after subtask
+                validation = _validate_subtask(job, ctx.session_id, subtask_id, work_tree, log)
+
+                results.append({
+                    "subtask_id": subtask_id,
+                    "title": title,
+                    "status": result.get("status", "unknown"),
+                    "result": result,
+                    "validation": validation
+                })
+
+                agent._record_step("subtask_complete", "system",
+                                 f"Subtask completed: {title}",
+                                 {"subtask_id": subtask_id, "validation": validation})
+
+            except Exception as exc:
+                agent._record_step("subtask_failed", "system",
+                                 f"Subtask failed: {title}",
+                                 {"subtask_id": subtask_id, "error": str(exc)})
+                results.append({
+                    "subtask_id": subtask_id,
+                    "title": title,
+                    "status": "failed",
+                    "error": str(exc)
+                })
+                # Continue with next subtask
+                continue
+
+        # Generate final patch
+        try:
+            patch = _generate_patch(work_tree, ctx.base_commit, log)
+            agent._record_step("patch_generated", "system",
+                             "Generated final patch",
+                             {"patch_size": len(patch.get("patch", ""))})
+        except Exception as exc:
+            log(f"Failed to generate patch: {exc}")
+            patch = {"error": str(exc)}
+
+        # Update session
+        session.execution_results = results
+        session.final_patch = patch
+        session.stage = "completed"
+        db.commit()
+
+    agent._stage = AgentStage.COMPLETED
+    agent._close_session()
+
+    return {
+        "session_id": ctx.session_id,
+        "subtasks_executed": len(results),
+        "completed": sum(1 for r in results if r.get("status") == "completed"),
+        "failed": sum(1 for r in results if r.get("status") == "failed"),
+        "patch_available": bool(patch.get("patch"))
+    }
+
+
+def _get_agent_work_tree(git_dir: Path, base_commit: str, session_id: int) -> Path:
+    """Get or create an isolated work tree for the autonomous agent."""
+    from app.saas import gitsafe
+    import shutil
+
+    root = Path(cfg.CONFIG.data_dir) / "agent" / str(session_id)
+    work = root / "work"
+    if (work / ".devfactory-worktree").is_file():
+        return work
+
+    # Create isolated clone
+    root.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(work, ignore_errors=True)
+    gitsafe.run_git(["clone", "-q", "-b", "none", str(git_dir), str(work)], timeout=600)
+    gitsafe.run_git(["-C", str(work), "checkout", "-q", base_commit], timeout=60)
+    (work / ".devfactory-worktree").write_text(base_commit)
+    return work
+
+
+def _is_risky_operation(tool_name: str, args: dict) -> tuple[bool, str]:
+    """Check if an operation is risky and requires approval."""
+    risky_patterns = {
+        "delete": True,
+        "remove": True,
+        "uninstall": True,
+        "drop": True,
+        "truncate": True,
+    }
+
+    if tool_name == "write_file":
+        path = args.get("path", "")
+        # Risky if it's a config file or important infrastructure
+        if any(x in path.lower() for x in ["config", "settings", ".env", "docker-compose", "kubernetes", "k8s"]):
+            return True, f"Writing to configuration file: {path}"
+
+    # Check if the path or content contains risky keywords
+    for key, value in args.items():
+        if isinstance(value, str):
+            for pattern in risky_patterns:
+                if pattern in value.lower():
+                    return True, f"Operation contains risky keyword: {pattern}"
+
+    return False, ""
+
+
+def _build_execution_prompt(subtask: dict, work_tree: Path, toolbox) -> str:
+    """Build the system prompt for AI-driven execution."""
+    title = subtask.get("title", "")
+    description = subtask.get("description", "")
+
+    # Get repo overview
+    try:
+        overview = toolbox.repo_overview()
+        repo_info = f"""
+Repository Overview:
+- Languages: {', '.join(overview.get('languages', []))}
+- Top directories: {', '.join(overview.get('top_level', []))}
+- Test framework: {overview.get('tests', {}).get('runner', 'unknown')}
+"""
+    except Exception:
+        repo_info = "Repository overview unavailable."
+
+    return f"""You are an autonomous software engineering agent. Your task is to execute a subtask from a development plan.
+
+Subtask: {title}
+Description: {description}
+
+{repo_info}
+
+Available Tools:
+- read_file(path, start_line, end_line): Read a file from the work tree
+- write_file(path, content): Create or overwrite a file
+- replace_in_file(path, old_text, new_text): Replace exact text in a file
+- search_code(query, regex, path_prefix): Search for code patterns
+- list_files(path_prefix, limit): List files in the repository
+- run_tests(selectors): Run pytest tests in the sandbox
+
+Instructions:
+1. First, read relevant files to understand the codebase
+2. Identify what needs to be changed
+3. Make the necessary modifications using write_file or replace_in_file
+4. Run tests to verify your changes
+5. If tests fail, analyze the failures and fix them
+6. Continue until the subtask is complete
+
+When you need to use a tool, respond with a JSON block like this:
+```json
+{{
+  "tool": "tool_name",
+  "args": {{
+    "arg1": "value1",
+    "arg2": "value2"
+  }}
+}}
+```
+
+After executing a tool, I will give you the result. Continue with the next tool call until the subtask is complete.
+
+When the subtask is complete, respond with:
+```json
+{{
+  "status": "complete",
+  "summary": "Brief summary of what was done"
+}}
+```
+
+If you encounter an error you cannot resolve, respond with:
+```json
+{{
+  "status": "failed",
+  "error": "Description of the error"
+}}
+```
+
+Begin by analyzing the subtask and reading relevant files."""
+
+
+def _execute_single_subtask(agent, subtask_id: str, subtask: dict, work_tree: Path, toolbox, log):
+    """Execute a single subtask using AI-driven tool calling."""
+    title = subtask.get("title", "")
+    description = subtask.get("description", "")
+
+    log(f"Executing subtask {subtask_id}: {title}")
+
+    # Build initial prompt
+    system_prompt = _build_execution_prompt(subtask, work_tree, toolbox)
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": f"Begin executing subtask: {title}\n{description}"}
+    ]
+
+    turn = 0
+    max_turns = MAX_TURNS_PER_SUBTASK
+    changes_made = []
+
+    while turn < max_turns:
+        turn += 1
+        agent._check_cancel()
+
+        log(f"Turn {turn}/{max_turns}")
+
+        try:
+            # Call AI model
+            provider, config = agent._resolve_ai_provider()
+            if provider == "ollama":
+                session = agent._get_ollama_session()
+                model = ollama.check_model(ollama.default_model())
+                response = session.generate(model, messages, {"temperature": 0.3, "max_output_tokens": 4096})
+                content = response.get("message", {}).get("content", "")
+            else:
+                # For now, only Ollama is supported for autonomous agent
+                raise AutonomousAgentError(f"Provider {provider} not yet supported for autonomous agent")
+
+            log(f"AI response: {content[:200]}...")
+
+            # Check for completion or failure
+            if "status" in content.lower():
+                try:
+                    result_data = _parse_json_response(content)
+                    if result_data.get("status") == "complete":
+                        summary = result_data.get("summary", "Subtask completed")
+                        log(f"Subtask {subtask_id} completed: {summary}")
+                        return {
+                            "status": "completed",
+                            "summary": summary,
+                            "turns": turn,
+                            "changes": changes_made
+                        }
+                    elif result_data.get("status") == "failed":
+                        error = result_data.get("error", "Unknown error")
+                        log(f"Subtask {subtask_id} failed: {error}")
+                        return {
+                            "status": "failed",
+                            "error": error,
+                            "turns": turn
+                        }
+                except Exception:
+                    pass  # Not a valid JSON response, continue processing
+
+            # Extract tool calls
+            tool_calls = agent._extract_tool_calls(content)
+
+            if not tool_calls:
+                # No tool calls, ask AI to clarify
+                messages.append({"role": "assistant", "content": content})
+                messages.append({"role": "user", "content": "Please use a tool to continue. Read a file first to understand the codebase."})
+                continue
+
+            # Execute tool calls
+            messages.append({"role": "assistant", "content": content})
+
+            for tool_call in tool_calls:
+                tool_name = tool_call.get("tool")
+                args = tool_call.get("args", {})
+
+                # Check for risky operations
+                is_risky, risk_reason = _is_risky_operation(tool_name, args)
+                if is_risky:
+                    log(f"Risky operation detected: {risk_reason}")
+                    # For now, skip risky operations or require approval
+                    # TODO: Integrate with approval workflow
+                    tool_result = {"error": f"Risky operation requires approval: {risk_reason}"}
+                else:
+                    # Execute the tool
+                    tool_result = _execute_tool_call(toolbox, tool_name, args, log)
+                    if "error" not in tool_result:
+                        if tool_name in ("write_file", "replace_in_file"):
+                            changes_made.append({
+                                "tool": tool_name,
+                                "path": args.get("path", ""),
+                                "turn": turn
+                            })
+
+                # Format result for AI
+                result_text = agent._format_tool_result(tool_name, tool_result)
+                messages.append({
+                    "role": "user",
+                    "content": f"Tool result for {tool_name}:\n{result_text}"
+                })
+
+                log(f"Executed {tool_name}: {str(tool_result)[:100]}...")
+
+        except ollama.OllamaError as exc:
+            log(f"Ollama error: {exc}")
+            return {
+                "status": "failed",
+                "error": f"AI provider error: {exc}",
+                "turns": turn
+            }
+        except Exception as exc:
+            log(f"Unexpected error: {exc}")
+            return {
+                "status": "failed",
+                "error": str(exc),
+                "turns": turn
+            }
+
+    # Max turns reached
+    log(f"Subtask {subtask_id} reached max turns ({max_turns})")
+    return {
+        "status": "incomplete",
+        "error": f"Reached maximum turns ({max_turns}) without completion",
+        "turns": turn,
+        "changes": changes_made
+    }
+
+
+def _execute_tool_call(toolbox, tool_name: str, args, log):
+    """Execute a tool call through the toolbox."""
+    from app.saas.agent_tools import ToolError
+
+    try:
+        if tool_name == "read_file":
+            return toolbox.read_file(**args)
+        elif tool_name == "write_file":
+            return toolbox.write_file(**args)
+        elif tool_name == "replace_in_file":
+            return toolbox.replace_in_file(**args)
+        elif tool_name == "search_code":
+            return toolbox.search_code(**args)
+        elif tool_name == "list_files":
+            return toolbox.list_files(**args)
+        elif tool_name == "run_tests":
+            return toolbox.run_tests(**args)
+        else:
+            raise ToolError(f"Unknown tool: {tool_name}")
+    except ToolError as exc:
+        log(f"Tool error: {exc}")
+        return {"error": str(exc)}
+
+
+def _create_branch(git_dir: Path, base_commit: str, branch_name: str, log):
+    """Create a feature branch from the base commit."""
+    import subprocess
+
+    try:
+        subprocess.run(
+            ["git", "-C", str(git_dir), "branch", branch_name, base_commit],
+            check=True, capture_output=True, timeout=30
+        )
+        log(f"Created branch: {branch_name}")
+        return {"status": "created", "branch": branch_name}
+    except subprocess.CalledProcessError as exc:
+        raise AutonomousAgentError(f"Failed to create branch: {exc.stderr.decode()}")
+
+
+def _commit_changes(work_tree: Path, message: str, log):
+    """Commit changes in the work tree."""
+    import subprocess
+
+    try:
+        subprocess.run(
+            ["git", "-C", str(work_tree), "add", "."],
+            check=True, capture_output=True, timeout=30
+        )
+        subprocess.run(
+            ["git", "-C", str(work_tree), "commit", "-m", message],
+            check=True, capture_output=True, timeout=30
+        )
+        log(f"Committed changes: {message[:50]}")
+        return {"status": "committed", "message": message}
+    except subprocess.CalledProcessError as exc:
+        raise AutonomousAgentError(f"Failed to commit: {exc.stderr.decode()}")
+
+
+def _generate_patch(work_tree: Path, base_commit: str, log):
+    """Generate a patch file for review."""
+    import subprocess
+
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(work_tree), "diff", base_commit],
+            check=True, capture_output=True, timeout=30
+        )
+        patch = result.stdout.decode()
+        log(f"Generated patch: {len(patch)} bytes")
+        return {"status": "generated", "patch": patch}
+    except subprocess.CalledProcessError as exc:
+        raise AutonomousAgentError(f"Failed to generate patch: {exc.stderr.decode()}")

@@ -98,10 +98,67 @@ def provider_status(db, workspace_id: int) -> dict:
                last_tested_at=row.last_tested_at.isoformat() if row.last_tested_at else None, last_error=row.last_error)
     try:
         resolve_conf(db, workspace_id)
-        out["ready"] = True
-    except (AgentError, gemini.GeminiError) as exc:
-        out["reason"] = str(exc)
+    except Exception:
+        pass
     return out
+
+
+def resolve_provider(db, workspace_id: int, purpose: str = "agent") -> tuple[str, str]:
+    """
+    Resolve which AI provider to use based on workspace preference.
+    Returns (provider_name, api_key_or_url).
+    """
+    from app.saas import ollama
+
+    # Get workspace preference
+    pref_row = db.scalar(select(AIProviderConnection).where(
+        AIProviderConnection.workspace_id == workspace_id,
+        AIProviderConnection.provider == "preference"
+    ))
+    primary = pref_row.model if pref_row else "gemini"
+
+    if primary == "gemini":
+        # Try Gemini first
+        row = provider_row(db, workspace_id)
+        key = None
+        if row and row.key_encrypted:
+            from app.saas import security
+            try:
+                key = security.decrypt(row.key_encrypted)
+            except ValueError:
+                key = None
+        if not key:
+            key = gemini.server_key()
+        if key:
+            return "gemini", key
+        # Fallback to Ollama
+        ollama_url = ollama.server_url()
+        if ollama_url:
+            return "ollama", ollama_url
+        raise RuntimeError("No AI provider configured: add a Gemini API key or configure Ollama")
+
+    elif primary == "ollama":
+        # Try Ollama first
+        ollama_url = ollama.server_url()
+        if ollama_url:
+            return "ollama", ollama_url
+        # Fallback to Gemini
+        row = provider_row(db, workspace_id)
+        key = None
+        if row and row.key_encrypted:
+            from app.saas import security
+            try:
+                key = security.decrypt(row.key_encrypted)
+            except ValueError:
+                key = None
+        if not key:
+            key = gemini.server_key()
+        if key:
+            return "gemini", key
+        raise RuntimeError("No AI provider configured: configure Ollama or add a Gemini API key")
+
+    else:
+        raise RuntimeError(f"Unknown provider preference: {primary}")
 
 
 def resolve_conf(db, workspace_id: int) -> gemini.GeminiConfig:
@@ -638,6 +695,46 @@ def implement(job: Job, log) -> dict:
         s.change, s.tests, s.review, s.stage = change, tests, review, "implemented"
         _task_event(db, s, "ai_implemented", {"files": len(change["files"]), "tests": after["status"]},
                     status="review", test_status=after["status"])
+
+        # Auto-record validation run for DevTask
+        if s.dev_task_id:
+            from app.saas.models import ValidationRun, ValidationResult
+            run_key = f"agent-{s.id}-{time.strftime('%Y%m%d%H%M%S', time.gmtime())}"
+            vrun = ValidationRun(
+                workspace_id=s.workspace_id,
+                repository_id=s.repository_id,
+                dev_task_id=s.dev_task_id,
+                run_id=run_key,
+                status="completed",
+                started_at=s.created_at,
+                completed_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                evidence_path=f"agent/{s.id}/validation",
+                metadata={"branch": branch, "agent_session_id": s.id}
+            )
+            db.add(vrun)
+            db.flush()
+
+            # Record test results
+            for test in (after.get("tests") or []):
+                vresult = ValidationResult(
+                    validation_run_id=vrun.id,
+                    test_id=test.get("nodeid", test.get("id", "")),
+                    outcome=test.get("outcome", "unknown"),
+                    duration_s=test.get("time_s", 0),
+                    message=test.get("message", "")[:500]
+                )
+                db.add(vresult)
+
+            # Update DevTask with validation status
+            dtask = db.get(DevTask, s.dev_task_id)
+            if dtask:
+                dtask.validation_run_id = vrun.id
+                dtask.validation_status = after["status"]
+                dtask.validated_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+            ctx.run.step("validation", "system", f"Validation run recorded: {run_key}",
+                       {"validation_run_id": vrun.id, "status": after["status"]})
+
     ctx.run.step("stage", "system", "stage → implemented (waiting for a person to review)", {"stage": "implemented"})
     return {"session_id": ctx.session_id, "files": len(change["files"]), "tests": after["status"],
             "review": review.get("verdict") or review.get("status")}
